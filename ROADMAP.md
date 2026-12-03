@@ -1,13 +1,14 @@
 # Dayora Roadmap
 
-This roadmap applies to the independent Dayora repository. The upstream Dayflow repository is not modified. A checkbox means the listed scope is implemented; see `IMPLEMENTATION_STATUS.md` for build evidence and the remaining runtime-verification boundary.
+This roadmap applies to the independent Dayora repository. Upstream Dayflow is not modified. See IMPLEMENTATION_STATUS.md for verification evidence and remaining runtime-test boundaries.
 
 ## Critical
 - [x] Isolate changes on a separate improvement branch.
 - [x] Add versioned JSON backup export and validated restore for core planner records.
-- [ ] Include timetable photo binaries and OCR scan history in backup/restore.
-- [ ] Verify backup export/restore on a physical Android device, including cancellation and large files.
-- [ ] Add recovery tests and stronger validation for malformed or partial backup files.
+- [x] Include timetable photo binaries, OCR scan history/entries and monthly budgets in backup v2; retain v1 import compatibility.
+- [ ] Verify backup export/restore on a physical Android device, including cancellation, large files and restore rollback.
+- [x] Add malformed-backup validation tests and migration/constraint tests.
+- [ ] Add end-to-end database/filesystem restore and rollback tests.
 - [ ] Configure signed release builds using owner-controlled secrets; never commit a keystore.
 - [x] Add Android APK CI and inspect the generated debug APK artifact.
 
@@ -17,7 +18,7 @@ This roadmap applies to the independent Dayora repository. The upstream Dayflow 
 - [ ] Add alternating/rotating week timetables.
 - [x] Add monthly overall/category budget persistence, remaining-budget calculations and Wallet controls.
 - [ ] Add spending reports and verify budget behavior on Android.
-- [ ] Add automated tests for migrations, backup/restore and core calculations.
+- [x] Add automated tests for backup validation, monthly budget calculations and the version-7 budget migration.
 - [ ] Test offline behavior, database persistence after restart, safe areas and accessibility on Android.
 - [ ] Improve dashboard summaries for today's classes, due tasks, monthly spending and remaining budget.
 

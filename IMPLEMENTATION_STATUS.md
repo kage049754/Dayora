@@ -3,48 +3,48 @@
 Last updated: 2026-12-04
 
 ## Repository and safety
-- Dayora is an independent copy in `kage049754/Dayora`; upstream `Shimizu019/Dayflow` remains untouched.
-- Active work is isolated on `dayora/critical-high-improvements`; `main` has not been modified.
+- Dayora is an independent copy in kage049754/Dayora; upstream Shimizu019/Dayflow remains untouched.
+- Work is isolated on dayora/critical-high-improvements; main is unchanged.
 - Original MIT license and upstream attribution are retained.
-- User-visible app name is Dayora. Android application ID `com.dayflow.app` and database name `dayflow_db` remain unchanged to preserve app identity and local data.
-- npm package's internal name remains `dayflow`; this is not the displayed app name.
+- User-visible app name is Dayora. Android application ID com.dayflow.app and database name dayflow_db remain unchanged.
+- npm package internal name remains dayflow.
 
-## Implemented in this branch
-- Added versioned JSON backup export/validation/restore for expenses, savings goals, tasks, schedule activities, weekly classes, preferences and activity history.
-- Added Backup and Restore controls in Settings, including file import validation, destructive restore confirmation and a database reload.
-- Added GitHub Actions web and Android debug APK workflows.
-- Updated visible branding to Dayora.
-- Confirmed versioned database migrations already existed; current schema is now version 7.
-- Added `monthly_budgets` table and schema migration from earlier schema versions.
-- Added local SQLite repository for monthly overall and category budgets.
-- Added Wallet UI for Overall, Food & Drinks, Transport and Others monthly limits, showing spend, remaining amount and progress.
-- Corrected the selected-month regular expression after review found over-escaping in the first implementation.
+## Implemented
+- Versioned JSON backup export/validation/restore for core planner records.
+- Backup v2 includes monthly budgets, timetable image metadata and bytes, OCR scans and OCR entries.
+- Backup validation checks table/column allowlists, MIME types, size caps, base64 length, image metadata associations and SHA-256 checksums.
+- Restore stages and verifies image files before the SQLite replacement transaction; old image files are cleaned after commit. Version-1 imports remain supported and preserve newer tables/media.
+- Settings includes export/import and version-aware destructive confirmation.
+- Monthly overall/category budgets, Wallet UI, spending calculations and schema version 7 migration.
+- 15 Node tests for backup validation and budget calculations.
+- 6 Python/SQLite tests for migration schema constraints, uniqueness and index.
+- CI runs Node tests, Python tests, typecheck, lint, web build and Android debug APK build.
+- Visible branding changed to Dayora.
 
-## CI and artifact verification
-- Initial Android/web CI: [run 47144222650](https://github.com/kage049754/Dayora/actions/runs/47144222650) — both jobs passed.
-- Monthly budget implementation before month-selector fix: [run 47145898875](https://github.com/kage049754/Dayora/actions/runs/47145898875) — web and Android jobs passed.
-- Month-selector correction: [run 47146921288](https://github.com/kage049754/Dayora/actions/runs/47146921288) — both jobs passed.
-- Web job passed npm install, TypeScript typecheck, Oxlint and Vite production build.
-- Android job completed Capacitor sync and `gradle assembleDebug`; logs report `BUILD SUCCESSFUL in 1m 53s`.
-- Debug APK artifact ID: `15746672198`, ZIP size 37,152,739 bytes. ZIP integrity test passed.
-- Extracted APK size: 66,931,650 bytes; `file` identified it as an Android package; ZIP contents include 12 DEX files and native libraries for arm64-v8a, armeabi-v7a, x86 and x86_64.
-- Extracted APK SHA-256: `c6ca95db0ddf10e5f516d251a85f5859d99e952347d8bca17e1938fa855f98ad`.
-- APK artifact link: https://github.com/kage049754/Dayora/actions/runs/47146921288/artifacts/15746672198
-- Web artifact link: https://github.com/kage049754/Dayora/actions/runs/47146921288/artifacts/15746139426
+## Latest CI and APK evidence
+- Latest successful workflow: https://github.com/kage049754/Dayora/actions/runs/47152143171
+- Node tests: 15 passed, 0 failed.
+- Python migration tests: 6 passed.
+- TypeScript typecheck, Oxlint and Vite production build passed.
+- Android Gradle build log: BUILD SUCCESSFUL in 2m 4s.
+- Android debug APK artifact ID 15751040317; ZIP size 37,160,008 bytes; ZIP integrity passed.
+- Extracted APK size 66,931,626 bytes; Android package identified; 12 DEX files; native libraries for arm64-v8a, armeabi-v7a, x86 and x86_64.
+- APK SHA-256: bc90827494caef33f13d0e67ef40ddb55e2aa58d55e0e65635988db51a41630c.
+- APK artifact: https://github.com/kage049754/Dayora/actions/runs/47152143171/artifacts/15751040317
+- Web artifact: https://github.com/kage049754/Dayora/actions/runs/47152143171/artifacts/15749681033
 
 ## Verification boundaries
-- These checks establish successful typecheck, lint, web production build, Android Gradle debug build and APK archive integrity.
-- The APK was not installed on a physical device or emulator in this session.
-- Runtime behavior of backup/restore, monthly budgets, offline operation, restart persistence, notifications and timetable features remains unverified.
-- The extracted APK was not inspected with Android SDK `apksigner` or `aapt`; no claim is made here about verified package metadata or signing certificate.
-- No owner-controlled production release keystore or signing secrets have been configured.
-- There is no complete automated unit/integration test suite yet.
+- CI confirms automated tests, typecheck, lint, web build, Android debug build and APK archive integrity.
+- Tests do not exercise real Capacitor Filesystem operations or a full SQLite backup-restore transaction/rollback.
+- No emulator or physical-device install/runtime test has been performed.
+- APK package metadata and signing certificate were not inspected with aapt/apksigner.
+- No owner-controlled production release keystore or signing secrets are configured.
 
-## Known gaps
-- Backup excludes timetable photo binaries, OCR scan rows and OCR image associations.
-- Local notifications and reboot rescheduling are not implemented.
-- Recurring tasks/events and alternating/rotating class timetables are not implemented.
-- Monthly budgets are implemented and build-verified, but spending reports and Android runtime verification remain.
-- Physical-device testing for installation, offline behavior, database persistence, safe areas and accessibility remains.
-- Activity-log retention, CSV export, cross-module search, bundled fonts and favicon remain.
-- CI warnings: large Vite chunk, Gradle `flatDir`, Node 20 action deprecation and Node package deprecation warnings. None caused the latest run to fail.
+## Remaining gaps
+- Physical Android backup export/restore, cancellation, large-file and rollback testing.
+- Local notifications and reboot rescheduling.
+- Recurring tasks/events and alternating/rotating timetables.
+- Spending reports and dashboard summaries.
+- Offline/restart persistence, safe-area, accessibility and physical-device checks.
+- CSV export, cross-module search, activity-log retention, bundled fonts and favicon.
+- Non-fatal CI warnings: large Vite chunk, Gradle flatDir, Node 20 action deprecation and Node package deprecations.
