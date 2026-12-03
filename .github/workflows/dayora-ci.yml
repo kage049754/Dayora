@@ -44,14 +44,15 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
-        run: |
-          gradle --version
-          gradle assembleDebug
+        run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: dayora-debug-apk
