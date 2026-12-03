@@ -1,5 +1,5 @@
 ﻿import { RouterProvider } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { useDayflowStore } from '@/store/useDayflowStore';
@@ -7,6 +7,7 @@ import CenteredModal from '@/components/modals/CenteredModal';
 import router from './router';
 import { setRestoredCameraResult } from '@/features/schedule/services/cameraRecovery';
 import { cleanupOrphanedTimetableImages } from '@/features/schedule/services/timetableImageStorage';
+import { cancelDayoraNotifications, syncDayoraNotifications } from '@/features/notifications/services/localNotificationService';
 
 const brandPalettes: Record<string, Record<string, string>> = {
   '#6D42EF': {
@@ -39,6 +40,11 @@ const App: React.FC = () => {
   const theme = useDayflowStore((state) => state.theme);
   const loadFromDatabase = useDayflowStore((state) => state.loadFromDatabase);
   const showToast = useDayflowStore((state) => state.showToast);
+  const notificationsEnabled = useDayflowStore((state) => state.notificationsEnabled);
+  const tasks = useDayflowStore((state) => state.tasks);
+  const scheduleEvents = useDayflowStore((state) => state.scheduleEvents);
+  const classSchedule = useDayflowStore((state) => state.classSchedule);
+  const [databaseReady, setDatabaseReady] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -102,6 +108,7 @@ const App: React.FC = () => {
         if (Capacitor.isNativePlatform()) {
           await cleanupOrphanedTimetableImages().catch((error) => console.warn('Timetable picture cleanup deferred', error));
         }
+        if (mounted) setDatabaseReady(true);
       } catch (error) {
         console.error('Initialization failed:', error);
         showToast('Database initialization failed. Please restart the application.');
@@ -114,6 +121,26 @@ const App: React.FC = () => {
     initDb();
     return () => { mounted = false; };
   }, [loadFromDatabase, showToast]);
+
+  useEffect(() => {
+    if (!databaseReady || !Capacitor.isNativePlatform()) return;
+    const sync = () => {
+      if (!notificationsEnabled) {
+        void cancelDayoraNotifications().catch((error) => console.warn('Notification cancellation deferred', error));
+        return;
+      }
+      void syncDayoraNotifications(tasks, scheduleEvents, classSchedule).catch((error) => {
+        console.error('Unable to synchronize local reminders:', error);
+      });
+    };
+    sync();
+    const listener = CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) sync();
+    });
+    return () => {
+      void listener.then((handle) => handle.remove());
+    };
+  }, [databaseReady, notificationsEnabled, tasks, scheduleEvents, classSchedule]);
 
   return (
     <>

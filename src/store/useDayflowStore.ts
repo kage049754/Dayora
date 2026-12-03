@@ -115,6 +115,7 @@ interface DayflowState {
   activityLog: ActivityLogEntry[];
   theme: ThemePrefs;
   profileName: string;
+  notificationsEnabled: boolean;
 
   currentScreen: Tab;
   taskFilter: TaskFilter;
@@ -158,6 +159,7 @@ interface DayflowState {
   updateClass: (id: number, updates: Partial<Omit<ClassScheduleItem, 'id' | 'createdAt'>>) => Promise<boolean>;
   deleteClass: (id: number) => Promise<boolean>;
   setProfileName: (name: string) => Promise<boolean>;
+  setNotificationsEnabled: (enabled: boolean) => Promise<boolean>;
 
   logActivity: (type: ActivityType, title: string, subtitle: string) => Promise<void>;
 
@@ -194,6 +196,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   activityLog: [],
   theme: { mode: 'light', primaryColor: '#6D42EF', fontFamily: 'Plus Jakarta Sans' },
   profileName: 'Benju Guzman',
+  notificationsEnabled: false,
 
   currentScreen: 'home',
   taskFilter: 'All',
@@ -243,13 +246,14 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         await initializeSQLite();
         await initializeDatabase();
 
-        const [expenses, savings, tasks, events, classes, profileNamePreference] = await Promise.all([
+        const [expenses, savings, tasks, events, classes, profileNamePreference, notificationsPreference] = await Promise.all([
           getAllExpenses(),
           getAllSavingsGoals(),
           getAllTasks(),
           getAllScheduleActivities(),
           getAllClasses(),
           getPreference('profile_name'),
+          getPreference('notifications_enabled'),
         ]);
         const activities = await getRecentActivities(50);
 
@@ -321,6 +325,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
           classSchedule: classItems,
           activityLog: activityItems,
           profileName: profileNamePreference?.value ?? get().profileName,
+          notificationsEnabled: notificationsPreference?.value === 'true',
           totalExpenses,
           totalSavings,
           completedTasks,
@@ -914,6 +919,21 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
     } catch (error) {
       console.error('Failed to save profile name:', error);
       get().showToast('Unable to save profile name. Please try again.');
+      return false;
+    }
+  },
+
+  setNotificationsEnabled: async (enabled) => {
+    try {
+      await get().loadFromDatabase();
+      if (!await savePreference('notifications_enabled', enabled ? 'true' : 'false')) {
+        throw new Error('Notification preference was not saved');
+      }
+      set({ notificationsEnabled: enabled });
+      return true;
+    } catch (error) {
+      console.error('Failed to save notification preference:', error);
+      get().showToast('Unable to save notification setting. Please try again.');
       return false;
     }
   },

@@ -4,16 +4,45 @@ import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, 
 import { BenjuAvatar } from '@/components/ui/BrandAssets';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup } from '@/database/backupService';
+import { requestLocalNotificationPermission } from '@/features/notifications/services/localNotificationService';
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
   const [backupBusy, setBackupBusy] = useState(false);
   const [restoreBusy, setRestoreBusy] = useState(false);
+  const [notificationBusy, setNotificationBusy] = useState(false);
   const theme = useDayflowStore((state) => state.theme);
   const profileName = useDayflowStore((state) => state.profileName);
   const showToast = useDayflowStore((state) => state.showToast);
   const loadFromDatabase = useDayflowStore((state) => state.loadFromDatabase);
+  const notificationsEnabled = useDayflowStore((state) => state.notificationsEnabled);
+  const setNotificationsEnabled = useDayflowStore((state) => state.setNotificationsEnabled);
+
+  const toggleNotifications = async () => {
+    setNotificationBusy(true);
+    try {
+      if (notificationsEnabled) {
+        const saved = await setNotificationsEnabled(false);
+        if (!saved) throw new Error('Notification setting could not be saved.');
+        showToast('Local reminders disabled.');
+        return;
+      }
+      const granted = await requestLocalNotificationPermission();
+      if (!granted) {
+        showToast('Notification permission was not granted. Enable it in Android Settings and try again.');
+        return;
+      }
+      const saved = await setNotificationsEnabled(true);
+      if (!saved) throw new Error('Notification setting could not be saved.');
+      showToast('Local reminders enabled. Task and class reminders will be scheduled.');
+    } catch (error) {
+      console.error('Unable to change notification setting:', error);
+      showToast(error instanceof Error ? error.message : 'Unable to update reminders.');
+    } finally {
+      setNotificationBusy(false);
+    }
+  };
 
   const exportBackup = async () => {
     setBackupBusy(true);
@@ -124,8 +153,16 @@ export default function SettingsScreen() {
       </section>
 
       <section className="mb-5 rounded-[18px] border border-[#ECE8FA] bg-white px-4 py-3">
-        <div className="flex items-center gap-2"><Bell className="h-4 w-4 text-ink-400" /><p className="text-[12px] font-bold text-ink-900">Reminders</p></div>
-        <p className="mt-1 text-[10px] leading-relaxed text-ink-500">Local task and class notifications are planned next. They are not enabled in this build.</p>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2"><Bell className="h-4 w-4 text-brand-600" /><p className="text-[12px] font-bold text-ink-900">Local reminders</p></div>
+            <p className="mt-1 text-[10px] leading-relaxed text-ink-500">Tasks: 15 minutes before due time. Classes: 10 minutes before start. Scheduled reminders are restored after reboot.</p>
+          </div>
+          <button type="button" role="switch" aria-checked={notificationsEnabled} aria-label="Enable local reminders" disabled={notificationBusy} onClick={() => void toggleNotifications()} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${notificationsEnabled ? 'bg-brand-600' : 'bg-[#D9D5E4]'}`}>
+            <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${notificationsEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+          </button>
+        </div>
+        <p className="mt-2 text-[9px] leading-relaxed text-ink-400">Android may delay inexact reminders during battery-saving periods. No internet connection is required.</p>
       </section>
 
       <div className="rounded-[18px] border border-[#ECE8FA] bg-white/70 px-4 py-3 text-center">
