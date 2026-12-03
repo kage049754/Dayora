@@ -1,0 +1,86 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+// Release signing: configured via environment variables (never hardcoded in source).
+// Required env vars for signed release builds:
+//   DAYFLOW_RELEASE_STORE_FILE   — absolute path to keystore (.jks/.keystore)
+//   DAYFLOW_RELEASE_STORE_PASSWORD — keystore password
+//   DAYFLOW_RELEASE_KEY_ALIAS     — key alias (default: "dayflow")
+//   DAYFLOW_RELEASE_KEY_PASSWORD  — key password
+// If not all are set, release builds remain unsigned (current behavior preserved).
+
+def releaseSigningProps = [
+    System.getenv('DAYFLOW_RELEASE_STORE_FILE'),
+    System.getenv('DAYFLOW_RELEASE_STORE_PASSWORD'),
+    System.getenv('DAYFLOW_RELEASE_KEY_ALIAS'),
+    System.getenv('DAYFLOW_RELEASE_KEY_PASSWORD')
+]
+def hasReleaseSigning = releaseSigningProps.every { it != null && it != '' }
+
+android {
+    namespace = "com.dayflow.app"
+    compileSdk = rootProject.ext.compileSdkVersion
+    kotlinOptions {
+        jvmTarget = '21'
+    }
+    defaultConfig {
+        applicationId "com.dayflow.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 7
+        versionName "1.0.6"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(System.getenv('DAYFLOW_RELEASE_STORE_FILE'))
+                storePassword System.getenv('DAYFLOW_RELEASE_STORE_PASSWORD')
+                keyAlias System.getenv('DAYFLOW_RELEASE_KEY_ALIAS') ?: 'dayflow'
+                keyPassword System.getenv('DAYFLOW_RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (hasReleaseSigning) signingConfig signingConfigs.release
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
