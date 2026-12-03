@@ -28,7 +28,7 @@ export default function WalletScreen() {
   const [savedBudgets, setSavedBudgets] = useState<MonthlyBudget[]>([]);
   const [budgetInputs, setBudgetInputs] = useState<Record<string, string>>({});
   const [savingBudget, setSavingBudget] = useState<string | null>(null);
-  const budgetMonth = /^\\d{4}-\\d{2}$/.test(selectedRange) ? selectedRange : monthKey(now);
+  const budgetMonth = /^\d{4}-\d{2}$/.test(selectedRange) ? selectedRange : monthKey(now);
 
   useEffect(() => {
     let active = true;
