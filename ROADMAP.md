@@ -9,7 +9,7 @@ This roadmap applies to the independent Dayora repository. The upstream Dayflow 
 - [ ] Verify backup export/restore on a physical Android device, including cancellation and large files.
 - [ ] Add recovery tests and stronger validation for malformed or partial backup files.
 - [ ] Configure signed release builds using owner-controlled secrets; never commit a keystore.
-- [ ] Complete Android APK CI and inspect the generated APK artifact.
+- [x] Complete Android APK CI and inspect the generated debug APK artifact.
 
 ## High
 - [ ] Add local notifications for task deadlines and class starts, including permission handling and rescheduling after reboot.
