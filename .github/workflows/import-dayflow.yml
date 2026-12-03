@@ -24,12 +24,12 @@ jobs:
         with:
           repository: Shimizu019/Dayflow
           ref: main
-          path: /tmp/dayflow
+          path: dayflow-source
           persist-credentials: false
 
       - name: Copy all tracked project files
         run: |
-          rsync -a --delete --exclude='.git' --exclude='.github/workflows/import-dayflow.yml' /tmp/dayflow/ ./
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/import-dayflow.yml' dayflow-source/ ./
           rm -f .github/workflows/import-dayflow.yml
           rmdir .github/workflows .github 2>/dev/null || true
 
