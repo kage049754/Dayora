@@ -1,7 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
+import { getMonthlyBudgets, saveMonthlyBudget, type BudgetCategory, type MonthlyBudget } from '@/database/repositories/monthlyBudgetRepository';
+
+const BUDGET_CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'Others'];
 
 const CATEGORY_COLORS: Record<string, string> = {
   'Food & Drinks': '#FFFFFF',
@@ -17,11 +20,29 @@ const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = {
 
 export default function WalletScreen() {
   const navigate = useNavigate();
-  const { expenses, walletPeriod, setWalletPeriod, deleteExpense, openModal } = useDayflowStore();
+  const { expenses, walletPeriod, setWalletPeriod, deleteExpense, openModal, showToast } = useDayflowStore();
   const [now] = useState(() => new Date());
   const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
   const [selectedRange, setSelectedRange] = useState(() => walletPeriod === 'This Month' ? monthKey(now) : walletPeriod);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [savedBudgets, setSavedBudgets] = useState<MonthlyBudget[]>([]);
+  const [budgetInputs, setBudgetInputs] = useState<Record<string, string>>({});
+  const [savingBudget, setSavingBudget] = useState<string | null>(null);
+  const budgetMonth = /^\\d{4}-\\d{2}$/.test(selectedRange) ? selectedRange : monthKey(now);
+
+  useEffect(() => {
+    let active = true;
+    getMonthlyBudgets(budgetMonth).then((rows) => {
+      if (!active) return;
+      setSavedBudgets(rows);
+      setBudgetInputs(Object.fromEntries(rows.map((row) => [row.category, (row.amount / 100).toFixed(2)])));
+    }).catch((error) => {
+      console.error('Unable to load monthly budgets:', error);
+      if (active) showToast('Could not load monthly budgets.');
+    });
+    return () => { active = false; };
+  }, [budgetMonth, showToast]);
+
   const monthOptions = useMemo(() => Array.from({ length: 13 }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
     return { value: monthKey(date), label: i === 0 ? 'This Month' : date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) };
@@ -58,6 +79,30 @@ export default function WalletScreen() {
     if (value === 'This Week' || value === 'All Time') setWalletPeriod(value);
     else setWalletPeriod('This Month');
   };
+  const spentForBudgetCategory = (category: BudgetCategory) => expenses
+    .filter((expense) => expense.date.startsWith(budgetMonth) && (category === 'Overall' || expense.category === category))
+    .reduce((sum, expense) => sum + expense.amountCentavos, 0);
+
+  const saveBudget = async (category: BudgetCategory) => {
+    const amountPesos = Number(budgetInputs[category]);
+    if (!Number.isFinite(amountPesos) || amountPesos <= 0 || amountPesos > 100000000) {
+      showToast('Enter a monthly budget greater than ₱0.');
+      return;
+    }
+    setSavingBudget(category);
+    try {
+      await saveMonthlyBudget(budgetMonth, category, Math.round(amountPesos * 100));
+      const rows = await getMonthlyBudgets(budgetMonth);
+      setSavedBudgets(rows);
+      showToast(`${category} budget saved.`);
+    } catch (error) {
+      console.error('Unable to save monthly budget:', error);
+      showToast('Could not save this budget. Try again.');
+    } finally {
+      setSavingBudget(null);
+    }
+  };
+
   const formatExpenseDate = (date: string, createdAt: string) => {
     const parsed = new Date(`${date}T00:00:00`);
     const dateLabel = parsed.toDateString() === now.toDateString()
@@ -108,6 +153,55 @@ export default function WalletScreen() {
           <div className="space-y-3 pr-1">
             {categories.map((category) => <button type="button" key={category.label} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} className={`flex items-center gap-2 text-left rounded-md ${selectedCategory === category.label ? 'bg-white/15' : ''}`}><span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: category.color }}/><span className="flex items-center justify-between gap-2 sm:gap-3 min-w-0 w-[128px]"><span className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight truncate">{category.label}</span><span className="text-[10px] sm:text-[11px] font-bold text-white tabular-nums">{category.pct}%</span></span></button>)}
           </div>
+        </div>
+      </section>
+
+      <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <h2 className="text-[13px] font-bold text-ink-900">Monthly budgets</h2>
+          <span className="text-[9px] font-medium text-ink-500">{budgetMonth}</span>
+        </div>
+        <p className="mb-3 text-[10px] text-ink-500">Set a total spending limit and optional category limits. Budgets stay on this device.</p>
+        <div className="space-y-3">
+          {BUDGET_CATEGORIES.map((category) => {
+            const saved = savedBudgets.find((item) => item.category === category);
+            const spent = spentForBudgetCategory(category);
+            const limit = saved?.amount ?? 0;
+            const remaining = limit - spent;
+            const progress = limit > 0 ? Math.min(100, (spent / limit) * 100) : 0;
+            return (
+              <div key={category} className="rounded-[14px] bg-[#F8F7FC] p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-ink-900">{category === 'Overall' ? 'Total monthly limit' : category}</span>
+                  {saved && <span className={`text-[10px] font-semibold ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{remaining < 0 ? 'Over by' : 'Left'} {formatPesoFromCentavos(Math.abs(remaining), true)}</span>}
+                </div>
+                <div className="flex items-center gap-2">
+                  <label className="flex min-w-0 flex-1 items-center rounded-[10px] border border-[#E8E3F4] bg-white px-2.5">
+                    <span className="mr-1 text-[11px] text-ink-500">₱</span>
+                    <input
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      inputMode="decimal"
+                      aria-label={`${category} monthly budget in pesos`}
+                      placeholder="Set monthly limit"
+                      value={budgetInputs[category] ?? ''}
+                      onChange={(event) => setBudgetInputs((current) => ({ ...current, [category]: event.target.value }))}
+                      className="h-9 w-full min-w-0 bg-transparent text-[11px] font-semibold text-ink-900 outline-none"
+                    />
+                  </label>
+                  <button type="button" onClick={() => void saveBudget(category)} disabled={savingBudget !== null} className="h-9 rounded-[10px] bg-brand-600 px-3 text-[10px] font-bold text-white disabled:opacity-50">
+                    {savingBudget === category ? 'Saving…' : 'Save'}
+                  </button>
+                </div>
+                <div className="mt-2 flex items-center justify-between text-[9px] text-ink-500">
+                  <span>Spent {formatPesoFromCentavos(spent, true)}</span>
+                  <span>{limit > 0 ? `${Math.round(progress)}% used · Limit ${formatPesoFromCentavos(limit, true)}` : 'No limit set'}</span>
+                </div>
+                {limit > 0 && <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#E9E5F1]"><div className={`h-full rounded-full ${progress >= 100 ? 'bg-rose-500' : 'bg-brand-500'}`} style={{ width: `${progress}%` }} /></div>}
+              </div>
+            );
+          })}
         </div>
       </section>
 
