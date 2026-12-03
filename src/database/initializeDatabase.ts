@@ -1,7 +1,7 @@
 import { CapacitorSQLite } from "@capacitor-community/sqlite";
 import { transaction } from "./connection";
 
-const DATABASE_VERSION = 6;
+const DATABASE_VERSION = 7;
 const DB_NAME = "dayflow_db";
 
 const MIGRATION_SCHEMA = {
@@ -138,6 +138,20 @@ const MIGRATION_SCHEMA = {
         created_at TEXT NOT NULL DEFAULT (datetime('now'))
       )
     `,
+    monthly_budgets: `
+      CREATE TABLE IF NOT EXISTS monthly_budgets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        month TEXT NOT NULL CHECK (length(month) = 7 AND substr(month, 6, 2) BETWEEN '01' AND '12'),
+        category TEXT NOT NULL CHECK (category IN ('Overall', 'Food & Drinks', 'Transport', 'Others')),
+        amount INTEGER NOT NULL CHECK (amount > 0),
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE(month, category)
+      )
+    `,
+    monthly_budgets_index: `
+      CREATE INDEX IF NOT EXISTS idx_monthly_budgets_month ON monthly_budgets(month)
+    `,
   },
 };
 
@@ -200,6 +214,13 @@ async function runMigrations(fromVersion: number): Promise<void> {
       { query: MIGRATION_SCHEMA.tables.timetable_scans, params: [] },
       { query: MIGRATION_SCHEMA.tables.timetable_scan_entries, params: [] },
       { query: MIGRATION_SCHEMA.tables.timetable_scan_entries_index, params: [] },
+    ]);
+  }
+
+  if (fromVersion < 7) {
+    await transaction([
+      { query: MIGRATION_SCHEMA.tables.monthly_budgets, params: [] },
+      { query: MIGRATION_SCHEMA.tables.monthly_budgets_index, params: [] },
     ]);
   }
 
