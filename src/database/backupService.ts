@@ -11,7 +11,6 @@ import {
   validateBackup,
 } from './backupValidation';
 import type {
-  BackupDataV1,
   BackupDataV2,
   BackupRow,
   DayoraBackup,
