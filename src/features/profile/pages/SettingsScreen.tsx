@@ -116,7 +116,7 @@ export default function SettingsScreen() {
             <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={(event) => void importBackup(event.target.files?.[0])} />
           </div>
         </div>
-        <p className="mt-2 px-1 text-[10px] leading-relaxed text-ink-500">Restore replaces the current records on this device. Back up current data first. Timetable photo files are not included in this first backup format; their scan metadata is retained only where supported by the database export.</p>
+        <p className="mt-2 px-1 text-[10px] leading-relaxed text-ink-500">Restore replaces the current records on this device. Back up current data first. Timetable photos and OCR scan history are not included in this backup version.</p>
       </section>
 
       <section className="mb-5 rounded-[18px] border border-[#ECE8FA] bg-white px-4 py-3">
