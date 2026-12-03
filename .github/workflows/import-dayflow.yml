@@ -29,7 +29,8 @@ jobs:
 
       - name: Copy all tracked project files
         run: |
-          rsync -a --delete --exclude='.git' --exclude='.github/workflows/import-dayflow.yml' dayflow-source/ ./
+          tar -C dayflow-source --exclude='.git' -cf - . | tar -xf - -C .
+          rm -rf dayflow-source
           rm -f .github/workflows/import-dayflow.yml
           rmdir .github/workflows .github 2>/dev/null || true
 
