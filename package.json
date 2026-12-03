@@ -12,7 +12,8 @@
     "tauri": "tauri",
     "capacitor:add:android": "npx cap add android",
     "capacitor:sync": "npx cap sync",
-    "capacitor:open:android": "npx cap open android"
+    "capacitor:open:android": "npx cap open android",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {
     "@capacitor-community/sqlite": "8.1.1",

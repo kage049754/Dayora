@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
 import { getMonthlyBudgets, saveMonthlyBudget, type BudgetCategory, type MonthlyBudget } from '@/database/repositories/monthlyBudgetRepository';
+import { calculateBudgetSpent, calculateBudgetUsage } from '@/features/wallet/utils/budgetCalculations';
 
 const BUDGET_CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'Others'];
 
@@ -79,9 +80,7 @@ export default function WalletScreen() {
     if (value === 'This Week' || value === 'All Time') setWalletPeriod(value);
     else setWalletPeriod('This Month');
   };
-  const spentForBudgetCategory = (category: BudgetCategory) => expenses
-    .filter((expense) => expense.date.startsWith(budgetMonth) && (category === 'Overall' || expense.category === category))
-    .reduce((sum, expense) => sum + expense.amountCentavos, 0);
+  const spentForBudgetCategory = (category: BudgetCategory) => calculateBudgetSpent(expenses, budgetMonth, category);
 
   const saveBudget = async (category: BudgetCategory) => {
     const amountPesos = Number(budgetInputs[category]);
@@ -167,8 +166,9 @@ export default function WalletScreen() {
             const saved = savedBudgets.find((item) => item.category === category);
             const spent = spentForBudgetCategory(category);
             const limit = saved?.amount ?? 0;
-            const remaining = limit - spent;
-            const progress = limit > 0 ? Math.min(100, (spent / limit) * 100) : 0;
+            const usage = calculateBudgetUsage(spent, limit);
+            const remaining = usage.remaining ?? 0;
+            const progress = usage.progressPercent;
             return (
               <div key={category} className="rounded-[14px] bg-[#F8F7FC] p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
