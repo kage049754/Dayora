@@ -34,7 +34,7 @@ export default function SettingsScreen() {
         anchor.remove();
         URL.revokeObjectURL(url);
       }
-      showToast('Backup created. Keep the JSON file somewhere safe.');
+      showToast('Backup created, including timetable photos and OCR history. Keep the JSON file somewhere safe.');
     } catch (error) {
       console.error('Backup export failed', error);
       showToast('Could not create backup. Check storage permissions and try again.');
@@ -50,8 +50,12 @@ export default function SettingsScreen() {
       const parsed: unknown = JSON.parse(await file.text());
       if (!validateBackup(parsed)) throw new Error('Unsupported or damaged backup file.');
       const counts = Object.values(parsed.data).reduce((sum, rows) => sum + rows.length, 0);
+      const mediaCount = parsed.version === 2 ? parsed.media.length : 0;
+      const scope = parsed.version === 2
+        ? ` This also replaces ${mediaCount} timetable photo(s), OCR scan history and monthly budgets.`
+        : ' This legacy backup does not contain timetable photos, OCR scan history or monthly budgets; those newer records will be left unchanged.';
       const confirmed = window.confirm(
-        `Restore ${counts} records from this backup? This replaces the current expenses, savings, tasks, schedules, preferences and activity history on this device. Export a backup of your current data first if you may need it.`
+        `Restore ${counts} records from this backup?${scope} Current data covered by this backup will be replaced. Export a backup of your current data first if you may need it.`
       );
       if (!confirmed) return;
       await restoreBackup(parsed);
@@ -103,7 +107,7 @@ export default function SettingsScreen() {
           <div className="divide-y divide-[#F0EDF8] px-2">
             <button type="button" onClick={exportBackup} disabled={backupBusy || restoreBusy} className="flex min-h-[58px] w-full items-center gap-3 px-2.5 py-2.5 text-left disabled:opacity-50">
               <Archive className="h-[18px] w-[18px] text-brand-600" />
-              <span className="flex-1"><span className="block text-[12px] font-semibold text-ink-900">Backup data</span><span className="mt-0.5 block text-[10px] text-ink-500">Export records to a portable JSON file</span></span>
+              <span className="flex-1"><span className="block text-[12px] font-semibold text-ink-900">Backup data</span><span className="mt-0.5 block text-[10px] text-ink-500">Export records, budgets, timetable photos and OCR history to JSON</span></span>
               <span className="text-[10px] font-bold text-brand-600">{backupBusy ? 'Working…' : 'Export'}</span>
               <Download className="h-4 w-4 text-ink-400" />
             </button>
@@ -116,7 +120,7 @@ export default function SettingsScreen() {
             <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={(event) => void importBackup(event.target.files?.[0])} />
           </div>
         </div>
-        <p className="mt-2 px-1 text-[10px] leading-relaxed text-ink-500">Restore replaces the current records on this device. Back up current data first. Timetable photos and OCR scan history are not included in this backup version.</p>
+        <p className="mt-2 px-1 text-[10px] leading-relaxed text-ink-500">Version 2 backups include timetable photos, OCR scan history and monthly budgets. Legacy version 1 backups restore core records only and leave those newer records unchanged. Restore replaces the records covered by the selected backup.</p>
       </section>
 
       <section className="mb-5 rounded-[18px] border border-[#ECE8FA] bg-white px-4 py-3">
