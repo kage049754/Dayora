@@ -1,6 +1,6 @@
 # Dayora Roadmap
 
-This roadmap applies to the independent Dayora repository. The upstream Dayflow repository is not modified.
+This roadmap applies to the independent Dayora repository. The upstream Dayflow repository is not modified. A checkbox means the listed scope is implemented; see `IMPLEMENTATION_STATUS.md` for build evidence and the remaining runtime-verification boundary.
 
 ## Critical
 - [x] Isolate changes on a separate improvement branch.
@@ -9,13 +9,14 @@ This roadmap applies to the independent Dayora repository. The upstream Dayflow 
 - [ ] Verify backup export/restore on a physical Android device, including cancellation and large files.
 - [ ] Add recovery tests and stronger validation for malformed or partial backup files.
 - [ ] Configure signed release builds using owner-controlled secrets; never commit a keystore.
-- [x] Complete Android APK CI and inspect the generated debug APK artifact.
+- [x] Add Android APK CI and inspect the generated debug APK artifact.
 
 ## High
 - [ ] Add local notifications for task deadlines and class starts, including permission handling and rescheduling after reboot.
 - [ ] Add recurring tasks and one-time schedule events (daily, weekly, monthly, optional end date).
-- [ ] Add monthly and category budgets, remaining-budget calculations and spending reports.
 - [ ] Add alternating/rotating week timetables.
+- [x] Add monthly overall/category budget persistence, remaining-budget calculations and Wallet controls.
+- [ ] Add spending reports and verify budget behavior on Android.
 - [ ] Add automated tests for migrations, backup/restore and core calculations.
 - [ ] Test offline behavior, database persistence after restart, safe areas and accessibility on Android.
 - [ ] Improve dashboard summaries for today's classes, due tasks, monthly spending and remaining budget.

@@ -1,162 +1,125 @@
 # Dayora
 
-**Offline-first personal management for Android**
+**Offline-first personal planning for Android**
 
-Dayora brings daily planning, expense tracking, savings goals, and personal schedules into one focused app. It is designed for a single device and local data storage, without accounts, a remote backend, or cloud synchronization.
+Dayora combines daily planning, expense tracking, savings goals, tasks, schedules and timetable tools in one local-first app. Core planner data is stored on-device in SQLite. The app does not require an account, remote backend, cloud sync, subscription or paid API.
 
-## Release status
+## Current status
 
-**Dayora v1.0.6 — development branch**. No new release has been published.
+- App version: **1.0.6** (Android version code 7).
+- Product name: **Dayora**.
+- Android application ID: `com.dayflow.app` (kept stable for compatibility with existing app installs and local data).
+- Repository: independent copy of Dayflow; upstream repository is not modified.
+- Development branch: [`dayora/critical-high-improvements`](https://github.com/kage049754/Dayora/tree/dayora/critical-high-improvements).
+- No new production release has been published.
+- CI builds the web app and an Android debug APK. The latest successful build is [workflow run 47146921288](https://github.com/kage049754/Dayora/actions/runs/47146921288).
 
-- Status: **Early Access** — not yet fully verified on Android devices; user feedback is needed.
-- Version consistency: `package.json` `1.0.2`; `package-lock.json` `1.0.2`; Android `versionName` `1.0.2`; Android `versionCode` `3`; Application ID `com.dayflow.app`.
-- Release type: GitHub Pre-release.
+## Features
 
-## Product scope
-Dayora brings daily planning, expense tracking, savings goals, and personal schedules into one focused app. It is designed for a single device and local data storage, without accounts, a remote backend, or cloud synchronization.
+- **Dashboard:** planner overview and activity summaries.
+- **Wallet:** expense tracking in Philippine pesos, with Food & Drinks, Transport and Others categories.
+- **Monthly budgets:** overall and category limits, spending totals, remaining amounts and progress indicators. Budget values are stored as integer centavos.
+- **Savings:** savings goals with current and target amounts.
+- **Tasks:** All, Pending and Completed views; High, Medium and Low priorities; due dates and times.
+- **Schedule:** one-time events and a separate weekly class timetable.
+- **Timetable pictures:** local image storage and OCR scanning/review.
+- **Profile and appearance:** local profile and theme preferences.
+- **Backup and restore:** versioned JSON export/import for core planner records, preferences and activity history.
 
-## Product scope
+**Backup limitation:** the current JSON backup format does not include timetable photo binaries or OCR scan history. The Settings screen discloses this limitation. Do not treat the current backup as a complete archive of timetable media.
 
-- **Dashboard:** Summaries derived from stored records (expenses, savings, tasks, activity log) persisted in SQLite.
-- **My Wallet:** Expense tracking for `Food & Drinks`, `Transport`, and `Others`. Amounts are stored as integer centavos (`₱1.00 = 100`). There are no income or wallet-balance features in the approved scope.
-- **Savings:** Each goal has an aggregate current amount and target amount. There is no contributions history.
-- **Tasks:** `All`, `Pending`, and `Completed` filters, with `High`, `Medium`, and `Low` priorities.
-- **Schedule:** One-time events plus a separate weekly class timetable (class, day, time, and room).
-- **Profile and Theme:** Local appearance preferences with preview and persistence. There is no logout flow.
-- **Backup and Restore:** Versioned JSON export/import is implemented on the improvement branch for core planner records, preferences and activity history. Timetable photos and OCR scan history are excluded.
-
-The app has no password lock or authentication flow in its approved architecture.
-
-## Technology stack
+## Technology
 
 | Area | Technology |
 |---|---|
-| UI | React 19 and TypeScript |
-| Development and production builds | Vite 8 |
-| Navigation | React Router 7, client-side routing |
-| State | Zustand 5; persist middleware for lightweight UI preferences |
-| Styling | Tailwind CSS 3.4.17, PostCSS, Autoprefixer, and custom CSS variables |
-| Icons and charts | Lucide React and Recharts |
-| Linting and type checking | Oxlint and the TypeScript compiler |
+| UI | React 19, TypeScript |
+| Build | Vite 8 |
+| Navigation | React Router 7 |
+| State | Zustand 5 |
+| Styling | Tailwind CSS 3.4.17 and CSS variables |
+| Icons and charts | Lucide React, Recharts |
+| Lint and type checks | Oxlint, TypeScript |
 | Android runtime | Capacitor 8 |
-| Local database | SQLite through `@capacitor-community/sqlite` 8.x |
-| Android tooling | Android Studio and Gradle |
+| Local database | SQLite via `@capacitor-community/sqlite` 8.x |
+| OCR | Google ML Kit text recognition |
+| Android build | Gradle, Android Gradle Plugin 8.13 |
 
-Capacitor packages use aligned 8.x versions. See `package.json` and `package-lock.json` for the exact installed versions. Node.js 22 or newer is required for the current Capacitor toolchain.
+The npm package retains the internal name `dayflow`; the user-facing application name is Dayora. The Android application ID and database name are intentionally unchanged.
 
 ## Data and architecture
 
-SQLite is the single source of truth for expenses, savings goals, tasks, schedule events, weekly classes, application preferences, and activity history. The schema contains seven tables:
+SQLite is the source of truth for planner records. The current schema version is **7** and includes:
 
 - `expenses`
 - `savings_goals`
 - `tasks`
 - `schedule_activities`
-- `class_schedule` (weekly repeating classes)
+- `class_schedule`
+- `timetable_images`
+- `timetable_scans`
+- `timetable_scan_entries`
 - `application_preferences`
 - `activity_log`
+- `monthly_budgets`
 
-Schema, initialization code, models, and repositories are in `src/database`. `useDayoraStore` loads records from SQLite and routes screen changes through those repositories. User profile name and theme preferences are stored locally; no account or cloud service is used.
+Database initialization and versioned migrations are in `src/database`. Data access is organized into repositories. The Zustand store retains the historical internal name `useDayflowStore`; that name is not the product name.
 
-Zustand persistence is limited to theme and lightweight interface state (selected schedule day and task/wallet filters). Application records and the profile name are stored in SQLite, not browser storage.
-
-There is no remote backend, cloud sync, or account system. The class timetable repeats by weekday; ordinary schedule events remain one-time entries.
-
-## Design direction
-
-The existing Dayora UI and branding should be preserved during technical work:
-
-- Primary purple: `#6D42EF`; dark purple: `#6338E8`; deep purple: `#5028CE`.
-- Pale lavender background: `#F4F1FE`; primary text: `#191627`; secondary text: `#7B768F`.
-- Plus Jakarta Sans with Inter fallback; no external font CDN.
-- Nine client-side screens: Dashboard, My Wallet, Savings, Tasks, Schedule, Class Timetable, Profile, Settings, and Theme.
-- White bottom navigation with a curved central notch, elevated center `+` action, and centered Add New modal.
-
-The font-family names are configured in CSS, but no local font files are currently present in the repository.
+The app is designed for local/offline use. No cloud account or remote synchronization is required.
 
 ## Development
 
-Install dependencies and start the Vite development server:
+Requirements: Node.js 22+, npm, and (for Android builds) a compatible JDK and Android SDK.
 
 ```bash
 npm ci
-npm run dev
+npm run typecheck
+npm run lint
+npm run build
 ```
 
-Useful project commands:
+For Android:
 
 ```bash
-npm run lint
-npm run typecheck
-npm run build
-npm run preview
+npx cap sync android
+gradle assembleDebug
 ```
 
-## Android status
+GitHub Actions performs the web checks and builds `android/app/build/outputs/apk/debug/app-debug.apk`. The resulting artifact is attached to the workflow run. CI build success is not a substitute for physical-device testing.
 
-Capacitor 8 dependencies are installed and an `android/` native project is now present in the working tree. Android synchronization and Gradle builds have been verified locally. The native project uses Gradle, and source files under `android/` are tracked in the repository; build outputs (`android/app/build/`, `android/build/`), local machine configuration (`android/local.properties`), and signing files are ignored. Release signing is optional and can be enabled via environment variables. Debug signing remains unchanged. Do not recreate the native project as part of a frontend migration; review its requirements and existing configuration before adding or changing native platform files.
+## Latest verified CI artifact
+
+- Workflow: [Dayora CI run 47146921288](https://github.com/kage049754/Dayora/actions/runs/47146921288)
+- Android debug APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47146921288/artifacts/15746672198)
+- Web distribution artifact: [dayora-web-dist](https://github.com/kage049754/Dayora/actions/runs/47146921288/artifacts/15746139426)
+
+The debug APK is not a production release. It has not been installed or exercised on a physical Android device as part of this verification.
+
+## Android signing
+
+Debug builds use Gradle's debug signing configuration. A production release keystore is not included in the repository. Release signing can be configured with owner-controlled environment variables:
+
+- `DAYFLOW_RELEASE_STORE_FILE`
+- `DAYFLOW_RELEASE_STORE_PASSWORD`
+- `DAYFLOW_RELEASE_KEY_ALIAS`
+- `DAYFLOW_RELEASE_KEY_PASSWORD`
+
+Never commit a keystore or its passwords. Release signing remains unconfigured until the owner supplies and stores the signing material securely.
+
+## Known limitations and next work
+
+- Timetable image files and OCR scan history are not yet included in JSON backups.
+- Backup/restore, budget editing and data persistence still need runtime verification on Android.
+- Local notifications, recurring tasks/events, rotating-week timetables and spending reports remain unfinished.
+- Unit/integration tests for migrations, backup/restore and calculations are still needed.
+- Physical-device install, offline use, restart persistence, safe-area and accessibility testing remain outstanding.
+- The production build reports a large JavaScript chunk advisory. CI also reports upstream Node 20 action deprecation and Gradle `flatDir` warnings; these are non-fatal and require compatibility review before changing dependencies.
+- Locally bundled fonts and a verified favicon are still outstanding.
 
 ## Project documentation
 
+- [Roadmap](ROADMAP.md)
+- [Implementation status and verification evidence](IMPLEMENTATION_STATUS.md)
 - [UI/UX specification](docs/UI-UX-SPECIFICATION.md)
 - [Database design](docs/DATABASE-DESIGN.md)
 - [Entity relationship diagram](docs/ERD.md)
-
-## Installation — Android
-
-1. Download the APK from the releases page (v1.0.2).
-2. Enable "Install from unknown sources" in Android settings.
-3. Install the APK and launch Dayora.
-4. Minimum Android version: **Android 7.0 (API 24)** / `compileSdkVersion` 36.
-
-## Known limitations
-
-- No release signing configured — APK is unsigned and requires manual sideloading after a keystore is configured.
-- JSON backup/restore is implemented on the improvement branch; Android runtime verification is still required. Timetable photo files and OCR scan history are excluded.
-- Fonts use system fallbacks (Plus Jakarta Sans / Inter); no local font files bundled in production.
-- GitHub Actions typecheck, lint and web build checks are being added. Android APK CI and physical-device installation/offline/persistence tests are not yet verified.
-- Some lint warnings about impure `Date()` calls during render (non-blocking, cosmetic).
-- Public assets folder (`public/`) contains only empty subdirectories; `index.html` references `/icons/favicon.svg`, which is missing — add a favicon asset before shipping.
-
-## Version consistency
-
-| Field | Value |
-|---|---|
-| `package.json` version | `1.0.2` |
-| `package-lock.json` version | `1.0.2` |
-| Android `versionName` | `"1.0.2"` |
-| Android `versionCode` | `3` |
-| Application ID | `com.dayflow.app` (unchanged) |
-
-## Signing configuration
-
-Debug signing is automatic and unchanged. Release signing is optional and enabled through environment variables:
-
-- `DAYFLOW_RELEASE_STORE_FILE` — absolute path to the release keystore (`.jks` or `.keystore`)
-- `DAYFLOW_RELEASE_STORE_PASSWORD` — keystore password
-- `DAYFLOW_RELEASE_KEY_ALIAS` — key alias (default: `dayflow`)
-- `DAYFLOW_RELEASE_KEY_PASSWORD` — key password
-
-Passwords are never committed. Signing-related private files (`*.jks`, `*.keystore`, `*.bks`, `*.p12`, `android/key.properties`) are ignored. If not all variables are set, release builds remain unsigned.
-
-## Repository completeness
-
-Tracked: `src/` (all source), `docs/`, `public/` (asset dirs; see limitations above), `LICENSE`, `README.md`, `package.json`, `package-lock.json`, `tailwind.config.cjs`, `tsconfig.json`, `tsconfig.node.json`, `vite.config.ts`, `capacitor.config.ts`, `postcss.config.cjs`, `index.html`, `.gitignore`, `.oxlintrc.json`.
-
-Android project source is now tracked under `android/`; ignored: `android/.gradle/`, `android/build/`, `android/app/build/`, `android/local.properties`, `android/key.properties`, and all keystore files.
-
-Ignored by design: `node_modules/`, `dist/`, `build/`, `*.local`, `.env*`, `.idea/`, `coverage/`, `*.tsbuildinfo`, `*.log`, `gradlew` / `gradlew.bat`, `variables.gradle`, `gradle.properties`, `capacitor.settings.gradle`, `*.tgz`, `.cache/`.
-
-## Git status
-
-Uncommitted working-tree changes exist in: `package.json`, `src/database/connection.ts`, `src/database/initializeDatabase.ts`, `src/store/useDayoraStore.ts` — your existing work preserved, not staged or committed. Untracked artifacts (not part of source): `status.txt`, `untracked.txt`, `src/assets.d.ts`, `src/store/useDayoraStore.ts.bak`, and `"h savings screen"` (an untracked diff artifact). Unknown files were not deleted per release policy.
-
-## Feedback and bug reporting
-
-Please open an issue on the GitHub repository with:
-- Device model and Android version
-- Steps to reproduce
-- Expected vs. actual behavior
-- Screenshots if applicable
-
-Thank you for testing Dayora Early Access!
+- [MIT License](LICENSE)
