@@ -17,10 +17,10 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Add recurring tasks and schedule events (daily, weekly, monthly, optional end date); task completion advances its next due date and schedule view expands event instances.
 - [x] Add alternating/rotating week timetables. Week A/B cycle anchored by a configurable date; current-week view and 14-day class reminders.
 - [x] Add monthly overall/category budget persistence, remaining-budget calculations and Wallet controls.
-- [ ] Add spending reports and verify budget behavior on Android.
+- [ ] Add exportable spending reports and verify budget behavior on Android.
 - [x] Add automated tests for backup validation, monthly budget calculations and the version-7 budget migration.
 - [ ] Test offline behavior, database persistence after restart, safe areas and accessibility on Android.
-- [ ] Improve dashboard summaries for today's classes, due tasks, monthly spending and remaining budget.
+- [x] Improve dashboard summaries for today's classes, due tasks, monthly spending and remaining budget. Overall/category budgets and remaining-budget calculations are implemented.
 
 ## Medium
 - [ ] Add CSV export and cross-module search/filtering.

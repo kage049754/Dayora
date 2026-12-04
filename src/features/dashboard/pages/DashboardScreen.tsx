@@ -1,6 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import { useDayflowStore, type ActivityType } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
+import { useEffect, useState } from 'react';
+import { getMonthlyBudgets, type MonthlyBudget } from '@/database/repositories/monthlyBudgetRepository';
+import { buildDashboardSummary } from '@/features/dashboard/utils/dashboardSummary';
 
 const currentHour = new Date().getHours();
 const DEFAULT_GREETING = currentHour < 12 ? 'Good morning!' : currentHour < 18 ? 'Good afternoon!' : 'Good evening!';
@@ -14,11 +17,18 @@ const activityRoutes: Record<ActivityType, string> = {
 
 export default function DashboardScreen() {
   const navigate = useNavigate();
-  const { expenses, tasks, savingsGoals, activityLog, totalSavings, completedTasks } = useDayflowStore();
-  const today = new Date().toISOString().split('T')[0];
-  const todaySpent = expenses
-    .filter((expense) => expense.date === today)
-    .reduce((sum, expense) => sum + expense.amountCentavos, 0);
+  const { expenses, tasks, savingsGoals, activityLog, totalSavings, completedTasks, classSchedule, rotationAnchorDate } = useDayflowStore();
+  const now = new Date();
+  const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const [monthlyBudgets, setMonthlyBudgets] = useState<MonthlyBudget[]>([]);
+  useEffect(() => {
+    let active = true;
+    getMonthlyBudgets(monthKey).then((rows) => { if (active) setMonthlyBudgets(rows); }).catch((error) => console.error('Dashboard monthly budget load failed:', error));
+    return () => { active = false; };
+  }, [monthKey]);
+  const overallBudgetLimit = monthlyBudgets.find((budget) => budget.category === 'Overall')?.amount ?? 0;
+  const summary = buildDashboardSummary({ now, classes: classSchedule, tasks, savingsGoals, expenses, rotationAnchorDate, overallBudgetLimit });
+  const todaySpent = summary.todaySpent;
   const pendingTasks = Math.max(0, tasks.length - completedTasks);
 
   return (
@@ -59,17 +69,32 @@ export default function DashboardScreen() {
       </section>
 
       <section className="grid grid-cols-2 gap-2.5 mb-4">
-        <button onClick={() => navigate('/savings')} className="bg-white rounded-[17px] border border-[#ECE8FA] p-2.5 flex items-center gap-2.5 text-left shadow-card hover:border-brand-200 transition-colors">
-          <span className="w-9 h-9 rounded-xl bg-[#F4F1FE] text-brand-600 flex items-center justify-center shrink-0">
-            <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg>
-          </span>
-          <span className="min-w-0"><span className="block text-[11px] font-bold text-ink-900">Savings</span><span className="block text-[9px] text-ink-500 mt-0.5">{savingsGoals.filter((goal) => goal.currentCentavos > 0).length} active goals</span></span>
+        <button onClick={() => navigate('/schedule/classes')} className="min-w-0 rounded-[17px] border border-[#ECE8FA] bg-white p-3 text-left shadow-card hover:border-brand-200 transition-colors">
+          <span className="block text-[10px] font-semibold text-ink-500">Classes today · Week {summary.activeWeek}</span>
+          <span className="mt-1 block text-[19px] font-extrabold tabular-nums text-ink-900">{summary.classesToday.length}</span>
+          <span className="mt-0.5 block truncate text-[9px] text-ink-500">{summary.nextClass ? `Next: ${summary.nextClass.startTime} · ${summary.nextClass.title}` : summary.classesToday.length ? 'No more classes today' : 'No classes scheduled'}</span>
         </button>
-        <button onClick={() => navigate('/tasks')} className="bg-white rounded-[17px] border border-[#ECE8FA] p-2.5 flex items-center gap-2.5 text-left shadow-card hover:border-brand-200 transition-colors">
-          <span className="w-9 h-9 rounded-xl bg-[#F4F1FE] text-brand-600 flex items-center justify-center shrink-0">
-            <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 5H5v14h14v-4"/><path d="m9 12 3 3L21 6"/></svg>
-          </span>
-          <span className="min-w-0"><span className="block text-[11px] font-bold text-ink-900">Tasks</span><span className="block text-[9px] text-ink-500 mt-0.5">{pendingTasks} pending</span></span>
+        <button onClick={() => navigate('/tasks')} className="min-w-0 rounded-[17px] border border-[#ECE8FA] bg-white p-3 text-left shadow-card hover:border-brand-200 transition-colors">
+          <span className="block text-[10px] font-semibold text-ink-500">Tasks due today</span>
+          <span className="mt-1 block text-[19px] font-extrabold tabular-nums text-ink-900">{summary.dueToday}</span>
+          <span className="mt-0.5 block truncate text-[9px] text-ink-500">{summary.overdueTasks ? `${summary.overdueTasks} overdue` : `${pendingTasks} pending in total`}</span>
+        </button>
+        <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[#ECE8FA] bg-white p-3 text-left shadow-card hover:border-brand-200 transition-colors">
+          <span className="block text-[10px] font-semibold text-ink-500">This month's spending</span>
+          <span className="mt-1 block truncate text-[17px] font-extrabold tabular-nums text-ink-900">{formatPesoFromCentavos(summary.monthSpent)}</span>
+          <span className="mt-0.5 block text-[9px] text-ink-500">All categories · {summary.month}</span>
+        </button>
+        <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[#ECE8FA] bg-white p-3 text-left shadow-card hover:border-brand-200 transition-colors">
+          <span className="block text-[10px] font-semibold text-ink-500">Monthly budget left</span>
+          <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${summary.budgetUsage.overBudget ? 'text-rose-600' : 'text-ink-900'}`}>{summary.budgetUsage.remaining === null ? 'No limit set' : formatPesoFromCentavos(Math.abs(summary.budgetUsage.remaining))}</span>
+          <span className="mt-0.5 block text-[9px] text-ink-500">{summary.budgetUsage.remaining === null ? 'Set a limit in Wallet' : summary.budgetUsage.overBudget ? 'Over budget' : 'Remaining this month'}</span>
+        </button>
+      </section>
+      <section className="mb-4 rounded-[17px] border border-[#ECE8FA] bg-white p-3 shadow-card">
+        <button onClick={() => navigate('/savings')} className="w-full text-left">
+          <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-bold text-ink-900">Savings progress</span><span className="text-[10px] font-bold text-brand-700">{summary.savingsProgressPercent}%</span></div>
+          <div className="mt-1.5 flex items-center justify-between gap-2 text-[9px] text-ink-500"><span>{formatPesoFromCentavos(summary.savingsCurrent)} saved</span><span>{summary.savingsTarget > 0 ? `of ${formatPesoFromCentavos(summary.savingsTarget)}` : 'Add a goal to set a target'}</span></div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E9E5F1]"><div className="h-full rounded-full bg-brand-500" style={{ width: `${summary.savingsProgressPercent}%` }} /></div>
         </button>
       </section>
 

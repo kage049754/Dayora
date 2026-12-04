@@ -13,7 +13,7 @@ Last updated: 2026-12-04
 - Week A/Week B rotating timetable with a configurable anchor date, per-class week pattern, current-week selection and A/B preview; existing classes migrate to Every week.
 - Alternating-week class reminders are scheduled as dated notifications for the next 14 days; every-week classes retain weekly repeating reminders.
 - Recurring task and event rules (daily, weekly, monthly, optional end date); completing a recurring task advances its next due date; schedule view expands event instances.
-- Schema version 8 migration preserves existing records with non-recurring defaults; backup v2 includes recurrence metadata while v1 imports remain compatible.
+- Schema version 9 migration preserves existing records with non-recurring and Every-week defaults; backup v2 includes recurrence metadata, rotating class week types and timetable/OCR media while v1 imports remain compatible.
 - Automated recurrence date, monthly-anchor, end-date and recurring-notification tests; all passed in CI run 37.
 - Versioned JSON backup export/validation/restore for core planner records.
 - Backup v2 includes monthly budgets, timetable image metadata and bytes, OCR scans and OCR entries.
@@ -21,8 +21,7 @@ Last updated: 2026-12-04
 - Restore stages and verifies image files before the SQLite replacement transaction; old image files are cleaned after commit. Version-1 imports remain supported and preserve newer tables/media.
 - Settings includes export/import and version-aware destructive confirmation.
 - Monthly overall/category budgets, Wallet UI, spending calculations and schema version 7 migration.
-- 15 Node tests for backup validation and budget calculations.
-- 6 Python/SQLite tests for migration schema constraints, uniqueness and index.
+- 37 Node tests for backup, budget calculations, recurrence, notifications and rotation; 8 Python/SQLite migration tests passed.
 - CI runs Node tests, Python tests, typecheck, lint, web build and Android debug APK build.
 - Visible branding changed to Dayora.
 
@@ -33,7 +32,8 @@ Last updated: 2026-12-04
 - Web artifact ID 15807752854; uploaded successfully.
 - Baseline CI run 35 passed before the rotating timetable changes: https://github.com/kage049754/Dayora/actions/runs/47261122362. It passed 23 Node tests, 7 Python migration tests, typecheck, lint, Vite build, Android debug APK build and APK manifest/architecture checks.
 - Baseline debug APK artifact ID 15806441878; SHA-256 `a6c3ad22922bbcab9f081d76a2af87703bff5bd5b4a72d9b383f901e97b84e53`. Static APK checks only; no emulator or physical-device test.
-- CI run 38 failed before any jobs were created. The APK verification shell block was corrupted by the previous edit; this commit replaces the complete workflow file with a clean block. Rerun required.
+- CI run 39 (attempt 2) passed after the APK verification workflow was repaired: https://github.com/kage049754/Dayora/actions/runs/47263361748. Web checks passed: 37 Node tests, 8 Python tests, typecheck, Oxlint and Vite production build. Android build, aapt manifest/package checks, all four ABI checks and apksigner verification passed.
+- Run 39 APK artifact ID 15806634848; ZIP SHA-256 `2abeeba9de46dc9f154d047d580ee17955b07e61a2af7a19ef3f49ca2ebf0953`; extracted APK SHA-256 `a43d7d099274dd54e288fd91ae3d42dc9e3f7b8e19576ee4c8dbe1804b2c7c16`; 64 MB, 13 DEX files, arm64-v8a/armeabi-v7a/x86/x86_64. Package `com.dayflow.app`, version 1.0.6, minSdk 24, targetSdk 36, app label Dayora. APK Signature Scheme v2 verified; signer is Android Debug, certificate SHA-256 `323a2ce1323a370b588952a5288d28bff1b4e73bb7642822cf91e783849002a0`. This is a debug APK, not a production-signed release.
 - Baseline CI run 30 passed before recurrence changes: https://github.com/kage049754/Dayora/actions/runs/47156153734. CI run 32: Android web build and Capacitor sync passed; Android APK build was still running when the web test job failed. Web test failures: notification planner test could not resolve the `@/` alias in Node; weekly task advancement used the current date instead of the original anchor. Fix commit addresses both.
 - Latest successful workflow: https://github.com/kage049754/Dayora/actions/runs/47152143171
 - Node tests: 15 passed, 0 failed.
@@ -47,15 +47,15 @@ Last updated: 2026-12-04
 - Web artifact: https://github.com/kage049754/Dayora/actions/runs/47152143171/artifacts/15749681033
 
 ## Verification boundaries
-- CI confirms automated tests, typecheck, lint, web build, Android debug build and APK archive integrity.
+- CI confirms automated tests, typecheck, lint, web build, Android debug build, APK package/permission/ABI metadata and debug signature verification.
 - Tests do not exercise real Capacitor Filesystem operations or a full SQLite backup-restore transaction/rollback.
 - No emulator or physical-device install/runtime test has been performed.
-- APK package metadata was decoded from the binary Android manifest; signature certificate has not yet been inspected with apksigner.
+- APK package metadata was decoded with aapt and the debug signature/certificate were verified with apksigner; production signing remains unconfigured.
 - No owner-controlled production release keystore or signing secrets are configured.
 
 ## Remaining gaps
 - Physical Android backup export/restore, cancellation, large-file and rollback testing.
-- Spending reports and dashboard summaries.
+- Exportable spending reports; dashboard summary implementation is committed and awaiting CI verification.
 - Offline/restart persistence, safe-area, accessibility and physical-device checks.
 - CSV export, cross-module search, activity-log retention, bundled fonts and favicon.
 - Non-fatal CI warnings: large Vite chunk, Gradle flatDir, Node 20 action deprecation and Node package deprecations.
