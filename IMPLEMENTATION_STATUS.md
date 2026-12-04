@@ -21,11 +21,15 @@ Last updated: 2026-12-04
 - Restore stages and verifies image files before the SQLite replacement transaction; old image files are cleaned after commit. Version-1 imports remain supported and preserve newer tables/media.
 - Settings includes export/import and version-aware destructive confirmation.
 - Monthly overall/category budgets, Wallet UI, spending calculations and schema version 7 migration.
-- 37 Node tests for backup, budget calculations, recurrence, notifications and rotation; 8 Python/SQLite migration tests passed.
+- Dashboard summary: today's classes (including the active A/B week), due-today tasks, monthly spending and remaining budget, and savings-goal progress; local-date calculations avoid UTC day-boundary errors.
+- 43 Node tests for backup, budget calculations, recurrence, notifications, rotation and dashboard summaries; 8 Python/SQLite migration tests passed.
 - CI runs Node tests, Python tests, typecheck, lint, web build and Android debug APK build.
 - Visible branding changed to Dayora.
 
 ## Latest CI and APK evidence
+- CI run 40 for dashboard commit `f5eecec73799aba89b8f06a44568640b7c581e4f` passed: 43 Node tests, 8 Python migration tests, typecheck, Oxlint, Vite production build, Android Gradle debug APK build, aapt package/permission/SDK checks, four-ABI checks and apksigner debug-signature verification. https://github.com/kage049754/Dayora/actions/runs/47264536704
+- Android artifact ID 15807194546 (37,237,832 bytes); ZIP SHA-256 `9a2c5d7c95810aa1758a03ea01a444f3cdd61bdc380995ed2c4608b3ebf2242a`; extracted APK SHA-256 `c1541e9f5bbaee692998b307ee37bc516e36b35e89b4a70ceb3c8d6cfb2b1d7e`. ZIP and APK integrity checks passed after download.
+- Web artifact ID 15807299290; uploaded successfully.
 - CI run 37 for rotating timetable commit `9ced8b0aa2ded755a8e854fe2a01f34dcc3c8256` passed: 8 Python migration tests, Node tests, TypeScript typecheck, Oxlint, Vite production build, Android Gradle debug APK build and notification manifest checks. https://github.com/kage049754/Dayora/actions/runs/47262489469
 - Android artifact ID 15807217392 (37,233,573 bytes); ZIP SHA-256 `e295d28f2acf956525dab64fb7cd304a4d2914b32d175c65114ecef5511fd721`; extracted APK SHA-256 `1aae8b3f4db1f48d0110073c206fdd42ebfa5026fb4063bd8562eb7254c4ddfa`.
 - APK static verification: valid ZIP/APK archive; package `com.dayflow.app`, versionCode 7/versionName 1.0.6, minSdk 24/targetSdk 36; 13 DEX files; native libraries for arm64-v8a, armeabi-v7a, x86 and x86_64. This is not emulator/device execution.
@@ -55,7 +59,7 @@ Last updated: 2026-12-04
 
 ## Remaining gaps
 - Physical Android backup export/restore, cancellation, large-file and rollback testing.
-- Exportable spending reports; dashboard summary implementation is committed and awaiting CI verification.
+- Exportable spending reports and Android budget behavior testing.
 - Offline/restart persistence, safe-area, accessibility and physical-device checks.
 - CSV export, cross-module search, activity-log retention, bundled fonts and favicon.
 - Non-fatal CI warnings: large Vite chunk, Gradle flatDir, Node 20 action deprecation and Node package deprecations.
