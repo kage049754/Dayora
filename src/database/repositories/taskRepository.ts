@@ -3,7 +3,7 @@ import { Task } from "../models";
 
 export async function getAllTasks(): Promise<Task[]> {
   const result: any = await executeQuery({
-    query: "SELECT id, title, description, due_date, due_time, priority, completed, created_at, updated_at FROM tasks ORDER BY CASE priority WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 WHEN 'Low' THEN 3 ELSE 4 END ASC, due_date ASC, due_time ASC",
+    query: "SELECT id, title, description, due_date, due_time, priority, completed, recurrence_type, recurrence_start_date, recurrence_end_date, created_at, updated_at FROM tasks ORDER BY CASE priority WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 WHEN 'Low' THEN 3 ELSE 4 END ASC, due_date ASC, due_time ASC",
     params: [],
   });
   const r = result?.results;
@@ -12,7 +12,7 @@ export async function getAllTasks(): Promise<Task[]> {
 
 export async function getTaskById(id: number): Promise<Task | undefined> {
   const result: any = await executeQuery({
-    query: "SELECT id, title, description, due_date, due_time, priority, completed, created_at, updated_at FROM tasks WHERE id = ?",
+    query: "SELECT id, title, description, due_date, due_time, priority, completed, recurrence_type, recurrence_start_date, recurrence_end_date, created_at, updated_at FROM tasks WHERE id = ?",
     params: [id],
   });
   const r = result?.results;
@@ -22,8 +22,8 @@ export async function getTaskById(id: number): Promise<Task | undefined> {
 
 export async function createTask(task: Omit<Task, "id" | "created_at" | "updated_at">): Promise<Task> {
   const result = await executeQuery({
-    query: "INSERT INTO tasks (title, description, due_date, due_time, priority, completed, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
-    params: [task.title, task.description ?? null, task.due_date ?? null, task.due_time ?? null, task.priority, task.completed ? 1 : 0],
+    query: "INSERT INTO tasks (title, description, due_date, due_time, priority, completed, recurrence_type, recurrence_start_date, recurrence_end_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
+    params: [task.title, task.description ?? null, task.due_date ?? null, task.due_time ?? null, task.priority, task.completed ? 1 : 0, task.recurrence_type ?? 'none', task.recurrence_start_date ?? task.due_date ?? null, task.recurrence_end_date ?? null],
   });
   if (!result.lastId || !result.changes) throw new Error("Task insert was not confirmed");
   const created = await getTaskById(result.lastId);
@@ -41,6 +41,9 @@ export async function updateTask(id: number, updates: Partial<Task>): Promise<bo
   if (updates.due_time !== undefined) { sets.push("due_time = ?"); params.push(updates.due_time); }
   if (updates.priority !== undefined) { sets.push("priority = ?"); params.push(updates.priority); }
   if (updates.completed !== undefined) { sets.push("completed = ?"); params.push(updates.completed); }
+  if (updates.recurrence_type !== undefined) { sets.push("recurrence_type = ?"); params.push(updates.recurrence_type); }
+  if (updates.recurrence_start_date !== undefined) { sets.push("recurrence_start_date = ?"); params.push(updates.recurrence_start_date || null); }
+  if (updates.recurrence_end_date !== undefined) { sets.push("recurrence_end_date = ?"); params.push(updates.recurrence_end_date || null); }
 
   if (sets.length === 0) return false;
 

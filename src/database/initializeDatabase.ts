@@ -1,7 +1,7 @@
 import { CapacitorSQLite } from "@capacitor-community/sqlite";
 import { transaction } from "./connection";
 
-const DATABASE_VERSION = 7;
+const DATABASE_VERSION = 8;
 const DB_NAME = "dayflow_db";
 
 const MIGRATION_SCHEMA = {
@@ -38,6 +38,9 @@ const MIGRATION_SCHEMA = {
         due_time TEXT,
         priority TEXT NOT NULL DEFAULT 'Medium',
         completed BOOLEAN DEFAULT 0,
+        recurrence_type TEXT NOT NULL DEFAULT 'none' CHECK (recurrence_type IN ('none', 'daily', 'weekly', 'monthly')),
+        recurrence_start_date TEXT,
+        recurrence_end_date TEXT,
         created_at TEXT NOT NULL DEFAULT (datetime('now')),
         updated_at TEXT NOT NULL DEFAULT (datetime('now'))
       )
@@ -51,6 +54,8 @@ const MIGRATION_SCHEMA = {
         description TEXT,
         location TEXT,
         date TEXT NOT NULL,
+        recurrence_type TEXT NOT NULL DEFAULT 'none' CHECK (recurrence_type IN ('none', 'daily', 'weekly', 'monthly')),
+        recurrence_end_date TEXT,
         created_at TEXT NOT NULL DEFAULT (datetime('now')),
         updated_at TEXT NOT NULL DEFAULT (datetime('now'))
       )
@@ -236,6 +241,11 @@ async function ensureCurrentColumns(_fromVersion = 0): Promise<void> {
     { table: "tasks", column: "due_time", definition: "TEXT" },
     { table: "schedule_activities", column: "description", definition: "TEXT" },
     { table: "schedule_activities", column: "location", definition: "TEXT" },
+    { table: "tasks", column: "recurrence_type", definition: "TEXT NOT NULL DEFAULT 'none' CHECK (recurrence_type IN ('none', 'daily', 'weekly', 'monthly'))" },
+    { table: "tasks", column: "recurrence_start_date", definition: "TEXT" },
+    { table: "tasks", column: "recurrence_end_date", definition: "TEXT" },
+    { table: "schedule_activities", column: "recurrence_type", definition: "TEXT NOT NULL DEFAULT 'none' CHECK (recurrence_type IN ('none', 'daily', 'weekly', 'monthly'))" },
+    { table: "schedule_activities", column: "recurrence_end_date", definition: "TEXT" },
   ];
   const queries: Array<{ query: string; params: any[] }> = [];
 

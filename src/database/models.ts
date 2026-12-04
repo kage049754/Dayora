@@ -26,6 +26,9 @@ export interface Task {
   due_time?: string; // HH:MM format
   priority: "High" | "Medium" | "Low";
   completed: boolean;
+  recurrence_type: "none" | "daily" | "weekly" | "monthly";
+  recurrence_start_date?: string;
+  recurrence_end_date?: string;
   created_at: string;
   updated_at: string;
 }
@@ -38,6 +41,8 @@ export interface ScheduleActivity {
   description?: string;
   location?: string;
   date: string; // YYYY-MM-DD
+  recurrence_type: "none" | "daily" | "weekly" | "monthly";
+  recurrence_end_date?: string;
   created_at: string;
   updated_at: string;
 }

@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { getNextOccurrenceDate, getOccurrenceDates, occursOnDate } from '../src/utils/recurrence.ts';
+test('daily recurrence matches later dates',()=>assert.equal(occursOnDate('2026-12-01','2026-12-04','daily'),true));
+test('weekly recurrence matches same weekday',()=>assert.equal(occursOnDate('2026-12-04','2026-12-11','weekly'),true));
+test('monthly recurrence preserves anchor at month ends',()=>{assert.equal(occursOnDate('2026-01-31','2026-02-28','monthly'),true);assert.equal(occursOnDate('2026-01-31','2026-03-31','monthly'),true);assert.equal(occursOnDate('2026-01-31','2026-03-28','monthly'),false);});
+test('end date is inclusive',()=>{assert.equal(occursOnDate('2026-12-01','2026-12-03','daily','2026-12-03'),true);assert.equal(occursOnDate('2026-12-01','2026-12-04','daily','2026-12-03'),false);});
+test('next occurrence advances and keeps monthly anchor',()=>{assert.equal(getNextOccurrenceDate('2026-12-01','2026-12-03','daily'),'2026-12-04');assert.equal(getNextOccurrenceDate('2026-12-01','2026-12-03','weekly'),'2026-12-08');assert.equal(getNextOccurrenceDate('2026-01-31','2026-02-28','monthly'),'2026-03-31');});
+test('next occurrence respects end date',()=>{assert.equal(getNextOccurrenceDate('2026-12-01','2026-12-03','daily','2026-12-04'),'2026-12-04');assert.equal(getNextOccurrenceDate('2026-12-01','2026-12-04','daily','2026-12-04'),null);});
+test('occurrence list is bounded',()=>assert.deepEqual(getOccurrenceDates('2026-12-01','2026-12-03','2026-12-06','daily'),['2026-12-03','2026-12-04','2026-12-05','2026-12-06']));

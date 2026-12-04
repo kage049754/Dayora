@@ -3,7 +3,7 @@ import { ScheduleActivity } from "../models";
 
 export async function getAllScheduleActivities(): Promise<ScheduleActivity[]> {
   const result: any = await executeQuery({
-    query: "SELECT id, title, start_time, end_time, description, location, date, created_at, updated_at FROM schedule_activities ORDER BY date ASC, start_time ASC",
+    query: "SELECT id, title, start_time, end_time, description, location, date, recurrence_type, recurrence_end_date, created_at, updated_at FROM schedule_activities ORDER BY date ASC, start_time ASC",
     params: [],
   });
   const r = result?.results;
@@ -12,7 +12,7 @@ export async function getAllScheduleActivities(): Promise<ScheduleActivity[]> {
 
 export async function getScheduleActivityById(id: number): Promise<ScheduleActivity | undefined> {
   const result: any = await executeQuery({
-    query: "SELECT id, title, start_time, end_time, description, location, date, created_at, updated_at FROM schedule_activities WHERE id = ?",
+    query: "SELECT id, title, start_time, end_time, description, location, date, recurrence_type, recurrence_end_date, created_at, updated_at FROM schedule_activities WHERE id = ?",
     params: [id],
   });
   const r = result?.results;
@@ -22,8 +22,8 @@ export async function getScheduleActivityById(id: number): Promise<ScheduleActiv
 
 export async function createScheduleActivity(activity: Omit<ScheduleActivity, "id" | "created_at" | "updated_at">): Promise<ScheduleActivity> {
   const result = await executeQuery({
-    query: "INSERT INTO schedule_activities (title, start_time, end_time, description, location, date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
-    params: [activity.title, activity.start_time ?? null, activity.end_time ?? null, activity.description ?? null, activity.location ?? null, activity.date],
+    query: "INSERT INTO schedule_activities (title, start_time, end_time, description, location, date, recurrence_type, recurrence_end_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))",
+    params: [activity.title, activity.start_time ?? null, activity.end_time ?? null, activity.description ?? null, activity.location ?? null, activity.date, activity.recurrence_type ?? 'none', activity.recurrence_end_date ?? null],
   });
   if (!result.lastId || !result.changes) throw new Error("Schedule event insert was not confirmed");
   const created = await getScheduleActivityById(result.lastId);
@@ -41,6 +41,8 @@ export async function updateScheduleActivity(id: number, updates: Partial<Schedu
   if (updates.description !== undefined) { sets.push("description = ?"); params.push(updates.description); }
   if (updates.location !== undefined) { sets.push("location = ?"); params.push(updates.location); }
   if (updates.date !== undefined) { sets.push("date = ?"); params.push(updates.date); }
+  if (updates.recurrence_type !== undefined) { sets.push("recurrence_type = ?"); params.push(updates.recurrence_type); }
+  if (updates.recurrence_end_date !== undefined) { sets.push("recurrence_end_date = ?"); params.push(updates.recurrence_end_date || null); }
 
   if (sets.length === 0) return false;
 
