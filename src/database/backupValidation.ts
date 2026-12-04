@@ -27,6 +27,7 @@ export const TABLE_COLUMNS_V2 = {
   ...TABLE_COLUMNS_V1,
   tasks: [...TABLE_COLUMNS_V1.tasks, 'recurrence_type', 'recurrence_start_date', 'recurrence_end_date'],
   schedule_activities: [...TABLE_COLUMNS_V1.schedule_activities, 'recurrence_type', 'recurrence_end_date'],
+  class_schedule: [...TABLE_COLUMNS_V1.class_schedule, 'week_type'],
   timetable_images: ['id', 'display_name', 'relative_path', 'mime_type', 'image_width', 'image_height', 'file_size', 'file_checksum', 'created_at', 'updated_at'],
   timetable_scans: ['id', 'source_image_id', 'status', 'recognized_text', 'raw_blocks_json', 'error_message', 'created_at', 'completed_at'],
   timetable_scan_entries: ['id', 'scan_id', 'subject_title', 'day_of_week', 'start_time', 'end_time', 'location', 'original_text', 'confidence', 'bounding_box', 'needs_review', 'user_edited', 'created_at'],

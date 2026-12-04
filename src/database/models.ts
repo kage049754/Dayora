@@ -54,6 +54,7 @@ export interface ClassSchedule {
   start_time: string; // HH:MM
   end_time: string; // HH:MM
   room?: string;
+  week_type: "every" | "A" | "B";
   created_at: string;
   updated_at: string;
 }
@@ -101,7 +102,7 @@ export interface TimetableScanEntry {
 }
 
 export interface ApplicationPreference {
-  key: "theme_mode" | "theme_color" | "font_family" | "profile_name" | "notifications_enabled" | "app_version";
+  key: "theme_mode" | "theme_color" | "font_family" | "profile_name" | "notifications_enabled" | "rotation_anchor_date" | "app_version";
   value: string;
   updated_at: string;
 }

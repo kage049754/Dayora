@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { validateAmount } from '@/utils/format';
 import { getNextOccurrenceDate, type RecurrenceType } from '@/utils/recurrence';
+import { getDefaultRotationAnchorDate, isValidDateKey, type ClassWeekType } from '@/utils/rotation';
 import { initializeSQLite } from '@/database/connection';
 import { initializeDatabase } from '@/database/initializeDatabase';
 import {
@@ -81,6 +82,7 @@ export interface ClassScheduleItem {
   startTime: string;
   endTime: string;
   room: string;
+  weekType: ClassWeekType;
   createdAt: string;
 }
 
@@ -117,6 +119,7 @@ interface DayflowState {
   tasks: TaskItem[];
   scheduleEvents: ScheduleEvent[];
   classSchedule: ClassScheduleItem[];
+  rotationAnchorDate: string;
   timetableImages: TimetableImage[];
   activityLog: ActivityLogEntry[];
   theme: ThemePrefs;
@@ -161,9 +164,10 @@ interface DayflowState {
   updateEvent: (id: number, updates: Partial<ScheduleEvent>) => Promise<boolean>;
   deleteEvent: (id: number) => Promise<boolean>;
 
-  addClass: (title: string, dayOfWeek: number, startTime: string, endTime: string, room: string) => Promise<boolean>;
+  addClass: (title: string, dayOfWeek: number, startTime: string, endTime: string, room: string, weekType?: ClassWeekType) => Promise<boolean>;
   updateClass: (id: number, updates: Partial<Omit<ClassScheduleItem, 'id' | 'createdAt'>>) => Promise<boolean>;
   deleteClass: (id: number) => Promise<boolean>;
+  setRotationAnchorDate: (date: string) => Promise<boolean>;
   setProfileName: (name: string) => Promise<boolean>;
   setNotificationsEnabled: (enabled: boolean) => Promise<boolean>;
 
@@ -198,6 +202,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   tasks: [],
   scheduleEvents: [],
   classSchedule: [],
+  rotationAnchorDate: getDefaultRotationAnchorDate(),
   timetableImages: [],
   activityLog: [],
   theme: { mode: 'light', primaryColor: '#6D42EF', fontFamily: 'Plus Jakarta Sans' },
@@ -252,7 +257,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         await initializeSQLite();
         await initializeDatabase();
 
-        const [expenses, savings, tasks, events, classes, profileNamePreference, notificationsPreference] = await Promise.all([
+        const [expenses, savings, tasks, events, classes, profileNamePreference, notificationsPreference, rotationAnchorPreference] = await Promise.all([
           getAllExpenses(),
           getAllSavingsGoals(),
           getAllTasks(),
@@ -260,6 +265,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
           getAllClasses(),
           getPreference('profile_name'),
           getPreference('notifications_enabled'),
+          getPreference('rotation_anchor_date'),
         ]);
         const activities = await getRecentActivities(50);
 
@@ -314,9 +320,16 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
           startTime: item.start_time,
           endTime: item.end_time,
           room: item.room ?? '',
+          weekType: item.week_type ?? 'every',
           createdAt: item.created_at,
         }));
 
+        const rotationAnchorDate = rotationAnchorPreference?.value && isValidDateKey(rotationAnchorPreference.value)
+          ? rotationAnchorPreference.value
+          : getDefaultRotationAnchorDate();
+        if (!rotationAnchorPreference || rotationAnchorDate !== rotationAnchorPreference.value) {
+          await savePreference('rotation_anchor_date', rotationAnchorDate);
+        }
         const totalExpenses = expenseItems.reduce((sum, e) => sum + e.amountCentavos, 0);
         const totalSavings = goalItems.reduce((sum, g) => sum + g.currentCentavos, 0);
         const completedTasks = taskItems.filter((t) => t.completed).length;
@@ -334,6 +347,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
           tasks: taskItems,
           scheduleEvents: eventItems,
           classSchedule: classItems,
+          rotationAnchorDate,
           activityLog: activityItems,
           profileName: profileNamePreference?.value ?? get().profileName,
           notificationsEnabled: notificationsPreference?.value === 'true',
@@ -841,11 +855,12 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
     }
   },
 
-  addClass: async (title, dayOfWeek, startTime, endTime, room) => {
+  addClass: async (title, dayOfWeek, startTime, endTime, room, weekType = 'every') => {
     const normalizedTitle = title.trim();
     const normalizedRoom = room.trim();
     if (!normalizedTitle || !Number.isInteger(dayOfWeek) || dayOfWeek < 0 || dayOfWeek > 6
-      || !/^\d{2}:\d{2}$/.test(startTime) || !/^\d{2}:\d{2}$/.test(endTime) || endTime <= startTime) {
+      || !/^\d{2}:\d{2}$/.test(startTime) || !/^\d{2}:\d{2}$/.test(endTime) || endTime <= startTime
+      || !['every', 'A', 'B'].includes(weekType)) {
       get().showToast('Enter a class name, day, and valid start and end times.');
       return false;
     }
@@ -858,6 +873,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         start_time: startTime,
         end_time: endTime,
         room: normalizedRoom || undefined,
+        week_type: weekType,
       });
       const item: ClassScheduleItem = {
         id: created.id,
@@ -866,6 +882,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         startTime: created.start_time,
         endTime: created.end_time,
         room: created.room ?? '',
+        weekType: created.week_type ?? 'every',
         createdAt: created.created_at,
       };
       set((state) => ({ classSchedule: [...state.classSchedule, item].sort(compareClasses) }));
@@ -890,9 +907,11 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
       startTime: updates.startTime ?? existing.startTime,
       endTime: updates.endTime ?? existing.endTime,
       room: updates.room ?? existing.room,
+      weekType: updates.weekType ?? existing.weekType,
     };
     if (!next.title.trim() || !Number.isInteger(next.dayOfWeek) || next.dayOfWeek < 0 || next.dayOfWeek > 6
-      || !/^\d{2}:\d{2}$/.test(next.startTime) || !/^\d{2}:\d{2}$/.test(next.endTime) || next.endTime <= next.startTime) {
+      || !/^\d{2}:\d{2}$/.test(next.startTime) || !/^\d{2}:\d{2}$/.test(next.endTime) || next.endTime <= next.startTime
+      || !['every', 'A', 'B'].includes(next.weekType)) {
       get().showToast('Enter a class name, day, and valid start and end times.');
       return false;
     }
@@ -905,6 +924,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         start_time: updates.startTime,
         end_time: updates.endTime,
         room: updates.room?.trim(),
+        week_type: updates.weekType,
       });
       if (!updated) throw new Error('Class update did not affect a record');
       set((state) => ({
@@ -932,6 +952,24 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
     } catch (error) {
       console.error('Failed to delete class:', error);
       get().showToast('Unable to delete class. Please try again.');
+      return false;
+    }
+  },
+
+  setRotationAnchorDate: async (date) => {
+    if (!isValidDateKey(date)) {
+      get().showToast('Choose a valid date for the Week A anchor.');
+      return false;
+    }
+    try {
+      await get().loadFromDatabase();
+      if (!await savePreference('rotation_anchor_date', date)) throw new Error('Rotation anchor preference was not saved');
+      set({ rotationAnchorDate: date });
+      get().showToast('Timetable rotation anchor saved');
+      return true;
+    } catch (error) {
+      console.error('Failed to save timetable rotation anchor:', error);
+      get().showToast('Unable to save the rotation anchor. Please try again.');
       return false;
     }
   },

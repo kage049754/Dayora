@@ -1,7 +1,7 @@
 import { CapacitorSQLite } from "@capacitor-community/sqlite";
 import { transaction } from "./connection";
 
-const DATABASE_VERSION = 8;
+const DATABASE_VERSION = 9;
 const DB_NAME = "dayflow_db";
 
 const MIGRATION_SCHEMA = {
@@ -68,6 +68,7 @@ const MIGRATION_SCHEMA = {
         start_time TEXT NOT NULL,
         end_time TEXT NOT NULL,
         room TEXT,
+        week_type TEXT NOT NULL DEFAULT 'every' CHECK (week_type IN ('every', 'A', 'B')),
         created_at TEXT NOT NULL DEFAULT (datetime('now')),
         updated_at TEXT NOT NULL DEFAULT (datetime('now'))
       )
@@ -246,6 +247,7 @@ async function ensureCurrentColumns(_fromVersion = 0): Promise<void> {
     { table: "tasks", column: "recurrence_end_date", definition: "TEXT" },
     { table: "schedule_activities", column: "recurrence_type", definition: "TEXT NOT NULL DEFAULT 'none' CHECK (recurrence_type IN ('none', 'daily', 'weekly', 'monthly'))" },
     { table: "schedule_activities", column: "recurrence_end_date", definition: "TEXT" },
+    { table: "class_schedule", column: "week_type", definition: "TEXT NOT NULL DEFAULT 'every' CHECK (week_type IN ('every', 'A', 'B'))" },
   ];
   const queries: Array<{ query: string; params: any[] }> = [];
 
@@ -256,6 +258,7 @@ async function ensureCurrentColumns(_fromVersion = 0): Promise<void> {
       values: [],
     });
     const columns = (info.values ?? []) as Array<{ name: string }>;
+    if (columns.length === 0) continue;
     if (!columns.some((column) => column.name === addition.column)) {
       queries.push({
         query: `ALTER TABLE ${addition.table} ADD COLUMN ${addition.column} ${addition.definition}`,
