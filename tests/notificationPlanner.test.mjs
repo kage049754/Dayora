@@ -62,3 +62,11 @@ test('uses separate stable ID ranges for tasks, events and classes', () => {
   assert.equal(new Set(plan.map((item) => item.id)).size, 3);
   assert.ok(plan[0].id >= 1_000_000_000 && plan[0].id < 1_100_000_000);
 });
+
+
+test('recurring events create distinct upcoming reminders through their end date', () => {
+  const now = new Date(2026, 11, 1, 8, 0, 0);
+  const planned = buildNotificationPlan([], [{ id: 71, title: 'Daily review', date: '2026-12-01', time: '09:00', recurrenceType: 'daily', recurrenceEndDate: '2026-12-03' }], [], now);
+  assert.equal(planned.length, 3);
+  assert.equal(new Set(planned.map((item) => item.id)).size, 3);
+});

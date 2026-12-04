@@ -12,7 +12,7 @@ Last updated: 2026-12-04
 ## Implemented
 - Recurring task and event rules (daily, weekly, monthly, optional end date); completing a recurring task advances its next due date; schedule view expands event instances.
 - Schema version 8 migration preserves existing records with non-recurring defaults; backup v2 includes recurrence metadata while v1 imports remain compatible.
-- Automated recurrence date, monthly-anchor and end-date tests.
+- Automated recurrence date, monthly-anchor, end-date and recurring-notification tests (first CI run exposed two failures; fixes committed and awaiting rerun).
 - Versioned JSON backup export/validation/restore for core planner records.
 - Backup v2 includes monthly budgets, timetable image metadata and bytes, OCR scans and OCR entries.
 - Backup validation checks table/column allowlists, MIME types, size caps, base64 length, image metadata associations and SHA-256 checksums.
@@ -25,7 +25,7 @@ Last updated: 2026-12-04
 - Visible branding changed to Dayora.
 
 ## Latest CI and APK evidence
-- Baseline CI run 30 passed before recurrence changes: https://github.com/kage049754/Dayora/actions/runs/47156153734. This commit requires a fresh CI run before verification.
+- Baseline CI run 30 passed before recurrence changes: https://github.com/kage049754/Dayora/actions/runs/47156153734. CI run 32: Android web build and Capacitor sync passed; Android APK build was still running when the web test job failed. Web test failures: notification planner test could not resolve the `@/` alias in Node; weekly task advancement used the current date instead of the original anchor. Fix commit addresses both.
 - Latest successful workflow: https://github.com/kage049754/Dayora/actions/runs/47152143171
 - Node tests: 15 passed, 0 failed.
 - Python migration tests: 6 passed.
