@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CalendarDays, ChevronLeft, MapPin, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useDayflowStore, type ClassScheduleItem } from '@/store/useDayflowStore';
+import { classMatchesRotationWeek, getRotationWeekType, type RotationWeek } from '@/utils/rotation';
 
 const DAYS = [
   { label: 'Monday', short: 'Mon', value: 1 },
@@ -26,14 +27,19 @@ export default function ClassScheduleScreen() {
   const addClass = useDayflowStore((state) => state.addClass);
   const updateClass = useDayflowStore((state) => state.updateClass);
   const deleteClass = useDayflowStore((state) => state.deleteClass);
+  const rotationAnchorDate = useDayflowStore((state) => state.rotationAnchorDate);
+  const setRotationAnchorDate = useDayflowStore((state) => state.setRotationAnchorDate);
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDay());
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingClass, setEditingClass] = useState<ClassScheduleItem | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [previewWeek, setPreviewWeek] = useState<RotationWeek | null>(null);
+  const currentWeek = getRotationWeekType(new Date(), rotationAnchorDate);
+  const activeWeek = previewWeek ?? currentWeek;
 
   const selectedDayInfo = DAYS.find((day) => day.value === selectedDay) ?? DAYS[0];
   const selectedClasses = classes
-    .filter((item) => item.dayOfWeek === selectedDay)
+    .filter((item) => item.dayOfWeek === selectedDay && classMatchesRotationWeek(item.weekType ?? 'every', activeWeek))
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
   const openNewClass = () => {
@@ -60,11 +66,12 @@ export default function ClassScheduleScreen() {
     const startTime = String(formData.get('startTime') ?? '');
     const endTime = String(formData.get('endTime') ?? '');
     const room = String(formData.get('room') ?? '');
+    const weekType = String(formData.get('weekType') ?? 'every') as 'every' | 'A' | 'B';
 
     setIsSaving(true);
     const saved = editingClass
-      ? await updateClass(editingClass.id, { title, dayOfWeek, startTime, endTime, room })
-      : await addClass(title, dayOfWeek, startTime, endTime, room);
+      ? await updateClass(editingClass.id, { title, dayOfWeek, startTime, endTime, room, weekType })
+      : await addClass(title, dayOfWeek, startTime, endTime, room, weekType);
     setIsSaving(false);
     if (saved) {
       setSelectedDay(dayOfWeek);
@@ -95,16 +102,34 @@ export default function ClassScheduleScreen() {
 
       <div className="mb-5 flex items-center gap-2 text-[11px] font-semibold text-ink-500">
         <CalendarDays className="h-4 w-4 text-brand-600" />
-        <span>Repeats every week</span>
+        <span>Alternating Week A / Week B timetable</span>
         <span className="ml-auto rounded-full bg-brand-50 px-2.5 py-1 text-brand-700">
           {classes.length} {classes.length === 1 ? 'class' : 'classes'}
         </span>
       </div>
+      <section className="mb-4 rounded-[20px] border border-[#ECE8FA] bg-white p-3.5 shadow-card">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-ink-500">Current rotation</p>
+            <p className="mt-0.5 text-[15px] font-extrabold text-ink-900">Week {currentWeek}</p>
+            {previewWeek && <p className="text-[10px] font-semibold text-brand-600">Previewing Week {previewWeek}</p>}
+          </div>
+          <div className="flex items-center gap-1 rounded-xl bg-[#F4F1FE] p-1">
+            <button type="button" onClick={() => setPreviewWeek(null)} aria-pressed={!previewWeek} className={`rounded-lg px-2.5 py-2 text-[10px] font-bold ${!previewWeek ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-500'}`}>Current</button>
+            <button type="button" onClick={() => setPreviewWeek('A')} aria-pressed={activeWeek === 'A' && previewWeek !== null} className={`rounded-lg px-2.5 py-2 text-[10px] font-bold ${activeWeek === 'A' && previewWeek !== null ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-500'}`}>A</button>
+            <button type="button" onClick={() => setPreviewWeek('B')} aria-pressed={activeWeek === 'B' && previewWeek !== null} className={`rounded-lg px-2.5 py-2 text-[10px] font-bold ${activeWeek === 'B' && previewWeek !== null ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-500'}`}>B</button>
+          </div>
+        </div>
+        <label className="mt-3 block">
+          <span className="mb-1 block text-[10px] font-bold text-ink-600">Week A anchor date (the containing Monday–Sunday week is Week A)</span>
+          <input type="date" value={rotationAnchorDate} onChange={(event) => { const value = event.currentTarget.value; void setRotationAnchorDate(value).then((saved) => { if (saved) setPreviewWeek(null); }); }} className="w-full rounded-xl border border-[#EAE4FC] bg-[#F8F7FC] px-3 py-2.5 text-[12px] font-semibold text-ink-900 outline-none focus:ring-2 focus:ring-brand-500" />
+        </label>
+      </section>
 
       <div className="grid grid-cols-7 gap-1.5 rounded-[20px] border border-[#ECE8FA] bg-white p-2 shadow-card">
         {DAYS.map((day) => {
           const active = day.value === selectedDay;
-          const dayCount = classes.filter((item) => item.dayOfWeek === day.value).length;
+          const dayCount = classes.filter((item) => item.dayOfWeek === day.value && classMatchesRotationWeek(item.weekType ?? 'every', activeWeek)).length;
           return (
             <button
               key={day.value}
@@ -125,7 +150,7 @@ export default function ClassScheduleScreen() {
 
       <div className="mt-5 flex items-end justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-600">Weekly plan</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-600">Week {activeWeek} plan</p>
           <h2 className="mt-1 text-[19px] font-extrabold text-ink-900">{selectedDayInfo.label}</h2>
         </div>
         {selectedClasses.length > 0 && (
@@ -141,9 +166,9 @@ export default function ClassScheduleScreen() {
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-[17px] bg-brand-50 text-brand-600">
               <CalendarDays className="h-5 w-5" />
             </span>
-            <h3 className="mt-3 text-[14px] font-extrabold text-ink-900">No classes on {selectedDayInfo.label}</h3>
+            <h3 className="mt-3 text-[14px] font-extrabold text-ink-900">No Week {activeWeek} classes on {selectedDayInfo.label}</h3>
             <p className="mx-auto mt-1 max-w-[230px] text-[11px] leading-relaxed text-ink-500">
-              Add a class to see it here every {selectedDayInfo.label}.
+              Add an every-week, Week A, or Week B class for this day.
             </p>
             <button
               onClick={openNewClass}
@@ -163,6 +188,7 @@ export default function ClassScheduleScreen() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="truncate text-[13px] font-extrabold text-ink-900">{item.title}</h3>
+                  <span className="mt-1 inline-flex rounded-full bg-brand-50 px-2 py-0.5 text-[9px] font-bold text-brand-700">{item.weekType === 'every' ? 'Every week' : `Week ${item.weekType}`}</span>
                   {item.room && (
                     <p className="mt-1 flex items-center gap-1.5 truncate text-[10px] font-medium text-ink-500">
                       <MapPin className="h-3 w-3 shrink-0" /> {item.room}
@@ -230,6 +256,14 @@ export default function ClassScheduleScreen() {
                   className="w-full rounded-xl border border-[#EAE4FC] bg-[#F8F7FC] px-3 py-3 text-[13px] text-ink-900 outline-none focus:ring-2 focus:ring-brand-500"
                 >
                   {DAYS.map((day) => <option key={day.value} value={day.value}>{day.label}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-[11px] font-bold text-ink-700">Week pattern</span>
+                <select name="weekType" defaultValue={editingClass?.weekType ?? 'every'} className="w-full rounded-xl border border-[#EAE4FC] bg-[#F8F7FC] px-3 py-3 text-[13px] text-ink-900 outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="every">Every week</option>
+                  <option value="A">Week A only</option>
+                  <option value="B">Week B only</option>
                 </select>
               </label>
               <div className="grid grid-cols-2 gap-3">

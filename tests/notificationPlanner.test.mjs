@@ -70,3 +70,20 @@ test('recurring events create distinct upcoming reminders through their end date
   assert.equal(planned.length, 3);
   assert.equal(new Set(planned.map((item) => item.id)).size, 3);
 });
+
+
+test('Week B classes receive dated reminders only on Week B occurrences', () => {
+  const start = new Date(2026, 11, 1, 8, 0, 0);
+  const plan = buildNotificationPlan([], [], [{ id: 91, title: 'Week B lecture', dayOfWeek: 1, startTime: '09:00', weekType: 'B' }], start, '2026-11-30');
+  assert.equal(plan.length, 1);
+  assert.equal(plan[0].schedule.kind, 'at');
+  assert.equal(plan[0].schedule.at.getTime(), new Date(2026, 11, 7, 8, 50).getTime());
+});
+
+test('Week A classes are excluded from Week B dates in the same rotation', () => {
+  const start = new Date(2026, 11, 1, 8, 0, 0);
+  const plan = buildNotificationPlan([], [], [{ id: 92, title: 'Week A lab', dayOfWeek: 1, startTime: '09:00', weekType: 'A' }], start, '2026-11-30');
+  assert.equal(plan.length, 1);
+  assert.equal(plan[0].schedule.kind, 'at');
+  assert.equal(plan[0].schedule.at.getTime(), new Date(2026, 11, 14, 8, 50).getTime());
+});

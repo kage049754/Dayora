@@ -44,6 +44,7 @@ const App: React.FC = () => {
   const tasks = useDayflowStore((state) => state.tasks);
   const scheduleEvents = useDayflowStore((state) => state.scheduleEvents);
   const classSchedule = useDayflowStore((state) => state.classSchedule);
+  const rotationAnchorDate = useDayflowStore((state) => state.rotationAnchorDate);
   const [databaseReady, setDatabaseReady] = useState(false);
 
   useEffect(() => {
@@ -129,7 +130,7 @@ const App: React.FC = () => {
         void cancelDayoraNotifications().catch((error) => console.warn('Notification cancellation deferred', error));
         return;
       }
-      void syncDayoraNotifications(tasks, scheduleEvents, classSchedule).catch((error) => {
+      void syncDayoraNotifications(tasks, scheduleEvents, classSchedule, rotationAnchorDate).catch((error) => {
         console.error('Unable to synchronize local reminders:', error);
       });
     };
@@ -140,7 +141,7 @@ const App: React.FC = () => {
     return () => {
       void listener.then((handle) => handle.remove());
     };
-  }, [databaseReady, notificationsEnabled, tasks, scheduleEvents, classSchedule]);
+  }, [databaseReady, notificationsEnabled, tasks, scheduleEvents, classSchedule, rotationAnchorDate]);
 
   return (
     <>

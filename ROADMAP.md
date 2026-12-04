@@ -13,9 +13,9 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Add Android APK CI and inspect the generated debug APK artifact.
 
 ## High
-- [ ] Add local notifications for task deadlines and class starts, including permission handling and rescheduling after reboot.
+- [x] Add local notifications for task deadlines and class starts, including permission handling and rescheduling after reboot. Verified notification permission and reboot receiver in the Android APK.
 - [x] Add recurring tasks and schedule events (daily, weekly, monthly, optional end date); task completion advances its next due date and schedule view expands event instances.
-- [ ] Add alternating/rotating week timetables.
+- [x] Add alternating/rotating week timetables. Week A/B cycle anchored by a configurable date; current-week view and 14-day class reminders.
 - [x] Add monthly overall/category budget persistence, remaining-budget calculations and Wallet controls.
 - [ ] Add spending reports and verify budget behavior on Android.
 - [x] Add automated tests for backup validation, monthly budget calculations and the version-7 budget migration.

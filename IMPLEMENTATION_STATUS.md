@@ -10,6 +10,8 @@ Last updated: 2026-12-04
 - npm package internal name remains dayflow.
 
 ## Implemented
+- Week A/Week B rotating timetable with a configurable anchor date, per-class week pattern, current-week selection and A/B preview; existing classes migrate to Every week.
+- Alternating-week class reminders are scheduled as dated notifications for the next 14 days; every-week classes retain weekly repeating reminders.
 - Recurring task and event rules (daily, weekly, monthly, optional end date); completing a recurring task advances its next due date; schedule view expands event instances.
 - Schema version 8 migration preserves existing records with non-recurring defaults; backup v2 includes recurrence metadata while v1 imports remain compatible.
 - Automated recurrence date, monthly-anchor, end-date and recurring-notification tests (first CI run exposed two failures; fixes committed and awaiting rerun).
@@ -25,6 +27,9 @@ Last updated: 2026-12-04
 - Visible branding changed to Dayora.
 
 ## Latest CI and APK evidence
+- Baseline CI run 35 passed before the rotating timetable changes: https://github.com/kage049754/Dayora/actions/runs/47261122362. It passed 23 Node tests, 7 Python migration tests, typecheck, lint, Vite build, Android debug APK build and APK manifest/architecture checks.
+- Baseline debug APK artifact ID 15806441878; SHA-256 `a6c3ad22922bbcab9f081d76a2af87703bff5bd5b4a72d9b383f901e97b84e53`. Static APK checks only; no emulator or physical-device test.
+- The new rotating timetable commit requires its own CI run before this milestone is verified.
 - Baseline CI run 30 passed before recurrence changes: https://github.com/kage049754/Dayora/actions/runs/47156153734. CI run 32: Android web build and Capacitor sync passed; Android APK build was still running when the web test job failed. Web test failures: notification planner test could not resolve the `@/` alias in Node; weekly task advancement used the current date instead of the original anchor. Fix commit addresses both.
 - Latest successful workflow: https://github.com/kage049754/Dayora/actions/runs/47152143171
 - Node tests: 15 passed, 0 failed.

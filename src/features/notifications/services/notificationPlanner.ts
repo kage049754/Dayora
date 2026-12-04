@@ -1,4 +1,5 @@
 import { getOccurrenceDates, type RecurrenceType } from '../../../utils/recurrence.ts';
+import { getRotationWeekType, getDefaultRotationAnchorDate, type ClassWeekType } from '../../../utils/rotation.ts';
 export interface NotificationTask {
   id: number;
   title: string;
@@ -21,6 +22,7 @@ export interface NotificationClass {
   dayOfWeek: number;
   startTime: string;
   room?: string;
+  weekType?: ClassWeekType;
 }
 export type NotificationSchedule =
   | { kind: 'at'; at: Date }
@@ -88,6 +90,7 @@ export function buildNotificationPlan(
   events: readonly NotificationEvent[],
   classes: readonly NotificationClass[],
   now: Date = new Date(),
+  rotationAnchorDate: string = getDefaultRotationAnchorDate(now),
 ): PlannedNotification[] {
   const output: PlannedNotification[] = [];
   for (const task of tasks) {
@@ -123,12 +126,33 @@ export function buildNotificationPlan(
       reminderDay = (reminderDay + 6) % 7;
     }
     const room = item.room?.trim();
-    output.push({
-      id: notificationId('class', item.id),
-      title: 'Class starts soon',
-      body: item.title + ' starts in 10 minutes.' + (room ? ' Room: ' + room + '.' : ''),
-      schedule: { kind: 'weekly', weekday: reminderDay + 1, hour: Math.floor(reminderMinutes / 60), minute: reminderMinutes % 60 },
-    });
+    if (item.weekType && item.weekType !== 'every') {
+      const classHorizon = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14);
+      const occurrence = new Date(today.getTime());
+      while (occurrence <= classHorizon) {
+        if (occurrence.getDay() === item.dayOfWeek && getRotationWeekType(occurrence, rotationAnchorDate) === item.weekType) {
+          const occurrenceDate = dateKey(occurrence);
+          const target = parseLocalDateTime(occurrenceDate, item.startTime);
+          if (target && target > now) {
+            const preferred = new Date(target.getTime() - 10 * MINUTE_MS);
+            output.push({
+              id: notificationId('class', item.id, occurrenceDate),
+              title: 'Class starts soon',
+              body: item.title + ' starts in 10 minutes.' + (room ? ' Room: ' + room + '.' : ''),
+              schedule: { kind: 'at', at: preferred > now ? preferred : target },
+            });
+          }
+        }
+        occurrence.setDate(occurrence.getDate() + 1);
+      }
+    } else {
+      output.push({
+        id: notificationId('class', item.id),
+        title: 'Class starts soon',
+        body: item.title + ' starts in 10 minutes.' + (room ? ' Room: ' + room + '.' : ''),
+        schedule: { kind: 'weekly', weekday: reminderDay + 1, hour: Math.floor(reminderMinutes / 60), minute: reminderMinutes % 60 },
+      });
+    }
   }
   return output.sort((a, b) => {
     if (a.schedule.kind === 'weekly' && b.schedule.kind !== 'weekly') return 1;

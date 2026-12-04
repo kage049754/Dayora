@@ -29,6 +29,7 @@ export async function syncDayoraNotifications(
   tasks: readonly TaskItem[],
   events: readonly ScheduleEvent[],
   classes: readonly ClassScheduleItem[],
+  rotationAnchorDate: string,
 ): Promise<number> {
   if (!Capacitor.isNativePlatform()) return 0;
   const permission = await LocalNotifications.checkPermissions();
@@ -46,7 +47,7 @@ export async function syncDayoraNotifications(
   }
 
   await cancelDayoraNotifications();
-  const plan = buildNotificationPlan(tasks, events, classes);
+  const plan = buildNotificationPlan(tasks, events, classes, new Date(), rotationAnchorDate);
   const notifications = plan.map((item) => ({
     id: item.id,
     title: item.title,
