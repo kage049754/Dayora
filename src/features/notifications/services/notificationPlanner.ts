@@ -1,4 +1,4 @@
-import { getOccurrenceDates, type RecurrenceType } from '../../../utils/recurrence';
+import { getOccurrenceDates, type RecurrenceType } from '../../../utils/recurrence.ts';
 export interface NotificationTask {
   id: number;
   title: string;
