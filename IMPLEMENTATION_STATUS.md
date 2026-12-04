@@ -10,6 +10,9 @@ Last updated: 2026-12-04
 - npm package internal name remains dayflow.
 
 ## Implemented
+- Recurring task and event rules (daily, weekly, monthly, optional end date); completing a recurring task advances its next due date; schedule view expands event instances.
+- Schema version 8 migration preserves existing records with non-recurring defaults; backup v2 includes recurrence metadata while v1 imports remain compatible.
+- Automated recurrence date, monthly-anchor and end-date tests.
 - Versioned JSON backup export/validation/restore for core planner records.
 - Backup v2 includes monthly budgets, timetable image metadata and bytes, OCR scans and OCR entries.
 - Backup validation checks table/column allowlists, MIME types, size caps, base64 length, image metadata associations and SHA-256 checksums.
@@ -22,6 +25,7 @@ Last updated: 2026-12-04
 - Visible branding changed to Dayora.
 
 ## Latest CI and APK evidence
+- Baseline CI run 30 passed before recurrence changes: https://github.com/kage049754/Dayora/actions/runs/47156153734. This commit requires a fresh CI run before verification.
 - Latest successful workflow: https://github.com/kage049754/Dayora/actions/runs/47152143171
 - Node tests: 15 passed, 0 failed.
 - Python migration tests: 6 passed.
@@ -43,7 +47,7 @@ Last updated: 2026-12-04
 ## Remaining gaps
 - Physical Android backup export/restore, cancellation, large-file and rollback testing.
 - Local notifications and reboot rescheduling.
-- Recurring tasks/events and alternating/rotating timetables.
+- Alternating/rotating timetables.
 - Spending reports and dashboard summaries.
 - Offline/restart persistence, safe-area, accessibility and physical-device checks.
 - CSV export, cross-module search, activity-log retention, bundled fonts and favicon.

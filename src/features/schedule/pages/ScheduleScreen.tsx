@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Clock, Images, TableProperties } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useDayflowStore } from '@/store/useDayflowStore';
+import { occursOnDate } from '@/utils/recurrence';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -62,8 +63,8 @@ export default function ScheduleScreen() {
     .filter((t) => t.dueDate === selectedDate)
     .map((t) => ({ ...t, type: 'task' as const }));
   const dayEvents = scheduleEvents
-    .filter((e) => e.date === selectedDate)
-    .map((e) => ({ ...e, type: 'event' as const }));
+    .filter((event) => occursOnDate(event.date, selectedDate, event.recurrenceType ?? 'none', event.recurrenceEndDate))
+    .map((event) => ({ ...event, date: selectedDate, type: 'event' as const }));
 
   const agendaItems = [...dayTasks, ...dayEvents].sort((a, b) => {
     const timeA = a.type === 'task' ? (a.dueTime ?? '00:00') : (a.time ?? '00:00');
@@ -71,9 +72,8 @@ export default function ScheduleScreen() {
     return timeA.localeCompare(timeB);
   });
 
-  const dayItemDates = new Set(
-    [...scheduleEvents.map((e) => e.date), ...tasks.map((t) => t.dueDate)].filter(Boolean)
-  );
+  const recurringEventDates = scheduleEvents.flatMap((event) => weekDays.filter((day) => occursOnDate(event.date, day.full, event.recurrenceType ?? 'none', event.recurrenceEndDate)).map((day) => day.full));
+  const dayItemDates = new Set([...recurringEventDates, ...tasks.map((task) => task.dueDate)].filter(Boolean));
 
   const goPrev = () =>
     setSelectedDate((prev) => {

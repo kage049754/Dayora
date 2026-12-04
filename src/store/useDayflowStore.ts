@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { validateAmount } from '@/utils/format';
+import { getNextOccurrenceDate, type RecurrenceType } from '@/utils/recurrence';
 import { initializeSQLite } from '@/database/connection';
 import { initializeDatabase } from '@/database/initializeDatabase';
 import {
@@ -54,6 +55,9 @@ export interface TaskItem {
   dueTime?: string;
   priority: 'High' | 'Medium' | 'Low';
   completed: boolean;
+  recurrenceType: RecurrenceType;
+  recurrenceStartDate: string;
+  recurrenceEndDate: string;
   createdAt: string;
 }
 
@@ -65,6 +69,8 @@ export interface ScheduleEvent {
   endTime?: string;
   description?: string;
   location?: string;
+  recurrenceType: RecurrenceType;
+  recurrenceEndDate: string;
   createdAt: string;
 }
 
@@ -146,12 +152,12 @@ interface DayflowState {
   updateSavingsGoal: (id: number, updates: Partial<SavingsGoal>) => Promise<boolean>;
   deleteSavingsGoal: (id: number) => Promise<boolean>;
 
-  addTask: (title: string, description: string, dueDate: string, dueTime: string, priority: 'High' | 'Medium' | 'Low') => Promise<boolean>;
+  addTask: (title: string, description: string, dueDate: string, dueTime: string, priority: 'High' | 'Medium' | 'Low', recurrenceType?: RecurrenceType, recurrenceEndDate?: string) => Promise<boolean>;
   toggleTask: (id: number) => Promise<boolean>;
   updateTask: (id: number, updates: Partial<TaskItem>) => Promise<boolean>;
   deleteTask: (id: number) => Promise<boolean>;
 
-  addEvent: (title: string, date: string, time: string, endTime: string, description: string, location: string) => Promise<boolean>;
+  addEvent: (title: string, date: string, time: string, endTime: string, description: string, location: string, recurrenceType?: RecurrenceType, recurrenceEndDate?: string) => Promise<boolean>;
   updateEvent: (id: number, updates: Partial<ScheduleEvent>) => Promise<boolean>;
   deleteEvent: (id: number) => Promise<boolean>;
 
@@ -282,6 +288,9 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
           dueTime: t.due_time,
           priority: t.priority,
           completed: Boolean(t.completed),
+          recurrenceType: t.recurrence_type ?? 'none',
+          recurrenceStartDate: t.recurrence_start_date ?? t.due_date ?? '',
+          recurrenceEndDate: t.recurrence_end_date ?? '',
           createdAt: t.created_at,
         }));
 
@@ -293,6 +302,8 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
           endTime: ev.end_time ?? '',
           description: ev.description ?? '',
           location: ev.location ?? '',
+          recurrenceType: ev.recurrence_type ?? 'none',
+          recurrenceEndDate: ev.recurrence_end_date ?? '',
           createdAt: ev.created_at,
         }));
 
@@ -580,8 +591,10 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   },
 
   // Tasks
-  addTask: async (title, description, dueDate, dueTime, priority) => {
-    if (!title.trim() || !dueDate || !dueTime || !['High', 'Medium', 'Low'].includes(priority)) {
+  addTask: async (title, description, dueDate, dueTime, priority, recurrenceType = 'none', recurrenceEndDate = '') => {
+    if (!title.trim() || !dueDate || !dueTime || !['High', 'Medium', 'Low'].includes(priority)
+      || !['none', 'daily', 'weekly', 'monthly'].includes(recurrenceType)
+      || (recurrenceEndDate && (!/^\d{4}-\d{2}-\d{2}$/.test(recurrenceEndDate) || recurrenceEndDate < dueDate))) {
       get().showToast('Unable to save task. Check your information and try again.');
       return false;
     }
@@ -594,6 +607,9 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         due_time: dueTime,
         priority,
         completed: false,
+        recurrence_type: recurrenceType,
+        recurrence_start_date: dueDate,
+        recurrence_end_date: recurrenceEndDate || undefined,
       } as any);
       const task: TaskItem = {
         id: created.id,
@@ -603,6 +619,9 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         dueTime: created.due_time,
         priority: created.priority,
         completed: Boolean(created.completed),
+        recurrenceType: created.recurrence_type ?? 'none',
+        recurrenceStartDate: created.recurrence_start_date ?? created.due_date ?? '',
+        recurrenceEndDate: created.recurrence_end_date ?? '',
         createdAt: created.created_at,
       };
       set((state) => ({
@@ -630,19 +649,22 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
     const completed = !task.completed;
     try {
       await get().loadFromDatabase();
-      if (!await updateTaskCompletion(id, completed)) throw new Error('Task completion update did not affect a record');
+      const nextDueDate = completed && task.recurrenceType !== 'none'
+        ? getNextOccurrenceDate(task.recurrenceStartDate || task.dueDate, task.dueDate, task.recurrenceType, task.recurrenceEndDate)
+        : null;
+      if (nextDueDate) {
+        if (!await updateTask(id, { due_date: nextDueDate, completed: false } as any)) throw new Error('Recurring task could not be advanced');
+      } else if (!await updateTaskCompletion(id, completed)) throw new Error('Task completion update did not affect a record');
       set((state) => ({
-        tasks: state.tasks.map((t) =>
-          t.id === id ? { ...t, completed } : t
-        ),
-        completedTasks: state.completedTasks + (completed ? 1 : -1),
+        tasks: state.tasks.map((t) => t.id === id ? { ...t, dueDate: nextDueDate ?? t.dueDate, completed: nextDueDate ? false : completed } : t),
+        completedTasks: state.completedTasks + (nextDueDate ? 0 : completed ? 1 : -1),
         activityLog: [
           makeLogEntry('task', completed ? `Completed "${task.title}"` : `Reopened "${task.title}"`, 'Task status changed'),
           ...state.activityLog,
         ].slice(0, 50),
       }));
       await get().logActivity('task', completed ? `Completed "${task.title}"` : `Reopened "${task.title}"`, 'Task status changed');
-      get().showToast(completed ? 'Task marked as completed' : 'Task marked as pending');
+      get().showToast(nextDueDate ? `Task completed. Next due date: ${nextDueDate}` : completed ? 'Task marked as completed' : 'Task marked as pending');
       return true;
     } catch (error) {
       console.error('Failed to toggle task:', error);
@@ -664,6 +686,9 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         due_time: updates.dueTime,
         priority: updates.priority,
         completed: updates.completed,
+        recurrence_type: updates.recurrenceType,
+        recurrence_start_date: updates.dueDate,
+        recurrence_end_date: updates.recurrenceEndDate,
       } as any)) throw new Error('Task update did not affect a record');
       set((state) => ({
         tasks: state.tasks.map((t) =>
@@ -710,8 +735,9 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   },
 
   // Schedule
-  addEvent: async (title, date, time, endTime, description, location) => {
-    if (!title.trim() || !date || !time) {
+  addEvent: async (title, date, time, endTime, description, location, recurrenceType = 'none', recurrenceEndDate = '') => {
+    if (!title.trim() || !date || !time || !['none', 'daily', 'weekly', 'monthly'].includes(recurrenceType)
+      || (recurrenceEndDate && (!/^\d{4}-\d{2}-\d{2}$/.test(recurrenceEndDate) || recurrenceEndDate < date))) {
       get().showToast('Unable to save event. Check your information and try again.');
       return false;
     }
@@ -724,6 +750,8 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         description: description.trim() || undefined,
         location: location.trim() || undefined,
         date,
+        recurrence_type: recurrenceType,
+        recurrence_end_date: recurrenceEndDate || undefined,
       } as any);
       const event: ScheduleEvent = {
         id: created.id,
@@ -733,6 +761,8 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         endTime: created.end_time ?? '',
         description: created.description ?? '',
         location: created.location ?? '',
+        recurrenceType: created.recurrence_type ?? 'none',
+        recurrenceEndDate: created.recurrence_end_date ?? '',
         createdAt: created.created_at,
       };
       set((state) => ({
@@ -765,6 +795,8 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         description: updates.description,
         location: updates.location,
         date: updates.date,
+        recurrence_type: updates.recurrenceType,
+        recurrence_end_date: updates.recurrenceEndDate,
       } as any)) throw new Error('Event update did not affect a record');
       set((state) => ({
         scheduleEvents: state.scheduleEvents.map((e) =>

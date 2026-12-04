@@ -14,7 +14,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 
 ## High
 - [ ] Add local notifications for task deadlines and class starts, including permission handling and rescheduling after reboot.
-- [ ] Add recurring tasks and one-time schedule events (daily, weekly, monthly, optional end date).
+- [x] Add recurring tasks and schedule events (daily, weekly, monthly, optional end date); task completion advances its next due date and schedule view expands event instances.
 - [ ] Add alternating/rotating week timetables.
 - [x] Add monthly overall/category budget persistence, remaining-budget calculations and Wallet controls.
 - [ ] Add spending reports and verify budget behavior on Android.

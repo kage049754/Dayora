@@ -1,3 +1,4 @@
+import { getOccurrenceDates, type RecurrenceType } from '@/utils/recurrence';
 export interface NotificationTask {
   id: number;
   title: string;
@@ -11,6 +12,8 @@ export interface NotificationEvent {
   date: string;
   time: string;
   location?: string;
+  recurrenceType?: RecurrenceType;
+  recurrenceEndDate?: string;
 }
 export interface NotificationClass {
   id: number;
@@ -36,8 +39,12 @@ const ID_BASE: Record<NotificationKind, number> = {
 };
 const ID_RANGE = 100_000_000;
 const MINUTE_MS = 60_000;
-function notificationId(kind: NotificationKind, sourceId: number): number {
-  return ID_BASE[kind] + (Math.abs(Math.trunc(sourceId)) % ID_RANGE);
+function notificationId(kind: NotificationKind, sourceId: number, occurrenceKey?: string): number {
+  if (!occurrenceKey) return ID_BASE[kind] + (Math.abs(Math.trunc(sourceId)) % ID_RANGE);
+  const value = String(sourceId) + ':' + occurrenceKey;
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) hash = Math.imul(hash ^ value.charCodeAt(index), 16777619);
+  return ID_BASE[kind] + ((hash >>> 0) % ID_RANGE);
 }
 function parseLocalDateTime(date: string, time: string): Date | null {
   const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
@@ -63,13 +70,14 @@ function addOneTimeReminder(
   time: string,
   leadMinutes: number,
   now: Date,
+  occurrenceKey?: string,
 ): void {
   if (!Number.isSafeInteger(id) || id <= 0 || !title.trim()) return;
   const target = parseLocalDateTime(date, time);
   if (!target || target <= now) return;
   const preferred = new Date(target.getTime() - leadMinutes * MINUTE_MS);
   output.push({
-    id: notificationId(kind, id),
+    id: notificationId(kind, id, occurrenceKey),
     title,
     body,
     schedule: { kind: 'at', at: preferred > now ? preferred : target },
@@ -87,12 +95,18 @@ export function buildNotificationPlan(
     addOneTimeReminder(output, 'task', task.id, 'Task due soon', task.title + ' is due soon.',
       task.dueDate, task.dueTime || '09:00', 15, now);
   }
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const horizon = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 31);
+  const dateKey = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
   for (const event of events) {
     if (!event.time) continue;
     const location = event.location?.trim();
-    addOneTimeReminder(output, 'event', event.id, 'Upcoming event',
-      event.title + ' starts soon.' + (location ? ' Location: ' + location + '.' : ''),
-      event.date, event.time, 10, now);
+    const dates = getOccurrenceDates(event.date, dateKey(today), dateKey(horizon), event.recurrenceType ?? 'none', event.recurrenceEndDate, 32);
+    for (const occurrenceDate of dates) {
+      addOneTimeReminder(output, 'event', event.id, 'Upcoming event',
+        event.title + ' starts soon.' + (location ? ' Location: ' + location + '.' : ''),
+        occurrenceDate, event.time, 10, now, occurrenceDate === event.date ? undefined : occurrenceDate);
+    }
   }
   for (const item of classes) {
     if (!Number.isSafeInteger(item.id) || item.id <= 0 || !item.title.trim()

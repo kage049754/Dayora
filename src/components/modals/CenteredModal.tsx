@@ -365,13 +365,15 @@ export default function CenteredModal() {
                     const dueDate = (form.elements.namedItem('dueDate') as HTMLInputElement).value;
                     const dueTime = (form.elements.namedItem('dueTime') as HTMLInputElement).value;
                     const priority = (form.elements.namedItem('priority') as HTMLSelectElement).value as 'High' | 'Medium' | 'Low';
+                    const recurrenceType = (form.elements.namedItem('recurrenceType') as HTMLSelectElement).value as 'none' | 'daily' | 'weekly' | 'monthly';
+                    const recurrenceEndDate = (form.elements.namedItem('recurrenceEndDate') as HTMLInputElement).value;
                     if (!title.trim() || !dueDate || !dueTime) {
                       showToast('Unable to save task. Check your information and try again.');
                       return;
                     }
                     const didSave = await runSave(() => editId != null && editType === 'task'
-                      ? updateTask(editId, { title, description, dueDate, dueTime, priority })
-                      : addTask(title, description, dueDate, dueTime, priority));
+                      ? updateTask(editId, { title, description, dueDate, dueTime, priority, recurrenceType, recurrenceStartDate: dueDate, recurrenceEndDate })
+                      : addTask(title, description, dueDate, dueTime, priority, recurrenceType, recurrenceEndDate));
                     if (didSave) closeModal();
                   }}
                   className="space-y-3"
@@ -416,18 +418,8 @@ export default function CenteredModal() {
                       />
                     </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-ink-700 mb-1">Priority</label>
-                    <select
-                      name="priority"
-                      defaultValue={editTask?.priority ?? 'High'}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none"
-                    >
-                      <option value="High">High</option>
-                      <option value="Medium">Medium</option>
-                      <option value="Low">Low</option>
-                    </select>
-                  </div>
+                  <div><label className="block text-xs font-semibold text-ink-700 mb-1">Priority</label><select name="priority" defaultValue={editTask?.priority ?? 'High'} className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none"><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></div>
+                  <div className="grid grid-cols-2 gap-2.5"><div><label className="block text-xs font-semibold text-ink-700 mb-1">Repeat</label><select name="recurrenceType" defaultValue={editTask?.recurrenceType ?? 'none'} className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div><div><label className="block text-xs font-semibold text-ink-700 mb-1">Repeat until (optional)</label><input name="recurrenceEndDate" type="date" min={editTask?.dueDate ?? undefined} defaultValue={editTask?.recurrenceEndDate ?? ''} className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none" /></div></div>
                   <button
                     type="submit"
                     disabled={isSubmitting}
@@ -464,13 +456,15 @@ export default function CenteredModal() {
                     const endTime = (form.elements.namedItem('endTime') as HTMLInputElement).value;
                     const description = (form.elements.namedItem('description') as HTMLTextAreaElement).value;
                     const location = (form.elements.namedItem('location') as HTMLInputElement).value;
+                    const recurrenceType = (form.elements.namedItem('recurrenceType') as HTMLSelectElement).value as 'none' | 'daily' | 'weekly' | 'monthly';
+                    const recurrenceEndDate = (form.elements.namedItem('recurrenceEndDate') as HTMLInputElement).value;
                     if (!title.trim() || !date || !time) {
                       showToast('Unable to save event. Check your information and try again.');
                       return;
                     }
                     const didSave = await runSave(() => editId != null && editType === 'schedule'
-                      ? updateEvent(editId, { title, date, time, endTime, description, location })
-                      : addEvent(title, date, time, endTime, description, location));
+                      ? updateEvent(editId, { title, date, time, endTime, description, location, recurrenceType, recurrenceEndDate })
+                      : addEvent(title, date, time, endTime, description, location, recurrenceType, recurrenceEndDate));
                     if (didSave) closeModal();
                   }}
                   className="space-y-3"
@@ -524,16 +518,8 @@ export default function CenteredModal() {
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm text-ink-900 outline-none"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-ink-700 mb-1">Location</label>
-                    <input
-                      name="location"
-                      type="text"
-                      defaultValue={editEvent?.location ?? ''}
-                      placeholder="e.g. Room 204"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none"
-                    />
-                  </div>
+                  <div><label className="block text-xs font-semibold text-ink-700 mb-1">Location</label><input name="location" type="text" defaultValue={editEvent?.location ?? ''} placeholder="e.g. Room 204" className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none" /></div>
+                  <div className="grid grid-cols-2 gap-2.5"><div><label className="block text-xs font-semibold text-ink-700 mb-1">Repeat</label><select name="recurrenceType" defaultValue={editEvent?.recurrenceType ?? 'none'} className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div><div><label className="block text-xs font-semibold text-ink-700 mb-1">Repeat until (optional)</label><input name="recurrenceEndDate" type="date" min={editEvent?.date ?? undefined} defaultValue={editEvent?.recurrenceEndDate ?? ''} className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none" /></div></div>
                   <button
                     type="submit"
                     disabled={isSubmitting}
