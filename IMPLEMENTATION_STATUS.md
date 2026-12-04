@@ -14,7 +14,7 @@ Last updated: 2026-12-04
 - Alternating-week class reminders are scheduled as dated notifications for the next 14 days; every-week classes retain weekly repeating reminders.
 - Recurring task and event rules (daily, weekly, monthly, optional end date); completing a recurring task advances its next due date; schedule view expands event instances.
 - Schema version 8 migration preserves existing records with non-recurring defaults; backup v2 includes recurrence metadata while v1 imports remain compatible.
-- Automated recurrence date, monthly-anchor, end-date and recurring-notification tests (first CI run exposed two failures; fixes committed and awaiting rerun).
+- Automated recurrence date, monthly-anchor, end-date and recurring-notification tests; all passed in CI run 37.
 - Versioned JSON backup export/validation/restore for core planner records.
 - Backup v2 includes monthly budgets, timetable image metadata and bytes, OCR scans and OCR entries.
 - Backup validation checks table/column allowlists, MIME types, size caps, base64 length, image metadata associations and SHA-256 checksums.
@@ -27,6 +27,10 @@ Last updated: 2026-12-04
 - Visible branding changed to Dayora.
 
 ## Latest CI and APK evidence
+- CI run 37 for rotating timetable commit `9ced8b0aa2ded755a8e854fe2a01f34dcc3c8256` passed: 8 Python migration tests, Node tests, TypeScript typecheck, Oxlint, Vite production build, Android Gradle debug APK build and notification manifest checks. https://github.com/kage049754/Dayora/actions/runs/47262489469
+- Android artifact ID 15807217392 (37,233,573 bytes); ZIP SHA-256 `e295d28f2acf956525dab64fb7cd304a4d2914b32d175c65114ecef5511fd721`; extracted APK SHA-256 `1aae8b3f4db1f48d0110073c206fdd42ebfa5026fb4063bd8562eb7254c4ddfa`.
+- APK static verification: valid ZIP/APK archive; package `com.dayflow.app`, versionCode 7/versionName 1.0.6, minSdk 24/targetSdk 36; 13 DEX files; native libraries for arm64-v8a, armeabi-v7a, x86 and x86_64. This is not emulator/device execution.
+- Web artifact ID 15807752854; uploaded successfully.
 - Baseline CI run 35 passed before the rotating timetable changes: https://github.com/kage049754/Dayora/actions/runs/47261122362. It passed 23 Node tests, 7 Python migration tests, typecheck, lint, Vite build, Android debug APK build and APK manifest/architecture checks.
 - Baseline debug APK artifact ID 15806441878; SHA-256 `a6c3ad22922bbcab9f081d76a2af87703bff5bd5b4a72d9b383f901e97b84e53`. Static APK checks only; no emulator or physical-device test.
 - The new rotating timetable commit requires its own CI run before this milestone is verified.
@@ -46,13 +50,11 @@ Last updated: 2026-12-04
 - CI confirms automated tests, typecheck, lint, web build, Android debug build and APK archive integrity.
 - Tests do not exercise real Capacitor Filesystem operations or a full SQLite backup-restore transaction/rollback.
 - No emulator or physical-device install/runtime test has been performed.
-- APK package metadata and signing certificate were not inspected with aapt/apksigner.
+- APK package metadata was decoded from the binary Android manifest; signature certificate has not yet been inspected with apksigner.
 - No owner-controlled production release keystore or signing secrets are configured.
 
 ## Remaining gaps
 - Physical Android backup export/restore, cancellation, large-file and rollback testing.
-- Local notifications and reboot rescheduling.
-- Alternating/rotating timetables.
 - Spending reports and dashboard summaries.
 - Offline/restart persistence, safe-area, accessibility and physical-device checks.
 - CSV export, cross-module search, activity-log retention, bundled fonts and favicon.
