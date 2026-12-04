@@ -4,6 +4,7 @@ import { useDayflowStore } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
 import { getMonthlyBudgets, saveMonthlyBudget, type BudgetCategory, type MonthlyBudget } from '@/database/repositories/monthlyBudgetRepository';
 import { calculateBudgetSpent, calculateBudgetUsage } from '@/features/wallet/utils/budgetCalculations';
+import { buildSpendingReportCsv } from '@/features/wallet/utils/spendingReport';
 
 const BUDGET_CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'Others'];
 
@@ -41,7 +42,37 @@ export default function WalletScreen() {
       console.error('Unable to load monthly budgets:', error);
       if (active) showToast('Could not load monthly budgets.');
     });
-    return () => { active = false; };
+  
+  const exportReport = async () => {
+    const period = selectedRange === 'This Week' || selectedRange === 'All Time' ? selectedRange : budgetMonth;
+    const csv = buildSpendingReportCsv({
+      period, budgetMonth,
+      expenses: filteredExpenses.map((expense) => ({ date: expense.date, title: expense.title, category: expense.category, amountCentavos: expense.amountCentavos })),
+      budgets: savedBudgets.map((budget) => ({ category: budget.category, amount: budget.amount })),
+      generatedAt: new Date().toISOString(),
+    });
+    const fileName = 'dayora-spending-' + period.replace(/[^a-zA-Z0-9-]/g, '-') + '.csv';
+    try {
+      const file = new File([String.fromCharCode(0xFEFF) + csv], fileName, { type: 'text/csv;charset=utf-8' });
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Dayora spending report' });
+      } else {
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+      showToast('Spending report exported.');
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      console.error('Unable to export spending report:', error);
+      showToast('Could not export the spending report.');
+    }
+  };
+
+  return () => { active = false; };
   }, [budgetMonth, showToast]);
 
   const monthOptions = useMemo(() => Array.from({ length: 13 }, (_, i) => {
@@ -205,6 +236,9 @@ export default function WalletScreen() {
         </div>
       </section>
 
+      <section className="mb-2 flex justify-end">
+        <button type="button" onClick={() => void exportReport()} className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-[10px] font-bold text-brand-700">Export CSV</button>
+      </section>
       <section>
         <div className="flex items-center justify-between mb-2"><h2 className="text-[13px] font-bold text-ink-900">Transactions</h2><span className="text-[10px] font-medium text-ink-500">{filteredExpenses.length} {filteredExpenses.length === 1 ? 'record' : 'records'}</span></div>
         {filteredExpenses.length === 0 ? (
