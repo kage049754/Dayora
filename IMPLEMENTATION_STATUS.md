@@ -33,7 +33,7 @@ Last updated: 2026-12-04
 - Web artifact ID 15807752854; uploaded successfully.
 - Baseline CI run 35 passed before the rotating timetable changes: https://github.com/kage049754/Dayora/actions/runs/47261122362. It passed 23 Node tests, 7 Python migration tests, typecheck, lint, Vite build, Android debug APK build and APK manifest/architecture checks.
 - Baseline debug APK artifact ID 15806441878; SHA-256 `a6c3ad22922bbcab9f081d76a2af87703bff5bd5b4a72d9b383f901e97b84e53`. Static APK checks only; no emulator or physical-device test.
-- The new rotating timetable commit requires its own CI run before this milestone is verified.
+- CI run 38 failed before any jobs were created. The APK verification shell block was corrupted by the previous edit; this commit replaces the complete workflow file with a clean block. Rerun required.
 - Baseline CI run 30 passed before recurrence changes: https://github.com/kage049754/Dayora/actions/runs/47156153734. CI run 32: Android web build and Capacitor sync passed; Android APK build was still running when the web test job failed. Web test failures: notification planner test could not resolve the `@/` alias in Node; weekly task advancement used the current date instead of the original anchor. Fix commit addresses both.
 - Latest successful workflow: https://github.com/kage049754/Dayora/actions/runs/47152143171
 - Node tests: 15 passed, 0 failed.

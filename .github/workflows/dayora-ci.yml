@@ -57,42 +57,40 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: gradle assembleDebug
-      - name: Verify notification permissions and reboot receiver in APK
+      - name: Verify APK metadata, permissions, architectures and signature
+        shell: bash
         run: |
+          set -euo pipefail
           APK=android/app/build/outputs/apk/debug/app-debug.apk
-          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          AAPT="$BUILD_TOOLS/aapt"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+
           "$AAPT" dump permissions "$APK" | tee /tmp/dayora-apk-permissions.txt
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml > /tmp/dayora-apk-manifest.txt
+          "$AAPT" dump badging "$APK" | tee /tmp/dayora-apk-badging.txt
+
           grep -q "android.permission.POST_NOTIFICATIONS" /tmp/dayora-apk-permissions.txt
           grep -q "android.permission.RECEIVE_BOOT_COMPLETED" /tmp/dayora-apk-permissions.txt
           grep -q "android.permission.VIBRATE" /tmp/dayora-apk-permissions.txt
           grep -q "LocalNotificationRestoreReceiver" /tmp/dayora-apk-manifest.txt
           grep -q "android.intent.action.BOOT_COMPLETED" /tmp/dayora-apk-manifest.txt
           grep -q "android.intent.action.LOCKED_BOOT_COMPLETED" /tmp/dayora-apk-manifest.txt
-          "$AAPT" dump badging "$APK" | tee /tmp/dayora-apk-badging.txt
           grep -q "package: name='com.dayflow.app' versionCode='7' versionName='1.0.6'" /tmp/dayora-apk-badging.txt
           grep -q "sdkVersion:'24'" /tmp/dayora-apk-badging.txt
           grep -q "targetSdkVersion:'36'" /tmp/dayora-apk-badging.txt
           grep -q "application-label:'Dayora'" /tmp/dayora-apk-badging.txt
-          APK_FILES=/tmp/dayora-apk-files.txt
-          unzip -Z1 "$APK" > "$APK_FILES"
+
+          unzip -Z1 "$APK" > /tmp/dayora-apk-files.txt
           for ABI in arm64-v8a armeabi-v7a x86 x86_64; do
-            grep -q "^lib/$ABI/" "$APK_FILES"
+            grep -q "^lib/$ABI/" /tmp/dayora-apk-files.txt
           done
-          DEX_COUNT=$(grep -Ec '^classes([0-9]+)?\.dex          if grep -q "android.permission.SCHEDULE_EXACT_ALARM" /tmp/dayora-apk-permissions.txt; then
-            echo "Exact-alarm permission must not be included for inexact reminders."
-            exit 1
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dayora-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
- "$APK_FILES")
+          DEX_COUNT=$(grep -Ec '^classes([0-9]+)?[.]dex$' /tmp/dayora-apk-files.txt)
           test "$DEX_COUNT" -gt 0
-          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+
           "$APKSIGNER" verify --verbose "$APK"
           "$APKSIGNER" verify --print-certs "$APK" | tee /tmp/dayora-apk-cert.txt
+
           if grep -q "android.permission.SCHEDULE_EXACT_ALARM" /tmp/dayora-apk-permissions.txt; then
             echo "Exact-alarm permission must not be included for inexact reminders."
             exit 1
