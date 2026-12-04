@@ -7,28 +7,45 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "src/database/initializeDatabase.ts").read_text(encoding="utf-8")
 
 
-class MonthlyBudgetMigrationTests(unittest.TestCase):
+class DatabaseMigrationSchemaTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         table_match = re.search(r"monthly_budgets:\s*\`(.*?)\`", SOURCE, re.DOTALL)
         index_match = re.search(r"monthly_budgets_index:\s*\`(.*?)\`", SOURCE, re.DOTALL)
-        if not table_match or not index_match:
-            raise AssertionError("Could not locate the version-7 budget schema in initializeDatabase.ts")
+        task_match = re.search(r"tasks:\s*`(.*?)`", SOURCE, re.DOTALL)
+        event_match = re.search(r"schedule_activities:\s*`(.*?)`", SOURCE, re.DOTALL)
+        if not table_match or not index_match or not task_match or not event_match:
+            raise AssertionError("Could not locate the version-7/8 schema tables in initializeDatabase.ts")
         cls.table_sql = table_match.group(1)
         cls.index_sql = index_match.group(1)
+        cls.task_sql = task_match.group(1)
+        cls.event_sql = event_match.group(1)
 
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.execute(self.table_sql)
         self.db.execute(self.index_sql)
+        self.db.execute(self.task_sql)
+        self.db.execute(self.event_sql)
 
     def tearDown(self):
         self.db.close()
 
-    def test_schema_is_version_7_and_migration_is_gated(self):
-        self.assertRegex(SOURCE, r"const DATABASE_VERSION = 7;")
+    def test_schema_is_version_8_and_migrations_are_gated(self):
+        self.assertRegex(SOURCE, r"const DATABASE_VERSION = 8;")
         self.assertRegex(SOURCE, r"if \(fromVersion < 7\)[\s\S]*?MIGRATION_SCHEMA\.tables\.monthly_budgets")
+        self.assertIn('column: "recurrence_type"', SOURCE)
+        self.assertIn('column: "recurrence_start_date"', SOURCE)
+        self.assertIn('column: "recurrence_end_date"', SOURCE)
+
+    def test_existing_tasks_and_events_default_to_non_recurring(self):
+        self.db.execute("INSERT INTO tasks (title) VALUES (?)", ("Old task",))
+        self.db.execute("INSERT INTO schedule_activities (title, date) VALUES (?, ?)", ("Old event", "2026-12-04"))
+        task = self.db.execute("SELECT recurrence_type, recurrence_start_date, recurrence_end_date FROM tasks").fetchone()
+        event = self.db.execute("SELECT recurrence_type, recurrence_end_date FROM schedule_activities").fetchone()
+        self.assertEqual(task, ("none", None, None))
+        self.assertEqual(event, ("none", None))
 
     def test_accepts_valid_monthly_budget(self):
         self.db.execute(
