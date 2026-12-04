@@ -43,35 +43,6 @@ export default function WalletScreen() {
       if (active) showToast('Could not load monthly budgets.');
     });
   
-  const exportReport = async () => {
-    const period = selectedRange === 'This Week' || selectedRange === 'All Time' ? selectedRange : budgetMonth;
-    const csv = buildSpendingReportCsv({
-      period, budgetMonth,
-      expenses: filteredExpenses.map((expense) => ({ date: expense.date, title: expense.title, category: expense.category, amountCentavos: expense.amountCentavos })),
-      budgets: savedBudgets.map((budget) => ({ category: budget.category, amount: budget.amount })),
-      generatedAt: new Date().toISOString(),
-    });
-    const fileName = 'dayora-spending-' + period.replace(/[^a-zA-Z0-9-]/g, '-') + '.csv';
-    try {
-      const file = new File([String.fromCharCode(0xFEFF) + csv], fileName, { type: 'text/csv;charset=utf-8' });
-      if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Dayora spending report' });
-      } else {
-        const url = URL.createObjectURL(file);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        link.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }
-      showToast('Spending report exported.');
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-      console.error('Unable to export spending report:', error);
-      showToast('Could not export the spending report.');
-    }
-  };
-
   return () => { active = false; };
   }, [budgetMonth, showToast]);
 
@@ -200,7 +171,36 @@ export default function WalletScreen() {
             const usage = calculateBudgetUsage(spent, limit);
             const remaining = usage.remaining ?? 0;
             const progress = usage.progressPercent;
-            return (
+            const exportReport = async () => {
+    const period = selectedRange === 'This Week' || selectedRange === 'All Time' ? selectedRange : budgetMonth;
+    const csv = buildSpendingReportCsv({
+      period, budgetMonth,
+      expenses: filteredExpenses.map((expense) => ({ date: expense.date, title: expense.title, category: expense.category, amountCentavos: expense.amountCentavos })),
+      budgets: savedBudgets.map((budget) => ({ category: budget.category, amount: budget.amount })),
+      generatedAt: new Date().toISOString(),
+    });
+    const fileName = 'dayora-spending-' + period.replace(/[^a-zA-Z0-9-]/g, '-') + '.csv';
+    try {
+      const file = new File([String.fromCharCode(0xFEFF) + csv], fileName, { type: 'text/csv;charset=utf-8' });
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Dayora spending report' });
+      } else {
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+      showToast('Spending report exported.');
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      console.error('Unable to export spending report:', error);
+      showToast('Could not export the spending report.');
+    }
+  };
+
+  return (
               <div key={category} className="rounded-[14px] bg-[#F8F7FC] p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold text-ink-900">{category === 'Overall' ? 'Total monthly limit' : category}</span>

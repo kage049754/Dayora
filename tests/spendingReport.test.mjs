@@ -19,7 +19,7 @@ test('exports totals, category spending, remaining budgets and transactions', ()
 test('escapes quotes and embedded line breaks', () => {
   const title = 'He said "hello"' + String.fromCharCode(10) + 'again';
   const csv = buildSpendingReportCsv({ ...base, expenses: [{ date: '2026-12-02', title, category: 'Others', amountCentavos: 100 }] });
-  assert.ok(csv.includes('"He said ""hello"""'));
+  assert.ok(csv.includes('"He said ""hello""' + String.fromCharCode(10) + 'again"'));
 });
 test('prefixes formula-like descriptions to prevent spreadsheet execution', () => {
   const csv = buildSpendingReportCsv({ ...base, expenses: [{ date: '2026-12-02', title: '=IMPORTDATA("x")', category: 'Others', amountCentavos: 100 }] });
