@@ -27,7 +27,7 @@ export default function ProfileScreen() {
       icon: <Settings2 className="w-[18px] h-[18px]" strokeWidth={1.9} />,
     },
     {
-      label: 'About Dayflow',
+      label: 'About Dayora',
       action: () => setInfoDialog('about'),
       icon: <Info className="w-[18px] h-[18px]" strokeWidth={1.9} />,
     },

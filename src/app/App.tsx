@@ -51,6 +51,11 @@ const App: React.FC = () => {
   const [databaseReady, setDatabaseReady] = useState(false);
 
   useEffect(() => {
+    if (brandPalettes[theme.primaryColor]) return;
+    void useDayflowStore.getState().applyTheme(theme.mode, '#1B6B50', theme.fontFamily);
+  }, [theme.mode, theme.primaryColor, theme.fontFamily]);
+
+  useEffect(() => {
     const root = document.documentElement;
     const isDark = theme.mode === 'dark';
     root.classList.toggle('dark', isDark);

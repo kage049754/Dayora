@@ -12,12 +12,14 @@ Last updated: 2026-12-06
 ## UI, notification and widget overhaul (2026-12-06)
 - The shared interface now uses a forest-green and warm-paper design foundation with matching light and dark surfaces, updated card/border/shadow tokens, form styling, focus rings, mobile safe-area spacing and reduced-motion behavior.
 - Primary navigation now directly exposes Home, Schedule, Tasks, Wallet and Savings. The shared header provides create, global search and Settings actions.
-- Theme presets include Forest, Ocean, Sunset and Plum while retaining Light/Dark mode and font selection. Older stored accent values fall back safely to the new Forest preset.
+- Theme presets include Forest, Ocean, Sunset and Plum while retaining Light/Dark mode and font selection. Older saved accent colors are migrated to Forest automatically while preserving Light/Dark mode and font preferences.
 - Added Dayora SVG branding for the app header and browser favicon, plus new native Android adaptive launcher artwork. Package ID and database identity were not changed.
 - Added a native Android resizable home-screen widget. Its Capacitor bridge stores a summary in app-private preferences and updates widget instances. The summary includes the next class (or today's class/task counts), current-month spend/budget remainder and savings progress. It refreshes after planner state changes and monthly budget saves/deletes.
 - Settings includes widget setup instructions, manual widget refresh and a test notification action. Existing local task, event and class reminders remain device-scheduled and do not require internet.
 - CI run [47558271136](https://github.com/kage049754/Dayora/actions/runs/47558271136) passed web tests/typecheck/lint/production build, `npm ci`, Capacitor sync, Android debug APK assembly, widget receiver/provider metadata checks, ABI checks and signature verification. Downloaded APK archive integrity passed; SHA-256: `efdca68cc7959aa7030ae0723bf55ddd4303a06128cd5d7543d01f77535f8485`.
 - Incremented the Android application version to 1.0.7 / versionCode 8 so the new APK can be installed as an upgrade over the prior 1.0.6 release. CI manifest assertion updated to enforce this.
+- Added an automatic migration for previously saved purple accent values; it changes only the accent to Forest and retains the user's mode and font settings. Theme editing follows the current saved preferences when the page is opened or updated.
+- Renamed the remaining visible About Dayflow label to About Dayora.
 - Physical-device verification is not complete: widget placement/resizing/tap, actual notification delivery, launcher icon rendering, TalkBack and full-screen interaction coverage still require a phone test.
 
 ## Implemented

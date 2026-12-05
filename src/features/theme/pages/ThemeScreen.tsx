@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDayflowStore } from '@/store/useDayflowStore';
 
 const colors = [
@@ -18,6 +18,10 @@ export default function ThemeScreen() {
     applyTheme,
   } = useDayflowStore();
   const [draftTheme, setDraftTheme] = useState(theme);
+
+  useEffect(() => {
+    setDraftTheme(theme);
+  }, [theme]);
 
   return (
     <div className="flex-1 overflow-y-auto no-scrollbar relative flex flex-col px-5 pt-2 pb-[calc(96px+env(safe-area-inset-bottom))]">
