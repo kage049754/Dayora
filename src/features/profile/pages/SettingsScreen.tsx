@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck } from 'lucide-react';
+import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw } from 'lucide-react';
 import { BenjuAvatar } from '@/components/ui/BrandAssets';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup } from '@/database/backupService';
-import { requestLocalNotificationPermission } from '@/features/notifications/services/localNotificationService';
+import { requestLocalNotificationPermission, sendTestNotification } from '@/features/notifications/services/localNotificationService';
+import { syncDayoraWidget } from '@/features/widget/services/widgetService';
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ export default function SettingsScreen() {
   const [backupBusy, setBackupBusy] = useState(false);
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [notificationBusy, setNotificationBusy] = useState(false);
+  const [widgetBusy, setWidgetBusy] = useState(false);
   const theme = useDayflowStore((state) => state.theme);
   const profileName = useDayflowStore((state) => state.profileName);
   const showToast = useDayflowStore((state) => state.showToast);
@@ -41,6 +43,45 @@ export default function SettingsScreen() {
       showToast(error instanceof Error ? error.message : 'Unable to update reminders.');
     } finally {
       setNotificationBusy(false);
+    }
+  };
+
+  const testNotification = async () => {
+    setNotificationBusy(true);
+    try {
+      const delivered = await sendTestNotification();
+      if (!delivered) {
+        showToast('Notification permission is required. Allow Dayora notifications in Android Settings.');
+        return;
+      }
+      showToast('Test reminder scheduled. Check your notification shade.');
+    } catch (error) {
+      console.error('Test notification failed:', error);
+      showToast('Could not schedule a test reminder.');
+    } finally {
+      setNotificationBusy(false);
+    }
+  };
+
+  const refreshWidget = async () => {
+    setWidgetBusy(true);
+    try {
+      const state = useDayflowStore.getState();
+      const updated = await syncDayoraWidget({
+        tasks: state.tasks,
+        classSchedule: state.classSchedule,
+        expenses: state.expenses,
+        savingsGoals: state.savingsGoals,
+        rotationAnchorDate: state.rotationAnchorDate,
+      });
+      showToast(updated
+        ? 'Dayora home-screen widget data refreshed.'
+        : 'Widget refresh is available in the installed Android app.');
+    } catch (error) {
+      console.error('Widget refresh failed:', error);
+      showToast('Could not refresh the Dayora widget. Open the app and try again.');
+    } finally {
+      setWidgetBusy(false);
     }
   };
 
@@ -152,14 +193,37 @@ export default function SettingsScreen() {
         <p className="mt-2 px-1 text-[10px] leading-relaxed text-ink-500">Version 2 backups include timetable photos, OCR scan history and monthly budgets. Legacy version 1 backups restore core records only and leave those newer records unchanged. Restore replaces the records covered by the selected backup.</p>
       </section>
 
+
+      <section className="mb-5 rounded-[20px] border border-[var(--app-border)] bg-[var(--surface-background)] p-4 shadow-card">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-brand-50 text-brand-700 dark:bg-[#263C30] dark:text-[#C4E7CF]"><Smartphone className="h-5 w-5" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-bold text-ink-900">Home-screen widget</p>
+            <p className="mt-1 text-[10px] text-ink-500">Today's classes, tasks, spending and savings</p>
+          </div>
+        </div>
+        <div className="mt-3 rounded-[14px] bg-[var(--app-soft-surface)] p-3 text-[10px] leading-relaxed text-ink-500">
+          Add it from Android: long-press an empty area on your home screen, open Widgets, find Dayora, then drag the widget onto your screen. It refreshes when your planner data changes.
+        </div>
+        <button type="button" onClick={() => void refreshWidget()} disabled={widgetBusy} className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-[11px] font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-50">
+          <RefreshCw className="h-4 w-4" /> {widgetBusy ? 'Refreshing…' : 'Refresh widget data'}
+        </button>
+      </section>
+
       <section className="mb-5 rounded-[18px] border border-[#ECE8FA] bg-white px-4 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2"><Bell className="h-4 w-4 text-brand-600" /><p className="text-[12px] font-bold text-ink-900">Local reminders</p></div>
-            <p className="mt-1 text-[10px] leading-relaxed text-ink-500">Tasks: 15 minutes before due time. Classes: 10 minutes before start. Scheduled reminders are restored after reboot.</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-ink-500">Tasks: 15 minutes before due time. Events and classes: 10 minutes before start. Reminders are restored after reboot.</p>
           </div>
           <button type="button" role="switch" aria-checked={notificationsEnabled} aria-label="Enable local reminders" disabled={notificationBusy} onClick={() => void toggleNotifications()} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${notificationsEnabled ? 'bg-brand-600' : 'bg-[#D9D5E4]'}`}>
             <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${notificationsEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+          </button>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-[var(--app-border)] pt-3">
+          <p className="min-w-0 text-[10px] leading-relaxed text-ink-500">Send a sample reminder to confirm Android notification access.</p>
+          <button type="button" onClick={() => void testNotification()} disabled={notificationBusy} className="min-h-[40px] shrink-0 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[10px] font-bold text-brand-700 transition-colors hover:bg-brand-100 dark:border-[#3C5B49] dark:bg-[#263C30] dark:text-[#C4E7CF]">
+            {notificationBusy ? 'Working…' : 'Test'}
           </button>
         </div>
         <p className="mt-2 text-[9px] leading-relaxed text-ink-400">Android may delay inexact reminders during battery-saving periods. No internet connection is required.</p>

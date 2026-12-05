@@ -62,3 +62,32 @@ export async function syncDayoraNotifications(
   if (notifications.length) await LocalNotifications.schedule({ notifications });
   return notifications.length;
 }
+
+export async function sendTestNotification(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  const granted = await requestLocalNotificationPermission();
+  if (!granted) return false;
+
+  if (Capacitor.getPlatform() === 'android') {
+    await LocalNotifications.createChannel({
+      id: CHANNEL_ID,
+      name: 'Dayora reminders',
+      description: 'Task deadlines, events and class start reminders',
+      importance: 4,
+      vibration: true,
+      lights: false,
+    });
+  }
+
+  await LocalNotifications.schedule({
+    notifications: [{
+      id: 1_500_000_000 + (Date.now() % 100_000_000),
+      title: 'Dayora reminders are working',
+      body: 'Your local notification test was scheduled by this device.',
+      channelId: CHANNEL_ID,
+      schedule: { at: new Date(Date.now() + 2_000) },
+      isExactNotification: false,
+    }],
+  });
+  return true;
+}
