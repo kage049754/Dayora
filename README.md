@@ -10,7 +10,7 @@ Dayora combines daily planning, expense tracking, savings goals, tasks, schedule
 - Independent copy of Dayflow; upstream repository is untouched.
 - Active branch: dayora/critical-high-improvements.
 - No production release has been published.
-- Latest successful CI: pending verification of the current UI/widget implementation.
+- Latest successful CI: [run 47558271136](https://github.com/kage049754/Dayora/actions/runs/47558271136) — web checks and Android debug APK verification passed.
 
 ## Features
 - Dashboard summary: today's classes (including active Week A/B), tasks due today, monthly spending and remaining budget, and savings-goal progress.
@@ -38,6 +38,8 @@ The npm package retains the internal name dayflow. The displayed app name is Day
 
 ## Database
 Schema version 9 includes expenses, savings_goals, tasks, schedule_activities, class_schedule, timetable_images, timetable_scans, timetable_scan_entries, application_preferences, activity_log and monthly_budgets.
+
+Verified debug APK SHA-256: `efdca68cc7959aa7030ae0723bf55ddd4303a06128cd5d7543d01f77535f8485`. This is a CI debug build, not a production-signed release.
 
 ## Development and testing
 Requirements: Node.js 22+, npm, Python 3 and (for Android) a compatible JDK and Android SDK.

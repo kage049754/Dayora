@@ -16,7 +16,7 @@ Last updated: 2026-12-06
 - Added Dayora SVG branding for the app header and browser favicon, plus new native Android adaptive launcher artwork. Package ID and database identity were not changed.
 - Added a native Android resizable home-screen widget. Its Capacitor bridge stores a summary in app-private preferences and updates widget instances. The summary includes the next class (or today's class/task counts), current-month spend/budget remainder and savings progress. It refreshes after planner state changes and monthly budget saves/deletes.
 - Settings includes widget setup instructions, manual widget refresh and a test notification action. Existing local task, event and class reminders remain device-scheduled and do not require internet.
-- CI is being updated to assert the widget receiver, provider metadata and adaptive launcher resource in the built APK.
+- CI run [47558271136](https://github.com/kage049754/Dayora/actions/runs/47558271136) passed web tests/typecheck/lint/production build, `npm ci`, Capacitor sync, Android debug APK assembly, widget receiver/provider metadata checks, ABI checks and signature verification. Downloaded APK archive integrity passed; SHA-256: `efdca68cc7959aa7030ae0723bf55ddd4303a06128cd5d7543d01f77535f8485`.
 - Physical-device verification is not complete: widget placement/resizing/tap, actual notification delivery, launcher icon rendering, TalkBack and full-screen interaction coverage still require a phone test.
 
 ## Implemented
