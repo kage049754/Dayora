@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 ## Repository and safety
 - Dayora is an independent copy in kage049754/Dayora; upstream Shimizu019/Dayflow remains untouched.
@@ -27,6 +27,9 @@ Last updated: 2026-12-04
 - Visible branding changed to Dayora.
 
 ## Latest CI and APK evidence
+- CI run 44 for CSV spending-report export fix, commit `8e46725564cb0f769e0efd4e248fa065fafd21e8`, passed both jobs: 49 Node tests, 8 Python/SQLite migration tests, TypeScript typecheck, Oxlint, Vite production build and Android Gradle debug APK build. https://github.com/kage049754/Dayora/actions/runs/47532000519
+- Run 44 Android artifact ID 15937623031 (37,241,205-byte ZIP); downloaded and extracted successfully. APK SHA-256 `75486e481750c8a6e412eaa85d7ae5e5094a22ce55a21654dc15e5aab87d20be`; APK ZIP integrity passed; 13 DEX files and native libraries for arm64-v8a, armeabi-v7a, x86 and x86_64. Static artifact inspection only; no emulator/physical-device execution.
+- CSV spending report handler was moved into Wallet component scope after run 43 caught a TypeScript error; run 44 passed the complete web and Android CI matrix.
 - CI run 40 for dashboard commit `f5eecec73799aba89b8f06a44568640b7c581e4f` passed: 43 Node tests, 8 Python migration tests, typecheck, Oxlint, Vite production build, Android Gradle debug APK build, aapt package/permission/SDK checks, four-ABI checks and apksigner debug-signature verification. https://github.com/kage049754/Dayora/actions/runs/47264536704
 - Android artifact ID 15807194546 (37,237,832 bytes); ZIP SHA-256 `9a2c5d7c95810aa1758a03ea01a444f3cdd61bdc380995ed2c4608b3ebf2242a`; extracted APK SHA-256 `c1541e9f5bbaee692998b307ee37bc516e36b35e89b4a70ceb3c8d6cfb2b1d7e`. ZIP and APK integrity checks passed after download.
 - Web artifact ID 15807299290; uploaded successfully.
@@ -59,7 +62,7 @@ Last updated: 2026-12-04
 
 ## Remaining gaps
 - Physical Android backup export/restore, cancellation, large-file and rollback testing.
-- Exportable spending reports and Android budget behavior testing.
+- Physical Android CSV share/download behavior and budget interaction testing.
 - Offline/restart persistence, safe-area, accessibility and physical-device checks.
 - CSV export, cross-module search, activity-log retention, bundled fonts and favicon.
 - Non-fatal CI warnings: large Vite chunk, Gradle flatDir, Node 20 action deprecation and Node package deprecations.
