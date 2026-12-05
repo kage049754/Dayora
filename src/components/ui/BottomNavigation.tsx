@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom';
-import { CalendarDays, House, ListTodo, PiggyBank, WalletCards } from 'lucide-react';
+import { CalendarDays, Home, ListTodo, PiggyBank, Wallet } from 'lucide-react';
 
 type Tab = 'home' | 'wallet' | 'savings' | 'tasks' | 'schedule';
 
@@ -7,11 +7,11 @@ interface BottomNavigationProps {
   onTabChange: (tab: Tab) => void;
 }
 
-const tabs: { id: Tab; label: string; icon: typeof House; matches: (path: string) => boolean }[] = [
-  { id: 'home', label: 'Home', icon: House, matches: (path) => path === '/' },
+const tabs: { id: Tab; label: string; icon: typeof Home; matches: (path: string) => boolean }[] = [
+  { id: 'home', label: 'Home', icon: Home, matches: (path) => path === '/' },
   { id: 'schedule', label: 'Schedule', icon: CalendarDays, matches: (path) => path.startsWith('/schedule') },
   { id: 'tasks', label: 'Tasks', icon: ListTodo, matches: (path) => path === '/tasks' },
-  { id: 'wallet', label: 'Wallet', icon: WalletCards, matches: (path) => path === '/wallet' },
+  { id: 'wallet', label: 'Wallet', icon: Wallet, matches: (path) => path === '/wallet' },
   { id: 'savings', label: 'Savings', icon: PiggyBank, matches: (path) => path === '/savings' },
 ];
 

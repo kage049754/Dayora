@@ -64,7 +64,7 @@ const App: React.FC = () => {
     root.style.setProperty('--app-soft-surface', isDark ? '#22372C' : '#ECF3ED');
     root.style.setProperty('--app-soft-border', isDark ? '#354E40' : '#D8E7DB');
 
-    const palette = brandPalettes[theme.primaryColor] ?? brandPalettes['#6D42EF'];
+    const palette = brandPalettes[theme.primaryColor] ?? brandPalettes['#1B6B50'];
     Object.entries(palette).forEach(([shade, color]) => {
       root.style.setProperty(`--color-brand-${shade}`, toRgbChannels(color));
     });
@@ -149,8 +149,13 @@ const App: React.FC = () => {
 
   useEffect(() => {
     if (!databaseReady || !Capacitor.isNativePlatform()) return;
-    void syncDayoraWidget({ tasks, classSchedule, expenses, savingsGoals, rotationAnchorDate })
-      .catch((error) => console.warn('Home-screen widget refresh deferred:', error));
+    const refreshWidget = () => {
+      void syncDayoraWidget({ tasks, classSchedule, expenses, savingsGoals, rotationAnchorDate })
+        .catch((error) => console.warn('Home-screen widget refresh deferred:', error));
+    };
+    refreshWidget();
+    window.addEventListener('dayora:widget-refresh', refreshWidget);
+    return () => window.removeEventListener('dayora:widget-refresh', refreshWidget);
   }, [databaseReady, tasks, classSchedule, expenses, savingsGoals, rotationAnchorDate]);
 
   return (
