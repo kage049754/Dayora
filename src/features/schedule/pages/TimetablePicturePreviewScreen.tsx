@@ -93,7 +93,7 @@ export default function TimetablePicturePreviewScreen() {
       </div>
       {error && <div role="alert" className="mt-3 rounded-xl bg-[#FFF1F3] p-3 text-[12px] text-[#B4233C] dark:bg-[#351D27] dark:text-[#FFC2CE]">{error}</div>}
       <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] mx-auto w-full max-w-[480px] bg-white/95 p-4 shadow-[0_-8px_24px_rgba(40,30,70,0.08)] backdrop-blur dark:bg-[#1D1A29]/95">
-        <button disabled={saving || !name.trim()} onClick={() => void save()} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#6D42EF] py-3.5 text-[13px] font-bold text-white shadow-[0_7px_15px_rgba(109,66,239,0.25)] disabled:opacity-60">
+        <button disabled={saving || !name.trim()} onClick={() => void save()} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#6D42EF] py-3.5 text-[13px] font-bold text-white shadow-card disabled:opacity-60">
           {saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}{saving ? 'Saving picture…' : replaceId ? 'Save Replacement' : 'Save Picture'}
         </button>
         <button disabled={saving} onClick={() => navigate(replaceId ? `/schedule/pictures/${replaceId}` : '/schedule/pictures')} className="mt-2 w-full py-2 text-[13px] font-bold text-[#6D42EF] disabled:opacity-60">Cancel</button>

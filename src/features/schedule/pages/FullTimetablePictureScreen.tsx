@@ -56,7 +56,7 @@ export default function FullTimetablePictureScreen() {
       </header>
       {error ? <div role="alert" className="mt-8 rounded-2xl bg-[#FFF1F3] p-4 text-[13px] text-[#B4233C] dark:bg-[#351D27] dark:text-[#FFC2CE]">{error}</div> : !picture ? <div className="flex justify-center py-12"><LoaderCircle className="animate-spin text-[#6D42EF]" /></div> : <>
         <div className="flex min-h-[260px] max-h-[62dvh] items-center justify-center overflow-hidden rounded-[22px] bg-[#E6E1EE] dark:bg-[#292538]">
-          {imageSrc ? <img src={imageSrc} alt={picture.display_name} className="max-h-[62dvh] w-full object-contain" onError={() => setError('Dayflow could not display this image format on this device. The saved original remains available.')} /> : <LoaderCircle className="animate-spin text-[#6D42EF]" />}
+          {imageSrc ? <img src={imageSrc} alt={picture.display_name} className="max-h-[62dvh] w-full object-contain" onError={() => setError('Dayora could not display this image format on this device. The saved original remains available.')} /> : <LoaderCircle className="animate-spin text-[#6D42EF]" />}
         </div>
         <section className="mt-4 rounded-[22px] bg-white p-5 dark:bg-[#1D1A29]">
           <h2 className="text-[15px] font-extrabold text-ink-900 dark:text-[#F4F1FE]">Picture details</h2>

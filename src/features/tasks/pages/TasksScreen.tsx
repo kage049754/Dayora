@@ -169,7 +169,7 @@ export default function TasksScreen() {
             }}
             className="mt-4 flex w-full flex-col items-center justify-center rounded-[20px] border border-[#ECE8FA] bg-white px-6 py-6 text-center shadow-card transition-colors hover:border-brand-200"
           >
-            <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#ECE8FA] text-[#A78BFA]">
+            <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--app-soft-surface)] text-brand-500">
               <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 3" />

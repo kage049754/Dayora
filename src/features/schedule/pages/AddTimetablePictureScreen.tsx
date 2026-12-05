@@ -14,14 +14,14 @@ function cameraErrorMessage(error: unknown): string {
   const value = error as { code?: string; message?: string };
   if (value?.code === 'OS-PLUG-CAMR-0006' || /cancel/i.test(value?.message ?? '')) return 'Camera cancelled. No picture was added.';
   if (value?.code === 'OS-PLUG-CAMR-0003' || value?.code === 'OS-PLUG-CAMR-0005') return 'Permission was denied. Allow access in Android Settings and try again.';
-  return value?.message || 'Dayflow could not open the camera or gallery. Please try again.';
+  return value?.message || 'Dayora could not open the camera or gallery. Please try again.';
 }
 
 function galleryErrorMessage(error: unknown): string {
   const value = error as { code?: string; message?: string };
   if (value?.code === 'OS-PLUG-CAMR-0020' || /cancel/i.test(value?.message ?? '')) return 'Picture selection cancelled. No picture was added.';
   if (value?.code === 'OS-PLUG-CAMR-0005') return 'Gallery access was denied. Choose a picture again and allow access if Android asks.';
-  return value?.message || 'Dayflow could not open the gallery. Please try again.';
+  return value?.message || 'Dayora could not open the gallery. Please try again.';
 }
 
 export default function AddTimetablePictureScreen() {
@@ -115,9 +115,9 @@ export default function AddTimetablePictureScreen() {
       {error && <div role="alert" className="mt-4 rounded-2xl border border-[#F5B8C4] bg-[#FFF1F3] p-4 text-[13px] text-[#B4233C] dark:border-[#6D3040] dark:bg-[#351D27] dark:text-[#FFC2CE]">{error}</div>}
       <div className="mt-5 flex gap-3 rounded-2xl border border-[#EAE4FC] bg-white p-4 text-[12px] leading-5 text-ink-600 dark:border-[#39334D] dark:bg-[#1D1A29] dark:text-[#B7B1C9]">
         <ShieldCheck className="h-5 w-5 shrink-0 text-[#6D42EF]" />
-        <p>Your original picture is stored only in Dayflow’s private app storage. You can replace or delete it at any time.</p>
+        <p>Your original picture is stored only in Dayora’s private app storage. You can replace or delete it at any time.</p>
       </div>
-      {!Capacitor.isNativePlatform() && <p className="mt-4 text-center text-[11px] text-ink-400">Camera and gallery access require the Dayflow Android app.</p>}
+      {!Capacitor.isNativePlatform() && <p className="mt-4 text-center text-[11px] text-ink-400">Camera and gallery access require the Dayora Android app.</p>}
     </div>
   );
 }

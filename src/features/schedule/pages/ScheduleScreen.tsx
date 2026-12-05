@@ -226,7 +226,7 @@ export default function ScheduleScreen() {
                   <span
                     className="absolute left-[3px] top-2 w-5 h-5 -translate-x-1/2 rounded-full ring-2 ring-white shrink-0"
                     style={{
-                      backgroundColor: '#6D42EF',
+                      backgroundColor: 'var(--color-primary)',
                     }}
                   />
                   <div className="bg-[var(--color-surface-card)] rounded-[20px] border border-[var(--color-border-subtle)] p-4 flex items-start gap-3">

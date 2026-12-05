@@ -9,15 +9,15 @@ import { buildSpendingReportCsv } from '@/features/wallet/utils/spendingReport';
 const BUDGET_CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'Others'];
 
 const CATEGORY_COLORS: Record<string, string> = {
-  'Food & Drinks': '#FFFFFF',
-  Transport: '#D7C4FF',
-  Others: '#A98AF8',
+  'Food & Drinks': '#F0B15A',
+  Transport: '#56B9B5',
+  Others: 'var(--color-primary)',
 };
 
 const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = {
-  'Food & Drinks': { bg: '#FCE7EE', text: '#DB4377' },
-  Transport: { bg: '#E3F7ED', text: '#16A34A' },
-  Others: { bg: '#ECE8FA', text: '#6D42EF' },
+  'Food & Drinks': { bg: '#FFF1DF', text: '#9B5D12' },
+  Transport: { bg: '#DDF3F1', text: '#146E69' },
+  Others: { bg: 'var(--app-soft-surface)', text: 'var(--color-primary)' },
 };
 
 export default function WalletScreen() {
@@ -245,7 +245,7 @@ export default function WalletScreen() {
         <div className="flex items-center justify-between mb-2"><h2 className="text-[13px] font-bold text-ink-900">Transactions</h2><span className="text-[10px] font-medium text-ink-500">{filteredExpenses.length} {filteredExpenses.length === 1 ? 'record' : 'records'}</span></div>
         {filteredExpenses.length === 0 ? (
           <div className="bg-white rounded-[20px] border border-[#ECE8FA] p-6 text-center">
-            <div className="w-12 h-12 rounded-full bg-[#ECE8FA] flex items-center justify-center mx-auto mb-3"><svg className="w-6 h-6 text-[#A78BFA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 11h6m-3-6v6M12 3a9 9 0 100 18 9 9 0 000-18z" /></svg></div>
+            <div className="w-12 h-12 rounded-full bg-[var(--app-soft-surface)] flex items-center justify-center mx-auto mb-3"><svg className="w-6 h-6 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 11h6m-3-6v6M12 3a9 9 0 100 18 9 9 0 000-18z" /></svg></div>
             <h3 className="text-[15px] font-bold text-ink-900">No expenses yet</h3><p className="text-[13px] text-ink-500 mt-1">Tap the + button in the header to record your first expense.</p>
           </div>
         ) : (

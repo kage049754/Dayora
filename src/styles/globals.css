@@ -602,22 +602,35 @@ html.dark #root main [role="dialog"] [class*="bg-white"] { background: var(--sur
 #root main [class*="text-[#6338E8]"] {
   color: rgb(var(--color-brand-600)) !important;
 }
+#root main [class*="text-[#A78BFA]"] {
+  color: rgb(var(--color-brand-400)) !important;
+}
+#root main [class*="text-[#B7A2F6]"] {
+  color: rgb(var(--color-brand-300)) !important;
+}
 #root main [class*="bg-[#6D42EF]"],
 #root main [class*="bg-[#6338E8]"] {
   background-color: rgb(var(--color-brand-600)) !important;
 }
+#root main [class*="bg-[#F8F5FF]"],
+#root main [class*="bg-[#ECE7FD]"],
+#root main [class*="bg-[#ECE8FA]"] {
+  background-color: var(--app-soft-surface) !important;
+}
 #root main [class*="border-[#B7A2F6]"],
+#root main [class*="border-[#D5C9FA]"],
 #root main [class*="border-[#DDD2FA]"],
 #root main [class*="border-[#EAE4FC]"] {
   border-color: var(--app-border) !important;
 }
-#root main [class*="bg-[#F8F5FF]"] {
-  background-color: var(--app-soft-surface) !important;
+html.dark #root main [class*="text-[#C7B7FF]"] {
+  color: rgb(var(--color-brand-200)) !important;
 }
-html.dark #root main [class*="text-[#C7B7FF]"],
-html.dark #root main [class*="text-[#B7B1C9]"],
+html.dark #root main [class*="text-[#B7B1C9]"] {
+  color: var(--app-muted) !important;
+}
 html.dark #root main [class*="text-[#B7A2F6]"] {
-  color: #B9E2C6 !important;
+  color: rgb(var(--color-brand-300)) !important;
 }
 
 
