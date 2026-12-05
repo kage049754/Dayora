@@ -14,6 +14,12 @@ export interface MonthlyBudget {
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'Others'];
 
+function announceWidgetRefresh(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('dayora:widget-refresh'));
+  }
+}
+
 export async function getMonthlyBudgets(month: string): Promise<MonthlyBudget[]> {
   if (!MONTH_PATTERN.test(month)) throw new Error('Invalid budget month.');
   const result = await executeQuery({
@@ -33,6 +39,7 @@ export async function saveMonthlyBudget(month: string, category: BudgetCategory,
       ON CONFLICT(month, category) DO UPDATE SET amount = excluded.amount, updated_at = datetime('now')`,
     params: [month, category, amount],
   });
+  announceWidgetRefresh();
 }
 
 export async function deleteMonthlyBudget(month: string, category: BudgetCategory): Promise<void> {
@@ -41,4 +48,5 @@ export async function deleteMonthlyBudget(month: string, category: BudgetCategor
     query: 'DELETE FROM monthly_budgets WHERE month = ? AND category = ?',
     params: [month, category],
   });
+  announceWidgetRefresh();
 }
