@@ -595,3 +595,27 @@ html.dark #root main [role="dialog"] [class*="bg-white"] { background: var(--sur
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Normalize older hard-coded lavender accents to the active Dayora palette. */
+#root main [class*="text-[#6D42EF]"],
+#root main [class*="text-[#6338E8]"] {
+  color: rgb(var(--color-brand-600)) !important;
+}
+#root main [class*="bg-[#6D42EF]"],
+#root main [class*="bg-[#6338E8]"] {
+  background-color: rgb(var(--color-brand-600)) !important;
+}
+#root main [class*="border-[#B7A2F6]"],
+#root main [class*="border-[#DDD2FA]"],
+#root main [class*="border-[#EAE4FC]"] {
+  border-color: var(--app-border) !important;
+}
+#root main [class*="bg-[#F8F5FF]"] {
+  background-color: var(--app-soft-surface) !important;
+}
+html.dark #root main [class*="text-[#C7B7FF]"],
+html.dark #root main [class*="text-[#B7B1C9]"],
+html.dark #root main [class*="text-[#B7A2F6]"] {
+  color: #B9E2C6 !important;
+}

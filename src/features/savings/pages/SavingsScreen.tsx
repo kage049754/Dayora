@@ -28,7 +28,7 @@ export default function SavingsScreen() {
         <div aria-hidden="true" />
       </header>
 
-      <section className="savings-total-card relative overflow-hidden bg-gradient-to-r from-[#EFEAFC] to-[#DDD2FA] rounded-[22px] px-5 py-4 mb-5 flex items-center justify-between gap-3 shadow-card min-h-[82px]">
+      <section className="savings-banner-card relative overflow-hidden rounded-[22px] px-5 py-4 mb-5 flex items-center justify-between gap-3 shadow-card min-h-[82px]">
         <div className="relative z-[1] min-w-0">
           <div className="text-[11px] font-semibold text-ink-700">Total Savings</div>
           <div className="text-[26px] leading-tight font-extrabold text-ink-900 tracking-tight tabular-nums mt-1">{formatPesoFromCentavos(totalSavings, true)}</div>
