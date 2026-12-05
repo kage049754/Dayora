@@ -246,7 +246,7 @@ export default function WalletScreen() {
         {filteredExpenses.length === 0 ? (
           <div className="bg-white rounded-[20px] border border-[#ECE8FA] p-6 text-center">
             <div className="w-12 h-12 rounded-full bg-[#ECE8FA] flex items-center justify-center mx-auto mb-3"><svg className="w-6 h-6 text-[#A78BFA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 11h6m-3-6v6M12 3a9 9 0 100 18 9 9 0 000-18z" /></svg></div>
-            <h3 className="text-[15px] font-bold text-ink-900">No expenses yet</h3><p className="text-[13px] text-ink-500 mt-1">Tap the center + button to record your first expense.</p>
+            <h3 className="text-[15px] font-bold text-ink-900">No expenses yet</h3><p className="text-[13px] text-ink-500 mt-1">Tap the + button in the header to record your first expense.</p>
           </div>
         ) : (
           <div className="bg-white rounded-[18px] border border-[#ECE8FA] shadow-card divide-y divide-[#F0EDF8] px-3.5 py-1">

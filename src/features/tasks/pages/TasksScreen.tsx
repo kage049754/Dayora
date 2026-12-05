@@ -175,7 +175,7 @@ export default function TasksScreen() {
             </span>
             <span className="text-[15px] font-bold text-ink-900">{tasks.length === 0 ? 'No tasks yet' : 'No matching tasks'}</span>
             <span className="mt-1 text-[13px] text-ink-500">
-              {tasks.length === 0 ? 'Tap the center + button to add your first task.' : 'Try changing your search or filter, or tap to add a task.'}
+              {tasks.length === 0 ? 'Tap the + button in the header to add your first task.' : 'Try changing your search or filter, or tap to add a task.'}
             </span>
           </button>
         ) : sortedTasks.map((task) => {

@@ -371,7 +371,7 @@ export default function ScheduleScreen() {
             </div>
             <h3 className="text-[15px] font-bold text-[var(--color-text-primary)]">No upcoming events</h3>
             <p className="text-[13px] text-[var(--color-text-secondary)] mt-1">
-              Tap the center + button to add a one-time event.
+              Tap the + button in the header to add a one-time event.
             </p>
           </div>
         ) : (

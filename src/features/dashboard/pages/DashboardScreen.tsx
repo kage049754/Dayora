@@ -101,7 +101,6 @@ export default function DashboardScreen() {
       <section>
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-[13px] font-bold text-ink-900">Recent Activity</h2>
-          {activityLog.length > 0 && <button onClick={() => navigate('/wallet')} className="text-[10px] font-semibold text-brand-600 hover:underline">See all</button>}
         </div>
         <div className="bg-white rounded-[18px] border border-[#ECE8FA] px-3.5 py-1 shadow-card">
           {activityLog.length === 0 ? (
