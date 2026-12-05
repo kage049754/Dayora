@@ -9,6 +9,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Add a native Android home-screen widget showing the next class or today's class/task counts, monthly spend and budget remainder, and savings progress.
 - [x] Refresh the widget after planner state changes and monthly budget edits; make tapping it open Dayora.
 - [x] Add a test reminder action to Settings; retain local task, event and class notifications and reboot rescheduling.
+- [x] Finish module-level theme polish: dynamic Wallet category colors, schedule timeline accents, timetable/OCR Dayora wording and consistent themed empty states.
 - [ ] Verify widget placement, resize, launcher appearance, tap-to-open, notification delivery and visual layout on the physical Android device.
 - [ ] Complete TalkBack review and interaction audit across modals, menus, forms, filters and validation states.
 

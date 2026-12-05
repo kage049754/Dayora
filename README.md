@@ -10,7 +10,7 @@ Dayora combines daily planning, expense tracking, savings goals, tasks, schedule
 - Independent copy of Dayflow; upstream repository is untouched.
 - Active branch: dayora/critical-high-improvements.
 - No production release has been published.
-- Latest successful CI: [run 47575359266](https://github.com/kage049754/Dayora/actions/runs/47575359266) — latest UI/theme commit.
+- Latest successful CI: [run 47579221019](https://github.com/kage049754/Dayora/actions/runs/47579221019) — latest module/theme polish commit.
 
 ## Features
 - Dashboard summary: today's classes (including active Week A/B), tasks due today, monthly spending and remaining budget, and savings-goal progress.
@@ -39,7 +39,7 @@ The npm package retains the internal name dayflow. The displayed app name is Day
 ## Database
 Schema version 9 includes expenses, savings_goals, tasks, schedule_activities, class_schedule, timetable_images, timetable_scans, timetable_scan_entries, application_preferences, activity_log and monthly_budgets.
 
-Verified debug APK SHA-256: `9606d8cb723e162a3980c0aa20f2ea06dae1fd4700cf0ab218c981f3d56c184f`. This is a CI debug build, not a production-signed release.
+Verified debug APK SHA-256: `ac500e455d18cb40533e51a067ed0142ed90ec9ed23a2f5cf7d4737bc873dd01`. This is a CI debug build, not a production-signed release.
 
 ## Development and testing
 Requirements: Node.js 22+, npm, Python 3 and (for Android) a compatible JDK and Android SDK.
@@ -59,15 +59,15 @@ For Android:
 The automated suite currently has 43 Node tests and 8 Python/SQLite migration tests. It covers backup validation, budgets, recurrence, notifications, rotation and dashboard summaries. It does not yet exercise real Capacitor Filesystem operations or full database restore rollback. See TESTING.md.
 
 ## Latest verified build
-- Workflow: https://github.com/kage049754/Dayora/actions/runs/47575359266
-- Commit: `d1c9d69fa3c28b47604a5c3ec5dc711afd3a8c68`
-- Android APK artifact: https://github.com/kage049754/Dayora/actions/runs/47575359266/artifacts/15955719020
-- Web artifact: https://github.com/kage049754/Dayora/actions/runs/47575359266/artifacts/15955637380
-- Both CI jobs passed: Android debug APK build and verification; TypeScript, lint and production web build.
-- Extracted APK size: 62,628,849 bytes. APK SHA-256: `9606d8cb723e162a3980c0aa20f2ea06dae1fd4700cf0ab218c981f3d56c184f`.
+- Workflow: https://github.com/kage049754/Dayora/actions/runs/47579221019
+- Commit: `c7dcb105b0858c71a4a550f0f9f1e9dcf553356f`
+- Android APK artifact: https://github.com/kage049754/Dayora/actions/runs/47579221019/artifacts/15957439336
+- Both CI jobs passed: automated Node/Python tests, TypeScript, lint, production web build, Android debug APK assembly and APK verification.
+- Downloaded artifact ZIP SHA-256: `dc71c74d07125cfa6985cca4c84f3fd4386e6f9f080bde80765ffbb6a361c344`.
+- Extracted APK: 62,629,041 bytes. APK SHA-256: `ac500e455d18cb40533e51a067ed0142ed90ec9ed23a2f5cf7d4737bc873dd01`.
 - APK package: `com.dayflow.app`; version 1.0.7 / versionCode 8; minSdk 24 / targetSdk 36. Static inspection found 14 DEX files and native libraries for arm64-v8a, armeabi-v7a, x86 and x86_64.
-- Adaptive launcher icon, widget layout/provider metadata, local notification permissions, reboot receiver and widget receiver were confirmed in the APK/manifest. The archive and extracted APK both passed ZIP integrity checks.
-- This is a debug-signed APK. Physical-device installation, widget placement/resize, notification delivery and TalkBack were not tested.
+- Adaptive launcher icon, widget layout/provider metadata, local notification permissions, reboot receiver and widget receiver were confirmed in the APK/manifest. ZIP/APK integrity checks and APK Signature Scheme v2 verification passed.
+- This is a debug-signed APK. Physical-device installation, widget placement/resize/tap, notification delivery and TalkBack were not tested.
 
 ## Signing
 Debug builds use Gradle debug signing. The SHA-256 certificate differs between independent GitHub Actions builds (for example, run 475751 used `3ccb53285c11a7b443f7f77d3f209655f41517b3d22e6c9c6366bfa9d4d3321e`, while run 475753 used `1bbb94aaba74ba0f9ed8f010d13a2065fccbceb493e633520eb4c79203efdc13`). Therefore, the new CI APK is not guaranteed to install as an in-place update over an older CI APK. Export a Dayora backup before replacing an existing install. A stable owner-controlled keystore and GitHub Actions signing secret are required for repeatable upgrade signing. Never commit a keystore or passwords.
