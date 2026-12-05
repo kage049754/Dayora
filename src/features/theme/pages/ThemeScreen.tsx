@@ -43,6 +43,7 @@ export default function ThemeScreen() {
         <div className="flex gap-3">
           <button
             key="light"
+            aria-pressed={draftTheme.mode === 'light'}
             onClick={() => setDraftTheme((current) => ({ ...current, mode: 'light' }))}
             className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition-colors ${
               draftTheme.mode === 'light'
@@ -54,6 +55,7 @@ export default function ThemeScreen() {
           </button>
           <button
             key="dark"
+            aria-pressed={draftTheme.mode === 'dark'}
             onClick={() => setDraftTheme((current) => ({ ...current, mode: 'dark' }))}
             className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition-colors ${
               draftTheme.mode === 'dark'
@@ -71,19 +73,22 @@ export default function ThemeScreen() {
         <h3 className="text-semibold text-ink-500 mb-3">Accent Color</h3>
         <div className="grid grid-cols-4 gap-2">
           {colors.map((c) => (
-            <button
-              key={c.value}
-              onClick={() => setDraftTheme((current) => ({ ...current, primaryColor: c.value }))}
-              aria-label={`Use ${c.name} color theme`}
-              aria-pressed={draftTheme.primaryColor === c.value}
-              title={c.name}
-              className={`rounded-full w-11 h-11 border-2 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
-                draftTheme.primaryColor === c.value
-                  ? 'border-white ring-2 ring-brand-600 scale-110'
-                  : 'border-transparent'
-              }`}
-              style={{ backgroundColor: c.color }}
-            />
+            <div key={c.value} className="flex min-w-0 flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDraftTheme((current) => ({ ...current, primaryColor: c.value }))}
+                aria-label={`Use ${c.name} color theme`}
+                aria-pressed={draftTheme.primaryColor === c.value}
+                title={c.name}
+                className={`h-11 w-11 rounded-full border-2 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
+                  draftTheme.primaryColor === c.value
+                    ? 'border-white ring-2 ring-brand-600 scale-110'
+                    : 'border-transparent'
+                }`}
+                style={{ backgroundColor: c.color }}
+              />
+              <span className="text-center text-[10px] font-semibold text-ink-500">{c.name}</span>
+            </div>
           ))}
         </div>
         <p className="text-xs text-ink-400 mt-2">Select accent color</p>
@@ -96,6 +101,7 @@ export default function ThemeScreen() {
             <button
               key={f}
               onClick={() => setDraftTheme((current) => ({ ...current, fontFamily: f }))}
+              aria-pressed={draftTheme.fontFamily === f}
               className={`rounded-lg text-sm font-medium transition-all ${
                 draftTheme.fontFamily === f
                   ? 'bg-brand-600 text-white border-white ring-1'
