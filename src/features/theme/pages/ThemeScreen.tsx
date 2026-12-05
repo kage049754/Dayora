@@ -117,24 +117,30 @@ export default function ThemeScreen() {
       </div>
 
       <div className="mt-auto">
-        <div className="bg-[#F4F1FE] rounded-xl p-4 mb-6 border border-[#EAE4FC]">
-          <p className="text-xs text-ink-500 mb-2">Live Preview</p>
+        <div
+          className="mb-6 rounded-xl border p-4"
+          style={{
+            backgroundColor: draftTheme.mode === 'dark' ? '#22372C' : '#ECF3ED',
+            borderColor: draftTheme.mode === 'dark' ? '#354E40' : '#D8E7DB',
+          }}
+        >
+          <p className="mb-2 text-xs font-semibold" style={{ color: draftTheme.mode === 'dark' ? '#A4B6AA' : '#687D72' }}>Live Preview</p>
           <div
-            className="p-3 rounded-lg"
+            className="rounded-lg p-3"
             style={{
-              backgroundColor: draftTheme.mode === 'dark' ? '#1D1A29' : '#FFFFFF',
-              color: draftTheme.mode === 'dark' ? '#F4F1FE' : '#191627',
+              backgroundColor: draftTheme.mode === 'dark' ? '#192720' : '#FFFFFF',
+              color: draftTheme.mode === 'dark' ? '#EEF5F0' : '#183126',
               fontFamily: draftTheme.fontFamily === 'System Font' ? 'system-ui' : draftTheme.fontFamily,
             }}
           >
-            <p className="text-sm font-medium mb-1">Sample text</p>
+            <p className="mb-1 text-sm font-medium">Sample text</p>
             <span
               className="inline-block rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
               style={{ backgroundColor: draftTheme.primaryColor }}
             >
               Accent preview
             </span>
-            <p className="text-[11px] text-ink-400">₱0.00 · Today</p>
+            <p className="mt-2 text-[11px]" style={{ color: draftTheme.mode === 'dark' ? '#A4B6AA' : '#687D72' }}>₱0.00 · Today</p>
           </div>
         </div>
         <div className="flex gap-3">

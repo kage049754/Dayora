@@ -619,3 +619,35 @@ html.dark #root main [class*="text-[#B7B1C9]"],
 html.dark #root main [class*="text-[#B7A2F6]"] {
   color: #B9E2C6 !important;
 }
+
+
+/* Theme-driven legacy surfaces: these cards and focus states follow the chosen accent palette. */
+:focus-visible {
+  outline-color: rgb(var(--color-brand-500));
+}
+.hero-purple-card,
+.wallet-summary-card {
+  background: linear-gradient(
+    135deg,
+    rgb(var(--color-brand-700)) 0%,
+    rgb(var(--color-brand-500)) 58%,
+    rgb(var(--color-brand-400)) 100%
+  ) !important;
+  box-shadow: 0 12px 28px -10px rgb(var(--color-brand-700) / .38);
+}
+.hero-purple-card::before {
+  background: radial-gradient(circle, rgba(255, 255, 255, .22), transparent 70%);
+}
+.hero-purple-card::after {
+  background: radial-gradient(circle, rgb(var(--color-brand-200) / .3), transparent 70%);
+}
+.savings-banner-card {
+  background: linear-gradient(135deg, var(--app-soft-surface), rgb(var(--color-brand-100))) !important;
+}
+.fab-purple-orb {
+  background: linear-gradient(145deg, rgb(var(--color-brand-400)), rgb(var(--color-brand-700))) !important;
+  box-shadow: 0 8px 20px -5px rgb(var(--color-brand-700) / .36);
+}
+html.dark .savings-banner-card {
+  background: linear-gradient(135deg, var(--app-soft-surface), rgb(var(--color-brand-800) / .7)) !important;
+}

@@ -70,6 +70,7 @@ const App: React.FC = () => {
     root.style.setProperty('--app-soft-border', isDark ? '#354E40' : '#D8E7DB');
 
     const palette = brandPalettes[theme.primaryColor] ?? brandPalettes['#1B6B50'];
+    root.style.setProperty('--color-primary', theme.primaryColor);
     Object.entries(palette).forEach(([shade, color]) => {
       root.style.setProperty(`--color-brand-${shade}`, toRgbChannels(color));
     });
