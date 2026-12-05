@@ -21,6 +21,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Capture dependency security audit
+        shell: bash
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify({metadata:a.metadata?.vulnerabilities, advisories:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,isDirect:v.isDirect,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})}))},null,2))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dayora-dependency-audit
+          path: npm-audit.json
+          if-no-files-found: error
       - run: npm run test
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
       - run: npm run typecheck
