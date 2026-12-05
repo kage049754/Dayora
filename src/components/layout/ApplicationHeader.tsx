@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, Wallet, PiggyBank, ListTodo, CalendarDays, BookOpen } from 'lucide-react';
-import appLogo from '@/assets/logo/appLogo.png';
+import { Search, X, Wallet, PiggyBank, ListTodo, CalendarDays, BookOpen, Plus, Settings2 } from 'lucide-react';
+import appLogo from '@/assets/logo/appLogo.svg';
 import { useDayflowStore } from '@/store/useDayflowStore';
 
 interface ApplicationHeaderProps {
   showOfflineStatus?: boolean;
   centerBranding?: boolean;
+  onAddNew?: () => void;
 }
 
 type SearchResult = {
@@ -18,7 +19,7 @@ type SearchResult = {
   icon: typeof Wallet;
 };
 
-export function ApplicationHeader({ showOfflineStatus = false, centerBranding = false }: ApplicationHeaderProps) {
+export function ApplicationHeader({ showOfflineStatus = false, centerBranding = false, onAddNew }: ApplicationHeaderProps) {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -69,9 +70,9 @@ export function ApplicationHeader({ showOfflineStatus = false, centerBranding = 
 
   return (
     <>
-      <header className={`box-border flex h-[calc(52px+env(safe-area-inset-top))] shrink-0 items-center bg-[var(--app-background)] px-4 pt-[env(safe-area-inset-top)] ${centerBranding ? 'justify-center' : 'justify-between'}`}>
+      <header className={`box-border flex h-[calc(60px+env(safe-area-inset-top))] shrink-0 items-center bg-[var(--app-background)] px-4 pt-[env(safe-area-inset-top)] ${centerBranding ? 'justify-center' : 'justify-between'}`}>
         <div className={`flex min-w-0 items-center gap-2.5 ${centerBranding ? 'text-center' : ''}`}>
-          <img src={appLogo} alt="" className="block h-9 w-9 shrink-0 rounded-lg object-cover" />
+          <img src={appLogo} alt="" className="block h-10 w-10 shrink-0 rounded-[14px] object-cover" />
           <div className="flex min-w-0 flex-col leading-none">
             <span className="text-[16px] font-bold text-ink-900 dark:text-[#F4F1FE]">Dayora</span>
             <span className="mt-1 text-[9px] text-ink-500 dark:text-[#B7B1C9]">Plan · Track · Achieve</span>
@@ -85,12 +86,30 @@ export function ApplicationHeader({ showOfflineStatus = false, centerBranding = 
           )}
           <button
             type="button"
+            aria-label="Add a new record"
+            title="Add new"
+            onClick={onAddNew}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm transition-transform active:scale-95 hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+          >
+            <Plus size={19} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
             aria-label="Search Dayora"
             title="Search"
             onClick={() => setSearchOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-[#F4F1FE] dark:hover:bg-white/10"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-[var(--app-soft-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-[#F4F1FE]"
           >
             <Search size={19} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Open settings"
+            title="Settings"
+            onClick={() => navigate('/settings')}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-[var(--app-soft-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-[#F4F1FE]"
+          >
+            <Settings2 size={19} aria-hidden="true" />
           </button>
         </div>
       </header>
