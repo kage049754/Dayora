@@ -92,6 +92,7 @@ export default function ScheduleScreen() {
   const goToday = () => setSelectedDate(todayStr);
 
   const handleDelete = async (id: number) => {
+    if (!window.confirm('Delete this schedule event? This action cannot be undone.')) return;
     await deleteEvent(id);
   };
 
@@ -306,9 +307,11 @@ export default function ScheduleScreen() {
                             </svg>
                           </button>
                           <button
-                            onClick={(e) => {
+                            onClick={async (e) => {
                               e.stopPropagation();
-                              deleteTask(item.id);
+                              if (window.confirm('Delete this task? This action cannot be undone.')) {
+                                await deleteTask(item.id);
+                              }
                             }}
                             className="w-11 h-11 rounded-xl bg-[#FCE7EE] text-[#E11D48] flex items-center justify-center hover:bg-[#FDE3E8] transition-colors"
                             aria-label="Delete task"

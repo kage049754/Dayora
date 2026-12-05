@@ -1,5 +1,5 @@
 import { useDayflowStore, type TaskFilter } from '@/store/useDayflowStore';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 type TaskSortBy = 'priority' | 'dueDate' | 'title';
 
@@ -37,6 +37,7 @@ export default function TasksScreen() {
   } = useDayflowStore();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [sortBy, setSortBy] = useState<TaskSortBy>('priority');
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<{
@@ -82,6 +83,7 @@ export default function TasksScreen() {
           <input
             type="text"
             placeholder="Search tasks"
+            ref={searchInputRef}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-[200px] px-3 py-2 rounded-xl bg-[#F4F1FE] text-sm text-ink-900 outline-none focus:ring-2 focus:ring-brand-600"
@@ -90,8 +92,8 @@ export default function TasksScreen() {
         </div>
         <div className="flex items-center gap-2 text-ink-900">
           <button
-            onClick={() => {}}
-            className="p-1.5 rounded-xl hover:bg-brand-100/60 transition-colors"
+            onClick={() => searchInputRef.current?.focus()}
+            className="p-1.5 rounded-xl hover:bg-[var(--app-soft-surface)] transition-colors"
             aria-label="Search"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -147,7 +149,7 @@ export default function TasksScreen() {
               key={tab}
               onClick={() => setTaskFilter(tab)}
               className={`px-5 py-2 rounded-full text-[12px] font-bold transition-all ${
-                active ? 'bg-brand-600 text-white shadow-sm' : 'bg-[#EDE9F9] text-ink-700 hover:bg-brand-100'
+                active ? 'bg-brand-600 text-white shadow-sm' : 'bg-[var(--app-soft-surface)] text-ink-700 hover:bg-[var(--app-soft-surface)]'
               }`}
             >
               {tab}
@@ -273,7 +275,9 @@ export default function TasksScreen() {
                     <button
                     onClick={async (e) => {
                       e.stopPropagation();
-                      await deleteTask(task.id);
+                      if (window.confirm('Delete this task? This action cannot be undone.')) {
+                        await deleteTask(task.id);
+                      }
                     }}
                       className="p-1.5 text-[#E11D48] hover:bg-[#FCE7EE] rounded-lg"
                       aria-label="Delete task"

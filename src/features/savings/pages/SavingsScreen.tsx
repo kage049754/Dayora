@@ -89,7 +89,9 @@ export default function SavingsScreen() {
                     <button
                     onClick={async (e) => {
                       e.stopPropagation();
-                      await deleteSavingsGoal(goal.id);
+                      if (window.confirm(`Delete the savings goal "${goal.title}"? This action cannot be undone.`)) {
+                        await deleteSavingsGoal(goal.id);
+                      }
                     }}
                       className="p-1.5 text-[#E11D48] hover:bg-[#FCE7EE] rounded-lg"
                       aria-label="Delete goal"
@@ -106,7 +108,7 @@ export default function SavingsScreen() {
                   <span className="text-[14px] font-bold text-brand-600">{pct}%</span>
                 </div>
                 <div className="h-2 bg-[#F4F1FE] rounded-full overflow-hidden">
-                  <div className="h-full bg-[#6D42EF] rounded-full transition-all duration-300" style={{ width: `${pct}%` }} />
+                  <div className="h-full bg-brand-600 rounded-full transition-all duration-300" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             );
