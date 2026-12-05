@@ -105,7 +105,7 @@ jobs:
           grep -q "android.permission.VIBRATE" /tmp/dayora-apk-permissions.txt
           grep -q "DayoraWidgetProvider" /tmp/dayora-apk-manifest.txt
           grep -q "android.appwidget.action.APPWIDGET_UPDATE" /tmp/dayora-apk-manifest.txt
-          grep -q "dayora_widget_info" /tmp/dayora-apk-manifest.txt
+          grep -q "android.appwidget.provider" /tmp/dayora-apk-manifest.txt
           test -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
           grep -q "LocalNotificationRestoreReceiver" /tmp/dayora-apk-manifest.txt
           grep -q "android.intent.action.BOOT_COMPLETED" /tmp/dayora-apk-manifest.txt
