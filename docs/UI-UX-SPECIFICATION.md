@@ -1,14 +1,14 @@
-﻿# Dayflow — Official UI/UX Design Specification
+﻿# Dayora — UI/UX Design Specification
 
 ## 1. Official Project Architecture
 
-Dayflow is a fully offline Android personal management application.
+Dayora is an offline-first Android personal planning application. Core records remain local in SQLite; no account or cloud service is required.
 
 | Component | Technology |
 |---|---|
 | Frontend | React 19 |
 | Language | TypeScript |
-| Styling | Tailwind CSS 4 |
+| Styling | Tailwind CSS 3.4 |
 | Build Tool | Vite |
 | Android Runtime | Capacitor |
 | Database | SQLite |
@@ -27,7 +27,7 @@ This is the primary visual reference for Dayflow. Use its existing design as the
 
 ### Preserved Design Characteristics
 - Modern and minimalist mobile application.
-- Purple and lavender visual identity.
+- Forest-green and warm-paper identity, with Forest, Ocean, Sunset and Plum accent presets.
 - White rounded cards.
 - Soft shadows.
 - Subtle gradients.
@@ -43,15 +43,15 @@ This is the primary visual reference for Dayflow. Use its existing design as the
 
 | Color | Hex |
 |---|---|
-| Primary Purple | #6D42EF |
-| Primary Dark | #6338E8 |
-| Deep Purple | #5028CE |
-| Violet | #9170F2 |
-| Light Lavender | #D5C9FA |
-| Pale Lavender | #F4F1FE |
-| App Background | #F8F7FC |
-| Primary Text | #191627 |
-| Secondary Text | #7B768F |
+| Forest | #1B6B50 |
+| Forest Dark | #165B43 |
+| Deep Forest | #124936 |
+| Ocean | #2F8390 |
+| Sunset | #C76E48 |
+| Plum | #7854A8 |
+| App Background | #F4F7F3 |
+| Primary Text | #183126 |
+| Secondary Text | #687D72 |
 | Muted Text | #9E99B0 |
 | White | #FFFFFF |
 
@@ -88,24 +88,23 @@ Fonts must be locally available or use appropriate system fallbacks. Do not depe
 - No desktop sidebar or website-style navigation.
 ## 5. Bottom Navigation Design
 
-### Exact Button Arrangement
+### Current Button Arrangement
 
 | Position | Button |
 |---|---|
-| Far Left | Home |
-| Left Center | My Wallet |
-| Exact Center | Floating Plus (+) |
-| Right Center | Schedule |
-| Far Right | Settings |
+| 1 | Home |
+| 2 | Schedule |
+| 3 | Tasks |
+| 4 | Wallet |
+| 5 | Savings |
+
+The shared header exposes Create (+), Search and Settings. This keeps all five day-to-day modules one tap away without a center cutout reducing tab width.
 
 ### Visual Requirements
-- White navigation background.
-- Custom curved center cutout.
-- Raised purple circular plus button.
-- Four solid navigation icons.
-- Active icon in primary purple (#6D42EF).
-- Inactive icons in muted gray-purple (#7B768F).
-- No navigation text labels.
+- Surface-colored navigation background with a thin theme-aware divider.
+- Five labeled destinations with touch targets of at least 44dp.
+- Active destination uses the selected accent palette.
+- Inactive icons and labels use muted text color.
 - Fixed bottom positioning.
 - Proper Android safe-area spacing.
 
@@ -192,7 +191,7 @@ Keep the module focused on daily expense tracking. Do not introduce bank account
 ## 8. Screen 3 — Savings
 
 ### Total Savings Banner
-- Lavender gradient: #EFEAFC / #DDD2FA.
+- Soft accent gradient: #EFEAFC / #DDD2FA.
 - Total savings amount.
 - Piggy bank illustration on the right.
 - Rounded corners.
@@ -230,11 +229,11 @@ Create three rounded filter buttons:
 - Completed.
 
 Active filter:
-- Purple background.
+- Selected accent background.
 - White text.
 
 Inactive filter:
-- Pale lavender background.
+- Pale soft accent-tinted background.
 - Dark text.
 
 ### Task Cards
@@ -546,3 +545,12 @@ Provide:
 - Existing frontend discrepancies.
 - Missing features or visual elements.
 - Unresolved design decisions.
+
+
+## 16. Current interaction and device features
+- Shared header create action opens the context-specific add flow; search filters local planner data; Settings remains directly accessible.
+- Theme customization supports Light and Dark appearance, Forest, Ocean, Sunset and Plum accent presets, and the available font choices.
+- Settings exposes local reminders, a test reminder action, backup/restore and home-screen widget setup.
+- Android widget is resizable and displays the daily class/task, monthly budget and savings summary. It refreshes after record changes and opens the app when tapped.
+- The browser icon and Android adaptive launcher icon use the Dayora calendar/checkmark mark.
+- Physical-device testing remains required for widget host compatibility, actual notification delivery, safe areas and TalkBack.
