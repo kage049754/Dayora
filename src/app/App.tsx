@@ -8,23 +8,24 @@ import router from './router';
 import { setRestoredCameraResult } from '@/features/schedule/services/cameraRecovery';
 import { cleanupOrphanedTimetableImages } from '@/features/schedule/services/timetableImageStorage';
 import { cancelDayoraNotifications, syncDayoraNotifications } from '@/features/notifications/services/localNotificationService';
+import { syncDayoraWidget } from '@/features/widget/services/widgetService';
 
 const brandPalettes: Record<string, Record<string, string>> = {
-  '#6D42EF': {
-    50: '#F4F1FE', 100: '#EAE4FC', 200: '#D5C9FA', 300: '#B7A2F6',
-    400: '#9170F2', 500: '#6D42EF', 600: '#6338E8', 700: '#5028CE', 800: '#4222A8',
+  '#1B6B50': {
+    50: '#EFF7F1', 100: '#DDEEE3', 200: '#B8DCC7', 300: '#89C3A1',
+    400: '#4C976F', 500: '#1B6B50', 600: '#165B43', 700: '#124936', 800: '#0D3728',
   },
-  '#6366F1': {
-    50: '#EEF2FF', 100: '#E0E7FF', 200: '#C7D2FE', 300: '#A5B4FC',
-    400: '#818CF8', 500: '#6366F1', 600: '#4F46E5', 700: '#4338CA', 800: '#3730A3',
+  '#2F8390': {
+    50: '#EFF8F8', 100: '#D8EEEE', 200: '#B4DDDE', 300: '#81C2C6',
+    400: '#4C9EA5', 500: '#2F8390', 600: '#246D79', 700: '#1C5862', 800: '#16444C',
   },
-  '#A855F7': {
-    50: '#FAF5FF', 100: '#F3E8FF', 200: '#E9D5FF', 300: '#D8B4FE',
-    400: '#C084FC', 500: '#A855F7', 600: '#9333EA', 700: '#7E22CE', 800: '#6B21A8',
+  '#C76E48': {
+    50: '#FFF5EF', 100: '#FBE5D9', 200: '#F4C9B5', 300: '#E9A486',
+    400: '#D98360', 500: '#C76E48', 600: '#AD5938', 700: '#8D452D', 800: '#6D3525',
   },
-  '#10B981': {
-    50: '#ECFDF5', 100: '#D1FAE5', 200: '#A7F3D0', 300: '#6EE7B7',
-    400: '#34D399', 500: '#10B981', 600: '#059669', 700: '#047857', 800: '#065F46',
+  '#7854A8': {
+    50: '#F6F2FA', 100: '#E9DFF4', 200: '#D4C1E8', 300: '#B89AD7',
+    400: '#9774C0', 500: '#7854A8', 600: '#65448F', 700: '#513775', 800: '#3E2A5A',
   },
 };
 
@@ -44,6 +45,8 @@ const App: React.FC = () => {
   const tasks = useDayflowStore((state) => state.tasks);
   const scheduleEvents = useDayflowStore((state) => state.scheduleEvents);
   const classSchedule = useDayflowStore((state) => state.classSchedule);
+  const expenses = useDayflowStore((state) => state.expenses);
+  const savingsGoals = useDayflowStore((state) => state.savingsGoals);
   const rotationAnchorDate = useDayflowStore((state) => state.rotationAnchorDate);
   const [databaseReady, setDatabaseReady] = useState(false);
 
@@ -53,13 +56,13 @@ const App: React.FC = () => {
     root.classList.toggle('dark', isDark);
     root.setAttribute('data-mode', theme.mode);
     root.style.colorScheme = theme.mode;
-    root.style.setProperty('--app-background', isDark ? '#11101A' : '#F8F7FC');
-    root.style.setProperty('--surface-background', isDark ? '#1D1A29' : '#FFFFFF');
-    root.style.setProperty('--app-text', isDark ? '#F4F1FE' : '#191627');
-    root.style.setProperty('--app-muted', isDark ? '#B7B1C9' : '#7B768F');
-    root.style.setProperty('--app-border', isDark ? '#373247' : '#ECE8FA');
-    root.style.setProperty('--app-soft-surface', isDark ? '#292538' : '#F4F1FE');
-    root.style.setProperty('--app-soft-border', isDark ? '#39334D' : '#EAE4FC');
+    root.style.setProperty('--app-background', isDark ? '#101B16' : '#F4F7F3');
+    root.style.setProperty('--surface-background', isDark ? '#192720' : '#FFFFFF');
+    root.style.setProperty('--app-text', isDark ? '#EEF5F0' : '#183126');
+    root.style.setProperty('--app-muted', isDark ? '#A4B6AA' : '#687D72');
+    root.style.setProperty('--app-border', isDark ? '#30463A' : '#DFE9E0');
+    root.style.setProperty('--app-soft-surface', isDark ? '#22372C' : '#ECF3ED');
+    root.style.setProperty('--app-soft-border', isDark ? '#354E40' : '#D8E7DB');
 
     const palette = brandPalettes[theme.primaryColor] ?? brandPalettes['#6D42EF'];
     Object.entries(palette).forEach(([shade, color]) => {
@@ -142,6 +145,13 @@ const App: React.FC = () => {
       void listener.then((handle) => handle.remove());
     };
   }, [databaseReady, notificationsEnabled, tasks, scheduleEvents, classSchedule, rotationAnchorDate]);
+
+
+  useEffect(() => {
+    if (!databaseReady || !Capacitor.isNativePlatform()) return;
+    void syncDayoraWidget({ tasks, classSchedule, expenses, savingsGoals, rotationAnchorDate })
+      .catch((error) => console.warn('Home-screen widget refresh deferred:', error));
+  }, [databaseReady, tasks, classSchedule, expenses, savingsGoals, rotationAnchorDate]);
 
   return (
     <>

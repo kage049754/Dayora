@@ -3,10 +3,10 @@ import { useState } from 'react';
 import { useDayflowStore } from '@/store/useDayflowStore';
 
 const colors = [
-  { name: 'Brand Purple', value: '#6D42EF', color: '#6D42EF' },
-  { name: 'Indigo', value: '#6366F1', color: '#6366F1' },
-  { name: 'Purple', value: '#A855F7', color: '#A855F7' },
-  { name: 'Green', value: '#10B981', color: '#10B981' },
+  { name: 'Forest', value: '#1B6B50', color: '#1B6B50' },
+  { name: 'Ocean', value: '#2F8390', color: '#2F8390' },
+  { name: 'Sunset', value: '#C76E48', color: '#C76E48' },
+  { name: 'Plum', value: '#7854A8', color: '#7854A8' },
 ];
 
 const fonts = ['Plus Jakarta Sans', 'Inter', 'System Font'];
@@ -35,7 +35,7 @@ export default function ThemeScreen() {
       </div>
 
       <div className="mb-6">
-        <h3 className="text-semibold text-ink-500 mb-3">Appearance Mode</h3>
+        <h3 className="text-[12px] font-bold tracking-wide text-ink-500 mb-3">Appearance Mode</h3>
         <div className="flex gap-3">
           <button
             key="light"
@@ -70,7 +70,10 @@ export default function ThemeScreen() {
             <button
               key={c.value}
               onClick={() => setDraftTheme((current) => ({ ...current, primaryColor: c.value }))}
-              className={`rounded-full w-10 h-10 border-2 transition-all ${
+              aria-label={`Use ${c.name} color theme`}
+              aria-pressed={draftTheme.primaryColor === c.value}
+              title={c.name}
+              className={`rounded-full w-11 h-11 border-2 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${
                 draftTheme.primaryColor === c.value
                   ? 'border-white ring-2 ring-brand-600 scale-110'
                   : 'border-transparent'

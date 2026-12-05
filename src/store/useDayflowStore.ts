@@ -205,7 +205,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   rotationAnchorDate: getDefaultRotationAnchorDate(),
   timetableImages: [],
   activityLog: [],
-  theme: { mode: 'light', primaryColor: '#6D42EF', fontFamily: 'Plus Jakarta Sans' },
+  theme: { mode: 'light', primaryColor: '#1B6B50', fontFamily: 'Plus Jakarta Sans' },
   profileName: 'Benju Guzman',
   notificationsEnabled: false,
 
@@ -1059,10 +1059,10 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   },
 
   resetTheme: async () => {
-    set({ theme: { mode: 'light', primaryColor: '#6D42EF', fontFamily: 'Plus Jakarta Sans' } });
+    set({ theme: { mode: 'light', primaryColor: '#1B6B50', fontFamily: 'Plus Jakarta Sans' } });
     try {
       await savePreference('theme_mode', 'light');
-      await savePreference('theme_color', '#6D42EF');
+      await savePreference('theme_color', '#1B6B50');
       await savePreference('font_family', 'Plus Jakarta Sans');
     } catch {
       // prefs are optional
