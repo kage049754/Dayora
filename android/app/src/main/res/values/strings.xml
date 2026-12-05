@@ -4,4 +4,5 @@
     <string name="title_activity_main">Dayora</string>
     <string name="package_name">com.dayflow.app</string>
     <string name="custom_url_scheme">com.dayflow.app</string>
+    <string name="dayora_widget_description">Dayora daily plan, budget and savings overview</string>
 </resources>
