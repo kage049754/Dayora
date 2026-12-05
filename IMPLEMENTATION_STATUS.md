@@ -17,6 +17,7 @@ Last updated: 2026-12-06
 - Added a native Android resizable home-screen widget. Its Capacitor bridge stores a summary in app-private preferences and updates widget instances. The summary includes the next class (or today's class/task counts), current-month spend/budget remainder and savings progress. It refreshes after planner state changes and monthly budget saves/deletes.
 - Settings includes widget setup instructions, manual widget refresh and a test notification action. Existing local task, event and class reminders remain device-scheduled and do not require internet.
 - CI run [47558271136](https://github.com/kage049754/Dayora/actions/runs/47558271136) passed web tests/typecheck/lint/production build, `npm ci`, Capacitor sync, Android debug APK assembly, widget receiver/provider metadata checks, ABI checks and signature verification. Downloaded APK archive integrity passed; SHA-256: `efdca68cc7959aa7030ae0723bf55ddd4303a06128cd5d7543d01f77535f8485`.
+- Incremented the Android application version to 1.0.7 / versionCode 8 so the new APK can be installed as an upgrade over the prior 1.0.6 release. CI manifest assertion updated to enforce this.
 - Physical-device verification is not complete: widget placement/resizing/tap, actual notification delivery, launcher icon rendering, TalkBack and full-screen interaction coverage still require a phone test.
 
 ## Implemented
@@ -45,7 +46,7 @@ Last updated: 2026-12-06
 - Web artifact ID 15807299290; uploaded successfully.
 - CI run 37 for rotating timetable commit `9ced8b0aa2ded755a8e854fe2a01f34dcc3c8256` passed: 8 Python migration tests, Node tests, TypeScript typecheck, Oxlint, Vite production build, Android Gradle debug APK build and notification manifest checks. https://github.com/kage049754/Dayora/actions/runs/47262489469
 - Android artifact ID 15807217392 (37,233,573 bytes); ZIP SHA-256 `e295d28f2acf956525dab64fb7cd304a4d2914b32d175c65114ecef5511fd721`; extracted APK SHA-256 `1aae8b3f4db1f48d0110073c206fdd42ebfa5026fb4063bd8562eb7254c4ddfa`.
-- APK static verification: valid ZIP/APK archive; package `com.dayflow.app`, versionCode 7/versionName 1.0.6, minSdk 24/targetSdk 36; 13 DEX files; native libraries for arm64-v8a, armeabi-v7a, x86 and x86_64. This is not emulator/device execution.
+- APK static verification: valid ZIP/APK archive; package `com.dayflow.app`, versionCode 8/versionName 1.0.7, minSdk 24/targetSdk 36; 13 DEX files; native libraries for arm64-v8a, armeabi-v7a, x86 and x86_64. This is not emulator/device execution.
 - Web artifact ID 15807752854; uploaded successfully.
 - Baseline CI run 35 passed before the rotating timetable changes: https://github.com/kage049754/Dayora/actions/runs/47261122362. It passed 23 Node tests, 7 Python migration tests, typecheck, lint, Vite build, Android debug APK build and APK manifest/architecture checks.
 - Baseline debug APK artifact ID 15806441878; SHA-256 `a6c3ad22922bbcab9f081d76a2af87703bff5bd5b4a72d9b383f901e97b84e53`. Static APK checks only; no emulator or physical-device test.

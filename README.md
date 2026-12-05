@@ -5,12 +5,12 @@
 Dayora combines daily planning, expense tracking, savings goals, tasks, schedules and timetable tools in one local-first app. Core planner data is stored on-device in SQLite. No account, backend, cloud sync, subscription or paid API is required.
 
 ## Current status
-- App version: 1.0.6 (Android version code 7).
+- App version: 1.0.7 (Android version code 8).
 - Android application ID: com.dayflow.app (kept stable for installed-app compatibility).
 - Independent copy of Dayflow; upstream repository is untouched.
 - Active branch: dayora/critical-high-improvements.
 - No production release has been published.
-- Latest successful CI: [run 47558271136](https://github.com/kage049754/Dayora/actions/runs/47558271136) — web checks and Android debug APK verification passed.
+- Latest successful CI: run pending for version 1.0.7.
 
 ## Features
 - Dashboard summary: today's classes (including active Week A/B), tasks due today, monthly spending and remaining budget, and savings-goal progress.
