@@ -2,6 +2,16 @@
 
 This roadmap applies to the independent Dayora repository. Upstream Dayflow is not modified. See IMPLEMENTATION_STATUS.md for verification evidence and remaining runtime-test boundaries.
 
+## UI, notification and widget overhaul
+- [x] Establish the forest-green / warm-paper design system, shared cards and surfaces, responsive spacing, light/dark mode surfaces, focus styles, tap feedback and reduced-motion behavior.
+- [x] Expose Home, Schedule, Tasks, Wallet and Savings in primary navigation; add shared create, global search and Settings actions.
+- [x] Add the Dayora app mark in SVG, Android adaptive launcher resources and browser favicon.
+- [x] Add a native Android home-screen widget showing the next class or today's class/task counts, monthly spend and budget remainder, and savings progress.
+- [x] Refresh the widget after planner state changes and monthly budget edits; make tapping it open Dayora.
+- [x] Add a test reminder action to Settings; retain local task, event and class notifications and reboot rescheduling.
+- [ ] Verify widget placement, resize, launcher appearance, tap-to-open, notification delivery and visual layout on the physical Android device.
+- [ ] Complete TalkBack review and interaction audit across modals, menus, forms, filters and validation states.
+
 ## Critical
 - [x] Isolate changes on a separate improvement branch.
 - [x] Add versioned JSON backup export and validated restore for core planner records.
@@ -13,7 +23,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Add Android APK CI and inspect the generated debug APK artifact.
 
 ## High
-- [x] Add local notifications for task deadlines and class starts, including permission handling and rescheduling after reboot. Verified notification permission and reboot receiver in the Android APK.
+- [x] Add local notifications for task deadlines, schedule events and class starts, including permission handling, vibration and rescheduling after reboot. Verified notification permission and reboot receiver in the Android APK.
 - [x] Add recurring tasks and schedule events (daily, weekly, monthly, optional end date); task completion advances its next due date and schedule view expands event instances.
 - [x] Add alternating/rotating week timetables. Week A/B cycle anchored by a configurable date; current-week view and 14-day class reminders.
 - [x] Add monthly overall/category budget persistence, remaining-budget calculations and Wallet controls.
@@ -24,9 +34,9 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 
 ## Medium
 - [x] Add CSV spending-report export (Android share/download runtime still pending).
-- [ ] Add cross-module search/filtering.
-- [ ] Improve accessibility labels, contrast, touch targets and screen-reader flows.
-- [ ] Bundle configured fonts locally and add a valid favicon.
+- [x] Add local cross-module search/filtering for tasks, expenses, savings, events and classes.
+- [ ] Complete accessibility labels, contrast, touch-target and screen-reader verification (initial focus/tap improvements are implemented).
+- [x] Add a valid SVG favicon; bundle configured fonts locally (still pending).
 - [ ] Add activity-log retention and cleanup controls.
 - [ ] Add richer task details and a weekly calendar grid.
 

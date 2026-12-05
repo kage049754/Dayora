@@ -10,7 +10,7 @@ Dayora combines daily planning, expense tracking, savings goals, tasks, schedule
 - Independent copy of Dayflow; upstream repository is untouched.
 - Active branch: dayora/critical-high-improvements.
 - No production release has been published.
-- Latest successful CI: https://github.com/kage049754/Dayora/actions/runs/47264536704
+- Latest successful CI: pending verification of the current UI/widget implementation.
 
 ## Features
 - Dashboard summary: today's classes (including active Week A/B), tasks due today, monthly spending and remaining budget, and savings-goal progress.
@@ -18,10 +18,12 @@ Dayora combines daily planning, expense tracking, savings goals, tasks, schedule
 - Monthly overall and category budgets with spending, remaining amount and progress.
 - Savings goals.
 - Tasks with priorities, due dates and daily/weekly/monthly recurrence.
-- Local deadline and class-start notifications with permission handling and reboot rescheduling.
+- Local task, schedule-event and class-start reminders with permission handling, vibration and reboot rescheduling; includes a Settings test action.
 - One-time and recurring schedule events; rotating Week A/Week B class timetable with configurable anchor date.
 - Local timetable pictures and OCR scan/review.
-- Profile and appearance settings.
+- Profile and appearance settings with Forest, Ocean, Sunset and Plum accent palettes plus Light and Dark modes.
+- Five-destination navigation, shared create/search/Settings actions and consistent touch/focus states.
+- Native Android home-screen widget for today's classes/tasks, monthly spending/budget and savings progress.
 - Backup v2: planner data, monthly budgets, timetable image metadata and image bytes, OCR scans and OCR entries. Legacy v1 backups remain importable.
 
 Backup v2 validates image MIME types, file sizes, base64 length, metadata associations and SHA-256 checksums. It supports images up to 30 MB each and 120 MB total. Restoring a v1 backup changes only its original core tables; newer timetable media and budget records are left unchanged.
@@ -67,7 +69,7 @@ Debug builds use Gradle debug signing. A production release keystore and owner-c
 ## Remaining work
 - Runtime testing of backup/restore, budgets, offline operation and restart persistence.
 - Exportable spending reports and Android budget-behavior testing.
-- Restore integration tests, accessibility/device checks, CSV export, search, activity-log retention, bundled fonts and favicon.
+- Physical Android widget placement/resize/tap tests, notification delivery checks, TalkBack/accessibility review, activity-log retention and bundled-font review.
 - Large Vite chunk, Gradle flatDir and Node 20 action deprecation warnings are non-fatal and need compatibility review.
 
 ## Project documentation

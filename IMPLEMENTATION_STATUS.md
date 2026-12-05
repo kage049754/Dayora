@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## Repository and safety
 - Dayora is an independent copy in kage049754/Dayora; upstream Shimizu019/Dayflow remains untouched.
@@ -8,6 +8,16 @@ Last updated: 2026-12-05
 - Original MIT license and upstream attribution are retained.
 - User-visible app name is Dayora. Android application ID com.dayflow.app and database name dayflow_db remain unchanged.
 - npm package internal name remains dayflow.
+
+## UI, notification and widget overhaul (2026-12-06)
+- The shared interface now uses a forest-green and warm-paper design foundation with matching light and dark surfaces, updated card/border/shadow tokens, form styling, focus rings, mobile safe-area spacing and reduced-motion behavior.
+- Primary navigation now directly exposes Home, Schedule, Tasks, Wallet and Savings. The shared header provides create, global search and Settings actions.
+- Theme presets include Forest, Ocean, Sunset and Plum while retaining Light/Dark mode and font selection. Older stored accent values fall back safely to the new Forest preset.
+- Added Dayora SVG branding for the app header and browser favicon, plus new native Android adaptive launcher artwork. Package ID and database identity were not changed.
+- Added a native Android resizable home-screen widget. Its Capacitor bridge stores a summary in app-private preferences and updates widget instances. The summary includes the next class (or today's class/task counts), current-month spend/budget remainder and savings progress. It refreshes after planner state changes and monthly budget saves/deletes.
+- Settings includes widget setup instructions, manual widget refresh and a test notification action. Existing local task, event and class reminders remain device-scheduled and do not require internet.
+- CI is being updated to assert the widget receiver, provider metadata and adaptive launcher resource in the built APK.
+- Physical-device verification is not complete: widget placement/resizing/tap, actual notification delivery, launcher icon rendering, TalkBack and full-screen interaction coverage still require a phone test.
 
 ## Implemented
 - Week A/Week B rotating timetable with a configurable anchor date, per-class week pattern, current-week selection and A/B preview; existing classes migrate to Every week.
