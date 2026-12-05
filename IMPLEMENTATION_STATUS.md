@@ -17,7 +17,7 @@ Last updated: 2026-12-06
 - Added a native Android resizable home-screen widget. Its Capacitor bridge stores a summary in app-private preferences and updates widget instances. The summary includes the next class (or today's class/task counts), current-month spend/budget remainder and savings progress. It refreshes after planner state changes and monthly budget saves/deletes.
 - Settings includes widget setup instructions, manual widget refresh and a test notification action. Existing local task, event and class reminders remain device-scheduled and do not require internet.
 - Latest CI run [47575359266](https://github.com/kage049754/Dayora/actions/runs/47575359266), commit `d1c9d69fa3c28b47604a5c3ec5dc711afd3a8c68`, passed both Android debug APK and web TypeScript/lint/production build jobs. APK artifact ID `15955719020`; downloaded ZIP and extracted APK integrity passed. Extracted APK SHA-256: `9606d8cb723e162a3980c0aa20f2ea06dae1fd4700cf0ab218c981f3d56c184f`; size 62,628,849 bytes; 14 DEX files; arm64-v8a/armeabi-v7a/x86/x86_64. `aapt` verified package `com.dayflow.app`, versionCode 8/versionName 1.0.7, SDK levels, Dayora label, notification permissions, widget receiver/provider and launcher resources. `apksigner` verification passed. Static APK inspection only; no emulator/physical-device execution.
-- Incremented the Android application version to 1.0.7 / versionCode 8 so the new APK can be installed as an upgrade over the prior 1.0.6 release. CI manifest assertion updated to enforce this.
+- Incremented Android version to 1.0.7 / versionCode 8 and updated the CI manifest assertion. However, GitHub Actions debug signing certificates differ between independent builds; do not assume in-place upgrade compatibility. Export a local backup before replacing an existing installation. A stable owner-controlled keystore is still needed for reliable signed upgrades.
 - Added an automatic migration for previously saved purple accent values; it changes only the accent to Forest and retains the user's mode and font settings. Theme editing follows the current saved preferences when the page is opened or updated.
 - Renamed the remaining visible About Dayflow label to About Dayora.
 - Physical-device verification is not complete: widget placement/resizing/tap, actual notification delivery, launcher icon rendering, TalkBack and full-screen interaction coverage still require a phone test.
@@ -71,7 +71,7 @@ Last updated: 2026-12-06
 - Tests do not exercise real Capacitor Filesystem operations or a full SQLite backup-restore transaction/rollback.
 - No emulator or physical-device install/runtime test has been performed.
 - APK package metadata was decoded with aapt and the debug signature/certificate were verified with apksigner; production signing remains unconfigured.
-- No owner-controlled production release keystore or signing secrets are configured.
+- No stable owner-controlled signing keystore or signing secrets are configured. CI debug signer SHA-256 differs between runs 475751 (`3ccb53285c11a7b443f7f77d3f209655f41517b3d22e6c9c6366bfa9d4d3321e`) and 475753 (`1bbb94aaba74ba0f9ed8f010d13a2065fccbceb493e633520eb4c79203efdc13`); in-place upgrade compatibility is therefore not guaranteed.
 
 ## Remaining gaps
 - Physical Android backup export/restore, cancellation, large-file and rollback testing.

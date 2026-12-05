@@ -70,7 +70,7 @@ The automated suite currently has 43 Node tests and 8 Python/SQLite migration te
 - This is a debug-signed APK. Physical-device installation, widget placement/resize, notification delivery and TalkBack were not tested.
 
 ## Signing
-Debug builds use Gradle debug signing. A production release keystore and owner-controlled signing secrets are not configured. Never commit a keystore or passwords.
+Debug builds use Gradle debug signing. The SHA-256 certificate differs between independent GitHub Actions builds (for example, run 475751 used `3ccb53285c11a7b443f7f77d3f209655f41517b3d22e6c9c6366bfa9d4d3321e`, while run 475753 used `1bbb94aaba74ba0f9ed8f010d13a2065fccbceb493e633520eb4c79203efdc13`). Therefore, the new CI APK is not guaranteed to install as an in-place update over an older CI APK. Export a Dayora backup before replacing an existing install. A stable owner-controlled keystore and GitHub Actions signing secret are required for repeatable upgrade signing. Never commit a keystore or passwords.
 
 ## Remaining work
 - Runtime testing of backup/restore, budgets, offline operation and restart persistence.
