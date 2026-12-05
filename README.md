@@ -10,7 +10,7 @@ Dayora combines daily planning, expense tracking, savings goals, tasks, schedule
 - Independent copy of Dayflow; upstream repository is untouched.
 - Active branch: dayora/critical-high-improvements.
 - No production release has been published.
-- Latest successful CI: run pending for version 1.0.7.
+- Latest successful CI: [run 47575359266](https://github.com/kage049754/Dayora/actions/runs/47575359266) — latest UI/theme commit.
 
 ## Features
 - Dashboard summary: today's classes (including active Week A/B), tasks due today, monthly spending and remaining budget, and savings-goal progress.
@@ -39,7 +39,7 @@ The npm package retains the internal name dayflow. The displayed app name is Day
 ## Database
 Schema version 9 includes expenses, savings_goals, tasks, schedule_activities, class_schedule, timetable_images, timetable_scans, timetable_scan_entries, application_preferences, activity_log and monthly_budgets.
 
-Verified debug APK SHA-256: `efdca68cc7959aa7030ae0723bf55ddd4303a06128cd5d7543d01f77535f8485`. This is a CI debug build, not a production-signed release.
+Verified debug APK SHA-256: `9606d8cb723e162a3980c0aa20f2ea06dae1fd4700cf0ab218c981f3d56c184f`. This is a CI debug build, not a production-signed release.
 
 ## Development and testing
 Requirements: Node.js 22+, npm, Python 3 and (for Android) a compatible JDK and Android SDK.
@@ -59,11 +59,15 @@ For Android:
 The automated suite currently has 43 Node tests and 8 Python/SQLite migration tests. It covers backup validation, budgets, recurrence, notifications, rotation and dashboard summaries. It does not yet exercise real Capacitor Filesystem operations or full database restore rollback. See TESTING.md.
 
 ## Latest verified build
-- Workflow: https://github.com/kage049754/Dayora/actions/runs/47264536704
-- Android APK artifact: https://github.com/kage049754/Dayora/actions/runs/47264536704/artifacts/15807194546
-- Web artifact: https://github.com/kage049754/Dayora/actions/runs/47264536704/artifacts/15807299290
-
-The downloaded debug APK passed ZIP integrity checks and was identified as an Android package. Static inspection found 13 DEX files and native libraries for arm64-v8a, armeabi-v7a, x86 and x86_64. No physical-device install was performed.
+- Workflow: https://github.com/kage049754/Dayora/actions/runs/47575359266
+- Commit: `d1c9d69fa3c28b47604a5c3ec5dc711afd3a8c68`
+- Android APK artifact: https://github.com/kage049754/Dayora/actions/runs/47575359266/artifacts/15955719020
+- Web artifact: https://github.com/kage049754/Dayora/actions/runs/47575359266/artifacts/15955637380
+- Both CI jobs passed: Android debug APK build and verification; TypeScript, lint and production web build.
+- Extracted APK size: 62,628,849 bytes. APK SHA-256: `9606d8cb723e162a3980c0aa20f2ea06dae1fd4700cf0ab218c981f3d56c184f`.
+- APK package: `com.dayflow.app`; version 1.0.7 / versionCode 8; minSdk 24 / targetSdk 36. Static inspection found 14 DEX files and native libraries for arm64-v8a, armeabi-v7a, x86 and x86_64.
+- Adaptive launcher icon, widget layout/provider metadata, local notification permissions, reboot receiver and widget receiver were confirmed in the APK/manifest. The archive and extracted APK both passed ZIP integrity checks.
+- This is a debug-signed APK. Physical-device installation, widget placement/resize, notification delivery and TalkBack were not tested.
 
 ## Signing
 Debug builds use Gradle debug signing. A production release keystore and owner-controlled signing secrets are not configured. Never commit a keystore or passwords.
@@ -71,7 +75,7 @@ Debug builds use Gradle debug signing. A production release keystore and owner-c
 ## Remaining work
 - Runtime testing of backup/restore, budgets, offline operation and restart persistence.
 - Exportable spending reports and Android budget-behavior testing.
-- Physical Android widget placement/resize/tap tests, notification delivery checks, TalkBack/accessibility review, activity-log retention and bundled-font review.
+- Physical Android widget placement/resize/tap tests, notification delivery checks, TalkBack/accessibility review, backup/restore and offline/restart persistence tests, activity-log retention and bundled-font review.
 - Large Vite chunk, Gradle flatDir and Node 20 action deprecation warnings are non-fatal and need compatibility review.
 
 ## Project documentation
