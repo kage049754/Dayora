@@ -23,18 +23,20 @@ const app = readFileSync(new URL('../src/app/App.tsx', import.meta.url), 'utf8')
 const backup = readFileSync(new URL('../src/database/backupService.ts', import.meta.url), 'utf8');
 
 test('core application source contains no direct network clients or remote API calls', () => {
-  assert.doesNotMatch(source, /\bfetch\s*\(/);
+  const fetchCalls = [...source.matchAll(/\bfetch\s*\(([^)]*)\)/g)].map((match) => match[1].trim());
+  // The only fetch call reads a local Camera/Photo Picker webPath or Capacitor URI.
+  assert.deepEqual(fetchCalls, ['source.webPath ?? source.uri!']);
   assert.doesNotMatch(source, /\bXMLHttpRequest\b|\bWebSocket\b|axios\s*\./);
   assert.doesNotMatch(source, /firebase|supabase/i);
   for (const dependency of ['firebase', '@supabase/supabase-js', 'axios']) {
     assert.equal(packageJson.dependencies?.[dependency], undefined);
     assert.equal(packageJson.devDependencies?.[dependency], undefined);
   }
-  assert.ok(sourceFiles.some((path) => relative(sourceRoot.pathname, path).startsWith('features/')));
+  assert.ok(sourceFiles.some((filePath) => relative(sourceRoot.pathname, filePath).startsWith('features/')));
 });
 
 test('planner persistence is backed by the local Capacitor SQLite database', () => {
-  assert.match(connection, /DB_NAME\s*=\s*['"]dayflow_db['"]/);
+  assert.match(connection, /const dbName\s*=\s*['"]dayflow_db['"]/);
   assert.match(connection, /CapacitorSQLite/);
   assert.match(app, /await loadFromDatabase\(\)/);
 });
