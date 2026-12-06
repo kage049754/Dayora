@@ -41,7 +41,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 ## Medium
 - [x] Add CSV spending-report export (Android share/download runtime still pending).
 - [x] Add local cross-module search/filtering for tasks, expenses, savings, events and classes.
-- [ ] Complete accessibility labels, contrast, touch-target and screen-reader verification (initial focus/tap improvements are implemented).
+- [ ] Complete accessibility labels, contrast, touch-target and screen-reader verification (44px labelled-control/form targets and visible keyboard/forced-colors focus indicators implemented; CI run #137 passed; screen-reader and physical-device checks remain).
 - [x] Add a valid SVG favicon.
 - [ ] Bundle configured fonts locally.
 - [x] Add activity-log retention and cleanup controls (100/250/500/1,000-entry limits plus explicit clear-history action; CI run #117 passed).
