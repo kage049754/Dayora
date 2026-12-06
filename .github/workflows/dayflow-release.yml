@@ -1,0 +1,102 @@
+name: DayFlow Signed Release Candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_release:
+        description: Build a signed APK and AAB using repository signing secrets
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build and verify signed release candidate
+    if: ${{ inputs.build_release }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.13
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+
+      - name: Configure owner-controlled signing key
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DAYFLOW_RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.DAYFLOW_RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DAYFLOW_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DAYFLOW_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_BASE64" || -z "$STORE_PASSWORD" || -z "$KEY_PASSWORD" ]]; then
+            echo "Missing signing secrets. Configure DAYFLOW_RELEASE_KEYSTORE_BASE64, DAYFLOW_RELEASE_STORE_PASSWORD and DAYFLOW_RELEASE_KEY_PASSWORD in repository Settings > Secrets and variables > Actions." >&2
+            exit 1
+          fi
+          KEYSTORE_PATH="$RUNNER_TEMP/dayflow-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          {
+            echo "DAYFLOW_RELEASE_STORE_FILE=$KEYSTORE_PATH"
+            echo "DAYFLOW_RELEASE_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "DAYFLOW_RELEASE_KEY_ALIAS=${KEY_ALIAS:-dayflow}"
+            echo "DAYFLOW_RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build signed APK and Android App Bundle
+        working-directory: android
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle assembleRelease bundleRelease --console=plain --max-workers=2 2>&1 | tee "$RUNNER_TEMP/dayflow-release-build.log"
+
+      - name: Verify release package and signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$APK"
+          test -s "$AAB"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee "$RUNNER_TEMP/dayflow-release-badging.txt"
+          grep -q "package: name='com.dayflow.app' versionCode='9' versionName='1.0.8'" "$RUNNER_TEMP/dayflow-release-badging.txt"
+          grep -q "application-label:'DayFlow'" "$RUNNER_TEMP/dayflow-release-badging.txt"
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$APK" | tee "$RUNNER_TEMP/dayflow-release-certificate.txt"
+          jarsigner -verify -verbose -certs "$AAB" > "$RUNNER_TEMP/dayflow-aab-signature.txt"
+          grep -q "jar verified" "$RUNNER_TEMP/dayflow-aab-signature.txt"
+          sha256sum "$APK" "$AAB" | tee release-checksums.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dayflow-signed-release-candidate
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            release-checksums.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary signing key
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/dayflow-release.jks"

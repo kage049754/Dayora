@@ -12,7 +12,6 @@ apply plugin: 'org.jetbrains.kotlin.android'
 def releaseSigningProps = [
     System.getenv('DAYFLOW_RELEASE_STORE_FILE'),
     System.getenv('DAYFLOW_RELEASE_STORE_PASSWORD'),
-    System.getenv('DAYFLOW_RELEASE_KEY_ALIAS'),
     System.getenv('DAYFLOW_RELEASE_KEY_PASSWORD')
 ]
 def hasReleaseSigning = releaseSigningProps.every { it != null && it != '' }
@@ -83,4 +82,18 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+
+// Never allow an unsigned release artifact to be mistaken for a production build.
+gradle.taskGraph.whenReady { graph ->
+    def releaseRequested = graph.allTasks.any { task ->
+        task.name == 'assembleRelease' || task.name == 'bundleRelease'
+    }
+    if (releaseRequested && !hasReleaseSigning) {
+        throw new GradleException(
+            "Signed DayFlow release requested, but DAYFLOW_RELEASE_STORE_FILE, " +
+            "DAYFLOW_RELEASE_STORE_PASSWORD and DAYFLOW_RELEASE_KEY_PASSWORD are not configured."
+        )
+    }
 }
