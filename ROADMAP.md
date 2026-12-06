@@ -4,7 +4,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 
 ## UI, notification and widget overhaul
 - [x] Establish the forest-green / warm-paper design system, shared cards and surfaces, responsive spacing, light/dark mode surfaces, focus styles, tap feedback and reduced-motion behavior.
-- [x] Expose Home, Schedule, Tasks, Wallet and Savings in primary navigation; add shared create, global search and Settings actions.
+- [x] Expose Home, Schedule, Tasks and a unified Wallet module in primary navigation; add shared create, global search and Settings actions.
 - [x] Add the Dayora app mark in SVG, Android adaptive launcher resources and browser favicon.
 - [x] Add first-launch onboarding with app/offline explanation, local display-name profile setup, appearance choice and optional contextual permission guidance.
 - [x] Make Home schedule-first and combine classes, events and due tasks in the selected seven-day agenda; keep Add Class available on occupied weekdays.
@@ -31,6 +31,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Add recurring tasks and schedule events (daily, weekly, monthly, optional end date); task completion advances its next due date and schedule view expands event instances.
 - [x] Add alternating/rotating week timetables. Week A/B cycle anchored by a configurable date; current-week view and 14-day class reminders.
 - [x] Add monthly overall/category budget persistence, remaining-budget calculations and Wallet controls.
+- [x] Combine allowance setup (daily/weekly/monthly), period spending balance, expenses, budgets and savings goals into the single Wallet module; legacy /savings links redirect to Wallet.
 - [x] Add CSV spending-report export with native share/download fallback; automated checks and Android build pass. Physical Android share/download behavior remains to be tested.
 - [x] Add automated tests for backup validation, monthly budget calculations and the version-7 budget migration.
 - [ ] Test offline behavior, database persistence after restart, safe areas and accessibility on Android.
