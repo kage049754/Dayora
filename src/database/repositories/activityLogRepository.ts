@@ -4,8 +4,14 @@ import { ACTIVITY_LOG_RETENTION_LIMIT, ACTIVITY_LOG_RETENTION_SQL } from "../act
 
 type NewActivityLog = Pick<ActivityLog, "type" | "title" | "subtitle" | "related_id" | "activity_date">;
 
-export async function pruneActivityLog(): Promise<void> {
-  await executeQuery({ query: ACTIVITY_LOG_RETENTION_SQL, params: [ACTIVITY_LOG_RETENTION_LIMIT] });
+export async function pruneActivityLog(limit: number = ACTIVITY_LOG_RETENTION_LIMIT): Promise<void> {
+  const safeLimit = Number.isFinite(limit) ? Math.min(5000, Math.max(1, Math.floor(limit))) : ACTIVITY_LOG_RETENTION_LIMIT;
+  await executeQuery({ query: ACTIVITY_LOG_RETENTION_SQL, params: [safeLimit] });
+}
+
+export async function clearActivityLog(): Promise<number> {
+  const result = await executeQuery({ query: "DELETE FROM activity_log", params: [] });
+  return Number(result?.changes ?? 0);
 }
 
 export async function recordActivity(entry: NewActivityLog): Promise<ActivityLog> {
