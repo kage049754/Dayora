@@ -224,19 +224,23 @@ export async function restoreBackup(backup: DayoraBackup): Promise<void> {
         throw new Error('A timetable photo in this backup failed its integrity check.');
       }
       const relativePath = IMAGE_DIRECTORY + '/' + createUuid() + '.' + MIME_EXTENSIONS[file.mimeType];
-      await Filesystem.writeFile({
-        path: relativePath,
-        data: file.dataBase64,
-        directory: Directory.Data,
-        recursive: true,
-      });
-      const stat = await Filesystem.stat({ path: relativePath, directory: Directory.Data });
-      const storedBytes = base64ToBytes(await readStoredImageAsBase64(relativePath));
-      if (Number(stat.size) !== file.size || storedBytes.length !== file.size || await sha256(storedBytes) !== file.checksum.toLowerCase()) {
+      try {
+        await Filesystem.writeFile({
+          path: relativePath,
+          data: file.dataBase64,
+          directory: Directory.Data,
+          recursive: true,
+        });
+        const stat = await Filesystem.stat({ path: relativePath, directory: Directory.Data });
+        const storedBytes = base64ToBytes(await readStoredImageAsBase64(relativePath));
+        if (Number(stat.size) !== file.size || storedBytes.length !== file.size || await sha256(storedBytes) !== file.checksum.toLowerCase()) {
+          throw new Error('A timetable photo could not be restored safely.');
+        }
+        return relativePath;
+      } catch (error) {
         await Filesystem.deleteFile({ path: relativePath, directory: Directory.Data }).catch(() => undefined);
-        throw new Error('A timetable photo could not be restored safely.');
+        throw error;
       }
-      return relativePath;
     },
     commit: async (stagedPaths) => {
       const restoredImages = backup.data.timetable_images.map((image) => {
