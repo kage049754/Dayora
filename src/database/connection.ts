@@ -1,4 +1,5 @@
 import { CapacitorSQLite, SQLiteConnection } from "@capacitor-community/sqlite";
+import { runAtomicBatch } from "./atomicBatch";
 
 let initialization: Promise<void> | null = null;
 const dbName = "dayflow_db";
@@ -75,25 +76,24 @@ export async function executeQuery(options: { query: string; params?: any[] }): 
 export async function transaction(queryArray: Array<{ query: string; params: any[] }>): Promise<void> {
   try {
     await initializeSQLite();
-    await CapacitorSQLite.beginTransaction({ database: dbName });
-    for (const item of queryArray) {
-      await CapacitorSQLite.run({
-        database: dbName,
-        statement: item.query,
-        values: item.params,
-        transaction: false,
-      });
-    }
-    await CapacitorSQLite.commitTransaction({ database: dbName });
+    await runAtomicBatch(queryArray, {
+      begin: async () => { await CapacitorSQLite.beginTransaction({ database: dbName }); },
+      run: async (item) => {
+        await CapacitorSQLite.run({
+          database: dbName,
+          statement: item.query,
+          values: item.params,
+          transaction: false,
+        });
+      },
+      commit: async () => { await CapacitorSQLite.commitTransaction({ database: dbName }); },
+      rollback: async () => { await CapacitorSQLite.rollbackTransaction({ database: dbName }); },
+    });
   } catch (error) {
-    try {
-      await CapacitorSQLite.rollbackTransaction({ database: dbName });
-    } catch (rollbackError) {
-      console.error("SQLite rollback also failed:", rollbackError);
-    }
     console.error("SQLite transaction error:", error);
     throw error;
   }
+}
 }
 
 export default { initializeSQLite, isSQLiteReady, executeQuery, transaction };
