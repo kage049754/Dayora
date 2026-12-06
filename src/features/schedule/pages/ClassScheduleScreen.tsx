@@ -153,11 +153,21 @@ export default function ClassScheduleScreen() {
           <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-600">Week {activeWeek} plan</p>
           <h2 className="mt-1 text-[19px] font-extrabold text-ink-900">{selectedDayInfo.label}</h2>
         </div>
-        {selectedClasses.length > 0 && (
-          <span className="pb-1 text-[11px] font-semibold text-ink-500">
-            {selectedClasses.length} {selectedClasses.length === 1 ? 'class' : 'classes'}
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {selectedClasses.length > 0 && (
+            <span className="pb-1 text-[11px] font-semibold text-ink-500">
+              {selectedClasses.length} {selectedClasses.length === 1 ? 'class' : 'classes'}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={openNewClass}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-[11px] font-bold text-white shadow-sm hover:bg-brand-700"
+            aria-label={`Add class to ${selectedDayInfo.label}`}
+          >
+            <Plus className="h-4 w-4" /> Add
+          </button>
+        </div>
       </div>
 
       <div className="mt-3 space-y-2.5">
