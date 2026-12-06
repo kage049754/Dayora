@@ -10,7 +10,7 @@ Dayora combines daily planning, expense tracking, savings goals, tasks, schedule
 - Independent copy of Dayflow; upstream repository is untouched.
 - Active branch: dayora/critical-high-improvements.
 - No production release has been published.
-- Latest successful CI: [run 47579221019](https://github.com/kage049754/Dayora/actions/runs/47579221019) — latest module/theme polish commit.
+- Latest successful CI: [run #126](https://github.com/kage049754/Dayora/actions/runs/47672386384) — atomic SQLite transaction and restore reliability checks.
 
 ## Features
 - Dashboard summary: today's classes (including active Week A/B), tasks due today, monthly spending and remaining budget, and savings-goal progress.
@@ -22,7 +22,7 @@ Dayora combines daily planning, expense tracking, savings goals, tasks, schedule
 - One-time and recurring schedule events; rotating Week A/Week B class timetable with configurable anchor date.
 - Local timetable pictures and OCR scan/review.
 - Profile and appearance settings with Forest, Ocean, Sunset and Plum accent palettes plus Light and Dark modes.
-- Five-destination navigation, shared create/search/Settings actions and consistent touch/focus states.
+- Four-destination navigation (Home, Schedule, Tasks, Wallet), shared create/search/Settings actions and consistent touch/focus states.
 - Native Android home-screen widget for today's classes/tasks, monthly spending/budget and savings progress.
 - Backup v2: planner data, monthly budgets, timetable image metadata and image bytes, OCR scans and OCR entries. Legacy v1 backups remain importable.
 
@@ -34,10 +34,10 @@ Backup v2 validates image MIME types, file sizes, base64 length, metadata associ
 - Capacitor 8, SQLite, Google ML Kit OCR.
 - Gradle and Android Gradle Plugin 8.13.
 
-The npm package retains the internal name dayflow. The displayed app name is Dayora. The Android application ID and database name are intentionally unchanged.
+The npm package name is dayora. The displayed Android app name is DayFlow; the GitHub repository and product documentation name remain Dayora. The Android application ID and database name are intentionally unchanged.
 
 ## Database
-Schema version 9 includes expenses, savings_goals, tasks, schedule_activities, class_schedule, timetable_images, timetable_scans, timetable_scan_entries, application_preferences, activity_log and monthly_budgets.
+Schema version 10 includes expenses, savings_goals, tasks, schedule_activities, class_schedule, timetable_images, timetable_scans, timetable_scan_entries, application_preferences, activity_log and monthly_budgets.
 
 Verified debug APK SHA-256: `ac500e455d18cb40533e51a067ed0142ed90ec9ed23a2f5cf7d4737bc873dd01`. This is a CI debug build, not a production-signed release.
 
@@ -56,7 +56,7 @@ For Android:
     npx cap sync android
     gradle assembleDebug
 
-The automated suite currently has 43 Node tests and 8 Python/SQLite migration tests. It covers backup validation, budgets, recurrence, notifications, rotation and dashboard summaries. It does not yet exercise real Capacitor Filesystem operations or full database restore rollback. See TESTING.md.
+The automated suite currently has 63 Node tests and 12 Python/SQLite tests, including failure-injection coverage for staged backup media and atomic SQL batches. It covers backup validation, budgets, recurrence, notifications, rotation and dashboard summaries. It does not yet exercise real Capacitor Filesystem operations or full database restore rollback. See TESTING.md.
 
 ## Latest verified build
 - Workflow: https://github.com/kage049754/Dayora/actions/runs/47579221019

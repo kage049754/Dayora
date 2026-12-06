@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## Repository and safety
 - Dayora is an independent copy in kage049754/Dayora; upstream Shimizu019/Dayflow remains untouched.
@@ -8,7 +8,7 @@ Last updated: 2026-12-06
 - Original MIT license and upstream attribution are retained.
 - User-visible Android app name is DayFlow. GitHub repository remains Dayora; Android application ID com.dayflow.app and database name dayflow_db remain unchanged.
 - Internal npm package identity is now dayora in package.json and the package-lock root metadata.
-- The npm package rename was committed in 491ea5b75386d80cfbac84f91bdad62f32546e44 and 1509f39590f99d2d449f88c712421857117aa119.
+- The npm package name is dayora. The Android display name remains DayFlow. The npm package rename was committed in 491ea5b75386d80cfbac84f91bdad62f32546e44 and 1509f39590f99d2d449f88c712421857117aa119.
 - CI run [#79](https://github.com/kage049754/Dayora/actions/runs/47649916024), commit 1509f39590f99d2d449f88c712421857117aa119, passed both web and Android jobs. Node tests, Python/SQLite tests, dependency security checks, TypeScript, lint, Vite production build, Capacitor sync, Android Gradle debug APK build, APK metadata/permissions/architectures checks and debug signature verification all passed.
 - Run #79 APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47649916024/artifacts/15987479369), artifact ID 15987479369, ZIP size 33,777,432 bytes. The artifact is a CI debug APK archive, not a production-signed release.
 - Previous APK inspection evidence below remains historical and applies to the respective earlier commits/builds, not run #79.
@@ -34,7 +34,7 @@ Last updated: 2026-12-06
 - Latest workflow [#89](https://github.com/kage049754/Dayora/actions/runs/47662855942), commit 084faa4725d0d621f7d689d22ee03b4844078597, passed Node tests, Python/SQLite tests, typecheck, lint, production build, Android Gradle debug APK build, APK metadata/permissions/architectures/signature verification and artifact upload. APK artifact ID 15992748809 (33,788,675 bytes). This build contains the onboarding and schedule changes; it predates the subsequent task-screen improvement commit.
 - Physical Android verification remains outstanding; CI does not prove real device permission prompts, touch behavior, widget rendering or notification delivery.
 
-## Activity history retention controls (2026-12-06)
+## Backup/restore reliability and atomic transaction tests (2026-12-07)\n- Added `stageMediaAndCommit` orchestration: timetable media is staged and verified before SQLite replacement; old image files are deleted only after the database commit succeeds.\n- Failure paths clean staged files and retain old media when the database callback fails. Partial file writes are explicitly cleaned up.\n- Extracted the SQLite transaction adapter into `runAtomicBatch`; it rolls back failed batches, avoids rollback attempts when begin fails, and preserves the original error if rollback also fails.\n- Added four media-restore orchestration tests and four atomic batch tests. Latest CI run #126 passed 63 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build and static APK verification.\n- APK artifact: [run #126](https://github.com/kage049754/Dayora/actions/runs/47672386384/artifacts/15996534019), archive SHA-256 `d965f8e9016b16b5a1c15fb84599dfabd513de372ec3b09a0fc8eaf28b782e8a`.\n- Remaining limitation: this is deterministic orchestration/adapter testing, not a full Android-backed Capacitor Filesystem + SQLite restore/rollback test. Physical-device testing remains outstanding.\n\n## Activity history retention controls (2026-12-06)
 - Settings now allows a local retention limit of 100, 250, 500 or 1,000 activity entries. The selected limit is stored in application_preferences and applied on startup and after each new activity entry.
 - Added an explicit Clear all activity history action with confirmation. It deletes only activity_log rows; classes, tasks, expenses, savings goals and events remain untouched.
 - Added automated coverage for retention SQL ordering and bounded-limit behavior. CI verification for this pass is pending.

@@ -13,7 +13,7 @@ Requirements: Node.js 22+, npm and Python 3.
 ### Node tests
 The Node built-in test runner is invoked through npm run test.
 
-- tests/backupValidation.test.mjs: legacy v1 compatibility, v2 media validation, missing tables/media, unknown columns, invalid paths, checksum and MIME mismatches, unsupported versions.
+- tests/backupValidation.test.mjs: legacy v1 compatibility, v2 media validation, missing tables/media, unknown columns, invalid paths, checksum and MIME mismatches, unsupported versions.\n- tests/restoreMediaTransaction.test.mjs: verifies media is staged before database replacement, old files are deleted only after commit, staged files are cleaned after failure, and duplicate media identifiers are rejected.\n- tests/atomicBatch.test.mjs: verifies SQLite batch begin/run/commit ordering, statement-failure rollback, begin failure handling and preservation of the original error if rollback fails.
 - tests/budgetCalculations.test.mjs: month/category totals, remaining amounts, no-limit state, over-budget state and invalid inputs.
 
 ### Python/SQLite tests
