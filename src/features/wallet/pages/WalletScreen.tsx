@@ -40,6 +40,20 @@ export default function WalletScreen() {
 
   useEffect(() => {
     let active = true;
+    Promise.all([getPreference('allowance_amount'), getPreference('allowance_frequency')]).then(([amount, frequency]) => {
+      if (!active) return;
+      setAllowanceAmount(amount?.value ? (Number(amount.value) / 100).toFixed(2) : '');
+      if (frequency?.value === 'daily' || frequency?.value === 'weekly' || frequency?.value === 'monthly') setAllowanceFrequency(frequency.value);
+      setAllowanceLoaded(true);
+    }).catch((error) => {
+      console.error('Unable to load allowance settings:', error);
+      if (active) setAllowanceLoaded(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     getMonthlyBudgets(budgetMonth).then((rows) => {
       if (!active) return;
       setSavedBudgets(rows);
