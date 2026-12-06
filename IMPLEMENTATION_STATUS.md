@@ -30,15 +30,20 @@ Last updated: 2026-12-07
 - Added regression tests for modal focus behavior, schedule action names and onboarding palette state. CI run #165 passed 80 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build, static APK verification and artifact upload.
 - Physical TalkBack, screen-reader navigation, contrast review and device interaction checks remain outstanding.
 
+## Font-family runtime mapping (2026-12-07)
+- Added a shared `getFontStackForTheme` utility and use it in both App's global `--font-sans` update and ThemeScreen preview. This fixes the mismatch where saved names (`Plus Jakarta Sans`, `Inter`) were previously written as CSS families that did not match the actual Fontsource variable family names.
+- Extended `localFonts.test.mjs` to verify both global app and preview use the same bundled font stacks. Run #174 passed 82 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build and static APK verification.
+- APK artifact: [run #174](https://github.com/kage049754/Dayora/actions/runs/47678432253/artifacts/15999992303), archive SHA-256 `f8561a6a9d16d4742e26355fb9242f62dc00e07a7dd617a28ba87ba0e7f40b0b`.
+
 ## Route-level code splitting (2026-12-07)
 - Converted dashboard, wallet, tasks, schedule, timetable, profile, settings and theme screens to React Router lazy routes. The global modal and first-launch onboarding now load on demand.
 - Added regression tests for lazy route and overlay loading. Run #170 passed 82 Node tests, 12 Python/SQLite tests, typecheck, lint and production build.
 - Main JavaScript entry chunk reduced from 636.51 KB to 343.36 KB (gzip 109.50 KB); the Vite 500 KB chunk warning is no longer emitted.
 
 ## Latest verified CI (2026-12-07)
-- Workflow [#170](https://github.com/kage049754/Dayora/actions/runs/47676477894), commit `6d316ddb7388551ea879a915c47020b1983d744a`, passed both web and Android jobs.
+- Workflow [#174](https://github.com/kage049754/Dayora/actions/runs/47678432253), commit `a65629e3d01852ac7337647e505033bcb0cbd784`, passed both web and Android jobs.
 - 82 Node tests and 12 Python/SQLite tests passed. Typecheck, lint, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
-- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47676477894/artifacts/15998873361), archive SHA-256 `d4323448a101be125c31720c29b6ab4fedd2bdd7ddead8d1b7af489b013ee44b`.
+- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47678432253/artifacts/15999992303), archive SHA-256 `f8561a6a9d16d4742e26355fb9242f62dc00e07a7dd617a28ba87ba0e7f40b0b`.
 
 ## Latest implementation pass (2026-12-06)
 

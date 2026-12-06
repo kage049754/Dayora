@@ -10,7 +10,7 @@ Dayora combines daily planning, expense tracking, savings goals, tasks, schedule
 - Independent copy of Dayflow; upstream repository is untouched.
 - Active branch: dayora/critical-high-improvements.
 - No production release has been published.
-- Latest successful CI: [run #170](https://github.com/kage049754/Dayora/actions/runs/47676477894) — lazy route splitting, modal accessibility and offline font bundles.
+- Latest successful CI: [run #174](https://github.com/kage049754/Dayora/actions/runs/47678432253) — verified font-family mapping and Android mirror configuration.
 
 ## Features
 - Dashboard summary: today's classes (including active Week A/B), tasks due today, monthly spending and remaining budget, and savings-goal progress.
@@ -60,11 +60,11 @@ For Android:
 The automated suite currently has 82 Node tests and 12 Python/SQLite tests, including failure-injection coverage for staged backup media, atomic SQL batches and weekly calendar time positioning. It does not yet exercise real Capacitor Filesystem operations or full database restore rollback. See TESTING.md.
 
 ## Latest verified build
-- Workflow: https://github.com/kage049754/Dayora/actions/runs/47676477894
-- Commit: `6d316ddb7388551ea879a915c47020b1983d744a`
-- Android APK artifact: https://github.com/kage049754/Dayora/actions/runs/47676477894/artifacts/15998873361
+- Workflow: https://github.com/kage049754/Dayora/actions/runs/47678432253
+- Commit: `a65629e3d01852ac7337647e505033bcb0cbd784`
+- Android APK artifact: https://github.com/kage049754/Dayora/actions/runs/47678432253/artifacts/15999992303
 - Both CI jobs passed: 82 Node tests, 12 Python/SQLite tests, TypeScript, lint, production web build, Android debug APK assembly, APK metadata/permissions/ABI/signature verification and artifact upload.
-- APK artifact archive SHA-256: `d4323448a101be125c31720c29b6ab4fedd2bdd7ddead8d1b7af489b013ee44b`.
+- APK artifact archive SHA-256: `f8561a6a9d16d4742e26355fb9242f62dc00e07a7dd617a28ba87ba0e7f40b0b`.
 - Android package: `com.dayflow.app`, version 1.0.8 / versionCode 9, minSdk 24 / targetSdk 36; CI verifies supported ABIs and APK Signature Scheme v2.
 - The Android display name is DayFlow. This is a debug-signed APK; physical-device runtime testing and production signing remain outstanding.
 

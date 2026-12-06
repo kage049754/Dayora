@@ -35,9 +35,9 @@ The Python standard-library test suite uses an in-memory SQLite database.
 ## GitHub Actions
 Dayora CI runs Node tests, Python tests, typecheck, lint, Vite production build, Capacitor Android sync and Android debug APK build. It verifies APK metadata, permissions, supported ABIs and debug signature, then uploads web, audit and APK artifacts.
 
-Latest passing workflow: https://github.com/kage049754/Dayora/actions/runs/47676477894
+Latest passing workflow: https://github.com/kage049754/Dayora/actions/runs/47678432253
 
-Run #170 passed both jobs on commit 6d316ddb7388551ea879a915c47020b1983d744a: 82 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build, APK verification and artifact upload. The main JavaScript entry chunk is 343.36 KB (previously 636.51 KB), below Vite's 500 KB warning threshold. Android debug APK artifact: https://github.com/kage049754/Dayora/actions/runs/47676477894/artifacts/15998873361
+Run #174 passed both jobs on commit a65629e3d01852ac7337647e505033bcb0cbd784: 82 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build, APK verification and artifact upload. The main JavaScript entry chunk is 343.50 KB (gzip 109.55 KB), below Vite's 500 KB warning threshold. Android debug APK artifact: https://github.com/kage049754/Dayora/actions/runs/47678432253/artifacts/15999992303
 
 A passing CI build is not a substitute for installing and testing the APK on an Android device. CI uses a debug signing key; stable production signing and in-place upgrade compatibility are not configured.
 
