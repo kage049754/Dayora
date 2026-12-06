@@ -189,14 +189,6 @@ interface DayflowState {
 let isDbReady = false;
 let dbLoadPromise: Promise<void> | null = null;
 
-async function refreshAfterMutation(reload: () => Promise<void>): Promise<void> {
-  try {
-    await reload();
-  } catch (error) {
-    console.error('A database write succeeded but refreshing the view failed:', error);
-  }
-}
-
 export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   expenses: [],
   savingsGoals: [],

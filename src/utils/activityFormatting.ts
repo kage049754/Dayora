@@ -1,4 +1,4 @@
-import { formatPeso } from './format';
+import { formatPeso } from './format.ts';
 
 export function formatActivityAmount(amountPesos: number, qualifier = ''): string {
   const value = formatPeso(amountPesos);
