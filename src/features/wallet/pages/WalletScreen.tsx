@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { PiggyBank, Target, Edit, Trash2, PlusCircle } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
 import { getMonthlyBudgets, saveMonthlyBudget, type BudgetCategory, type MonthlyBudget } from '@/database/repositories/monthlyBudgetRepository';
 import { calculateBudgetSpent, calculateBudgetUsage } from '@/features/wallet/utils/budgetCalculations';
 import { buildSpendingReportCsv } from '@/features/wallet/utils/spendingReport';
+import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 
 const BUDGET_CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'Others'];
 
@@ -22,7 +24,11 @@ const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = {
 
 export default function WalletScreen() {
   const navigate = useNavigate();
-  const { expenses, walletPeriod, setWalletPeriod, deleteExpense, openModal, showToast } = useDayflowStore();
+  const { expenses, savingsGoals, totalSavings, walletPeriod, setWalletPeriod, deleteExpense, deleteSavingsGoal, openModal, showToast } = useDayflowStore();
+  const [allowanceAmount, setAllowanceAmount] = useState('');
+  const [allowanceFrequency, setAllowanceFrequency] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
+  const [allowanceLoaded, setAllowanceLoaded] = useState(false);
+  const [savingAllowance, setSavingAllowance] = useState(false);
   const [now] = useState(() => new Date());
   const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
   const [selectedRange, setSelectedRange] = useState(() => walletPeriod === 'This Month' ? monthKey(now) : walletPeriod);
@@ -83,6 +89,41 @@ export default function WalletScreen() {
     else setWalletPeriod('This Month');
   };
   const spentForBudgetCategory = (category: BudgetCategory) => calculateBudgetSpent(expenses, budgetMonth, category);
+  const allowanceWindow = (() => {
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (allowanceFrequency === 'weekly') start.setDate(start.getDate() - start.getDay());
+    if (allowanceFrequency === 'monthly') start.setDate(1);
+    const end = new Date(start);
+    if (allowanceFrequency === 'daily') end.setDate(end.getDate() + 1);
+    if (allowanceFrequency === 'weekly') end.setDate(end.getDate() + 7);
+    if (allowanceFrequency === 'monthly') end.setMonth(end.getMonth() + 1);
+    const spent = expenses.filter((expense) => {
+      const date = new Date(`${expense.date}T00:00:00`);
+      return date >= start && date < end;
+    }).reduce((sum, expense) => sum + expense.amountCentavos, 0);
+    return { spent, balance: Math.round(Number(allowanceAmount || 0) * 100) - spent };
+  })();
+  const saveAllowance = async () => {
+    const amount = Number(allowanceAmount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
+      showToast('Enter an allowance greater than ₱0.');
+      return;
+    }
+    setSavingAllowance(true);
+    try {
+      await Promise.all([
+        savePreference('allowance_amount', String(Math.round(amount * 100))),
+        savePreference('allowance_frequency', allowanceFrequency),
+      ]);
+      setAllowanceAmount((Math.round(amount * 100) / 100).toFixed(2));
+      showToast('Allowance settings saved.');
+    } catch (error) {
+      console.error('Unable to save allowance:', error);
+      showToast('Could not save allowance settings.');
+    } finally {
+      setSavingAllowance(false);
+    }
+  };
 
   const saveBudget = async (category: BudgetCategory) => {
     const amountPesos = Number(budgetInputs[category]);
@@ -184,6 +225,25 @@ export default function WalletScreen() {
             {categories.map((category) => <button type="button" key={category.label} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} className={`flex items-center gap-2 text-left rounded-md ${selectedCategory === category.label ? 'bg-white/15' : ''}`}><span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: category.color }}/><span className="flex items-center justify-between gap-2 sm:gap-3 min-w-0 w-[128px]"><span className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight truncate">{category.label}</span><span className="text-[10px] sm:text-[11px] font-bold text-white tabular-nums">{category.pct}%</span></span></button>)}
           </div>
         </div>
+      </section>
+
+      <section className="mb-4 rounded-[20px] border border-[var(--app-border)] bg-[var(--surface-background)] p-4 shadow-card">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <div><h2 className="text-[13px] font-bold text-[var(--app-text)]">Allowance</h2><p className="mt-0.5 text-[10px] text-[var(--app-muted)]">Set the amount you receive per period.</p></div>
+          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[9px] font-bold text-brand-700">Offline</span>
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <label className="flex min-w-0 items-center rounded-[12px] border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-3"><span className="mr-2 text-xs text-[var(--app-muted)]">₱</span><input aria-label="Allowance amount in pesos" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Allowance amount" value={allowanceAmount} onChange={(event) => setAllowanceAmount(event.target.value)} className="h-10 w-full min-w-0 bg-transparent text-sm font-bold text-[var(--app-text)] outline-none" /></label>
+          <select aria-label="Allowance frequency" value={allowanceFrequency} onChange={(event) => setAllowanceFrequency(event.target.value as 'daily' | 'weekly' | 'monthly')} className="max-w-[112px] rounded-[12px] border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-2 text-[11px] font-semibold text-[var(--app-text)]"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+        </div>
+        <button type="button" disabled={!allowanceLoaded || savingAllowance} onClick={() => void saveAllowance()} className="mt-2 min-h-9 w-full rounded-[11px] bg-brand-600 text-[11px] font-bold text-white disabled:opacity-50">{savingAllowance ? 'Saving…' : 'Save allowance'}</button>
+        {Number(allowanceAmount) > 0 && <div className="mt-3 grid grid-cols-3 gap-2 rounded-[13px] bg-[var(--app-soft-surface)] p-3"><div><p className="text-[9px] text-[var(--app-muted)]">Allowance</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(Math.round(Number(allowanceAmount) * 100), true)}</p></div><div><p className="text-[9px] text-[var(--app-muted)]">Spent this {allowanceFrequency === 'daily' ? 'day' : allowanceFrequency === 'weekly' ? 'week' : 'month'}</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.spent, true)}</p></div><div><p className="text-[9px] text-[var(--app-muted)]">Balance</p><p className={`mt-1 truncate text-[12px] font-extrabold ${allowanceWindow.balance < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{formatPesoFromCentavos(allowanceWindow.balance, true)}</p></div></div>}
+      </section>
+
+      <section className="mb-5 rounded-[20px] border border-[var(--app-border)] bg-[var(--surface-background)] p-4 shadow-card">
+        <div className="mb-3 flex items-center justify-between gap-2"><div><h2 className="text-[13px] font-bold text-[var(--app-text)]">Savings goals</h2><p className="mt-0.5 text-[10px] text-[var(--app-muted)]">Track targets and update saved amounts.</p></div><span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700">{formatPesoFromCentavos(totalSavings, true)} saved</span></div>
+        {savingsGoals.length === 0 ? <div className="rounded-[14px] bg-[var(--app-soft-surface)] p-4 text-center"><PiggyBank className="mx-auto mb-2 h-7 w-7 text-brand-600"/><p className="text-[12px] font-bold text-[var(--app-text)]">No savings goals yet</p><p className="mt-1 text-[10px] text-[var(--app-muted)]">Create a goal and track your progress here.</p></div> : <div className="space-y-2.5">{savingsGoals.map((goal) => { const pct = Math.min(100, Math.round(goal.currentCentavos / goal.targetCentavos * 100)); return <div key={goal.id} className="rounded-[14px] bg-[var(--app-soft-surface)] p-3"><div className="flex items-center gap-2"><Target className="h-4 w-4 shrink-0 text-brand-600"/><span className="min-w-0 flex-1 truncate text-[12px] font-bold text-[var(--app-text)]">{goal.title}</span><button type="button" onClick={() => openModal('savings', goal.id, 'savings')} aria-label={`Edit ${goal.title}`} className="rounded-lg p-1.5 text-[var(--app-muted)] hover:text-brand-600"><Edit className="h-3.5 w-3.5"/></button><button type="button" onClick={async () => { if (window.confirm(`Delete the savings goal "${goal.title}"?`)) await deleteSavingsGoal(goal.id); }} aria-label={`Delete ${goal.title}`} className="rounded-lg p-1.5 text-rose-600"><Trash2 className="h-3.5 w-3.5"/></button></div><div className="mt-2 flex items-center justify-between text-[10px]"><span className="font-semibold text-[var(--app-text)]">{formatPesoFromCentavos(goal.currentCentavos)} / {formatPesoFromCentavos(goal.targetCentavos)}</span><span className="font-bold text-brand-700">{pct}%</span></div><div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--app-border)]"><div className="h-full rounded-full bg-brand-600" style={{width:`${pct}%`}}/></div></div>; })}</div>}
+        <button type="button" onClick={() => openModal('savings')} className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-brand-600 text-[11px] font-bold text-white"><PlusCircle className="h-4 w-4"/>Create savings goal</button>
       </section>
 
       <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
