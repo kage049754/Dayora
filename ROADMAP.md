@@ -22,7 +22,8 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Include timetable photo binaries, OCR scan history/entries and monthly budgets in backup v2; retain v1 import compatibility.
 - [ ] Verify backup export/restore on a physical Android device, including cancellation, large files and restore rollback.
 - [x] Add malformed-backup validation tests and migration/constraint tests.
-- [x] Add deterministic failure-injection tests for media staging and atomic SQL batch commit/rollback orchestration; 63 Node tests pass in CI.\n- [ ] Add device-backed end-to-end database/filesystem restore and rollback tests with real Capacitor Filesystem and SQLite.
+- [x] Add deterministic failure-injection tests for media staging and atomic SQL batch commit/rollback orchestration; CI run #126 passed.
+- [ ] Add device-backed end-to-end database/filesystem restore and rollback tests with real Capacitor Filesystem and SQLite.
 - [ ] Configure signed release builds using owner-controlled secrets; never commit a keystore.
 - [x] Add Android APK CI and inspect the generated debug APK artifact.
 
@@ -41,10 +42,10 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Add CSV spending-report export (Android share/download runtime still pending).
 - [x] Add local cross-module search/filtering for tasks, expenses, savings, events and classes.
 - [ ] Complete accessibility labels, contrast, touch-target and screen-reader verification (initial focus/tap improvements are implemented).
-- [x] Add a valid SVG favicon; bundle configured fonts locally (still pending).
+- [x] Add a valid SVG favicon.\n- [ ] Bundle configured fonts locally.
 - [x] Add activity-log retention and cleanup controls (100/250/500/1,000-entry limits plus explicit clear-history action; CI run #117 passed).
 - [x] Improve task details and editing: descriptions, due date/time, priority, recurrence, readable metadata, search across notes, and accessible completion/edit/delete actions.
-- [ ] Add a dedicated weekly calendar grid.
+- [x] Add a dedicated weekly calendar grid with seven day columns, 6 AM–10 PM timeline, classes, recurring events and timed/all-day tasks; CI run #133 passed.
 
 ## Deferred by design
 - No required account, backend, cloud sync, paid API or subscription dependency.

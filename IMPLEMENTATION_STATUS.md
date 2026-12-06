@@ -16,13 +16,18 @@ Last updated: 2026-12-07
 
 ## UI, notification and widget overhaul (2026-12-06)
 - The shared interface now uses a forest-green and warm-paper design foundation with matching light and dark surfaces, updated card/border/shadow tokens, form styling, focus rings, mobile safe-area spacing and reduced-motion behavior.
-- Primary navigation now directly exposes Home, Schedule, Tasks, Wallet and Savings. The shared header provides create, global search and Settings actions.
+- Primary navigation exposes Home, Schedule, Tasks and the unified Wallet module. The shared header provides create, global search and Settings actions.
 - Theme presets include Forest, Ocean, Sunset and Plum while retaining Light/Dark mode and font selection. Older saved accent colors are migrated to Forest automatically while preserving Light/Dark mode and font preferences.
 - Added Dayora SVG branding for the app header and browser favicon, plus new native Android adaptive launcher artwork. Package ID and database identity were not changed.
 - Added a native Android resizable home-screen widget. Its Capacitor bridge stores a summary in app-private preferences and updates widget instances. The summary includes the next class (or today's class/task counts), current-month spend/budget remainder and savings progress. It refreshes after planner state changes and monthly budget saves/deletes.
 - Settings includes widget setup instructions, manual widget refresh and a test notification action. Existing local task, event and class reminders remain device-scheduled and do not require internet.
 - Final module polish updates Wallet category visualization, timetable timeline indicators, timetable photo/OCR wording and empty-state accents to follow the Dayora brand and selected color theme.
 - Physical-device verification is not complete: widget placement/resizing/tap, actual notification delivery, launcher icon rendering, TalkBack and full-screen interaction coverage still require a phone test.
+
+## Latest verified CI (2026-12-07)
+- Workflow [#133](https://github.com/kage049754/Dayora/actions/runs/47673595369), commit `93959f52f43adf96fabe7e7aeaa6c6526a7b6054`, passed both web and Android jobs.
+- 69 Node tests and 12 Python/SQLite tests passed. Typecheck, lint, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
+- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47673595369/artifacts/15997952967), archive SHA-256 `4b2eada66d9730a3a12cef0ed217435a2237b46dc7bf36cfcb2e83519d146855`.
 
 ## Latest implementation pass (2026-12-06)
 
@@ -34,17 +39,31 @@ Last updated: 2026-12-07
 - Latest workflow [#89](https://github.com/kage049754/Dayora/actions/runs/47662855942), commit 084faa4725d0d621f7d689d22ee03b4844078597, passed Node tests, Python/SQLite tests, typecheck, lint, production build, Android Gradle debug APK build, APK metadata/permissions/architectures/signature verification and artifact upload. APK artifact ID 15992748809 (33,788,675 bytes). This build contains the onboarding and schedule changes; it predates the subsequent task-screen improvement commit.
 - Physical Android verification remains outstanding; CI does not prove real device permission prompts, touch behavior, widget rendering or notification delivery.
 
-## Backup/restore reliability and atomic transaction tests (2026-12-07)\n- Added `stageMediaAndCommit` orchestration: timetable media is staged and verified before SQLite replacement; old image files are deleted only after the database commit succeeds.\n- Failure paths clean staged files and retain old media when the database callback fails. Partial file writes are explicitly cleaned up.\n- Extracted the SQLite transaction adapter into `runAtomicBatch`; it rolls back failed batches, avoids rollback attempts when begin fails, and preserves the original error if rollback also fails.\n- Added four media-restore orchestration tests and four atomic batch tests. Latest CI run #126 passed 63 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build and static APK verification.\n- APK artifact: [run #126](https://github.com/kage049754/Dayora/actions/runs/47672386384/artifacts/15996534019), archive SHA-256 `d965f8e9016b16b5a1c15fb84599dfabd513de372ec3b09a0fc8eaf28b782e8a`.\n- Remaining limitation: this is deterministic orchestration/adapter testing, not a full Android-backed Capacitor Filesystem + SQLite restore/rollback test. Physical-device testing remains outstanding.\n\n## Activity history retention controls (2026-12-06)
+## Backup/restore reliability and atomic transaction tests (2026-12-07)
+- Added `stageMediaAndCommit` orchestration: timetable media is staged and verified before SQLite replacement; old image files are deleted only after the database commit succeeds.
+- Failure paths clean staged files and retain old media when the database callback fails. Partial file writes are explicitly cleaned up.
+- Extracted the SQLite transaction adapter into `runAtomicBatch`; it rolls back failed batches, avoids rollback attempts when begin fails, and preserves the original error if rollback also fails.
+- Added four media-restore orchestration tests and four atomic batch tests. Latest CI run #126 passed 63 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build and static APK verification.
+- APK artifact: [run #126](https://github.com/kage049754/Dayora/actions/runs/47672386384/artifacts/15996534019), archive SHA-256 `d965f8e9016b16b5a1c15fb84599dfabd513de372ec3b09a0fc8eaf28b782e8a`.
+- Remaining limitation: this is deterministic orchestration/adapter testing, not a full Android-backed Capacitor Filesystem + SQLite restore/rollback test. Physical-device testing remains outstanding.
+
+## Weekly calendar grid (2026-12-07)
+- Added an Agenda / Week grid switch to Schedule. The week grid shows seven date columns with a 6 AM–10 PM timeline, rotation-aware classes, recurring/one-time events, timed tasks and all-day due tasks.
+- Timed blocks are clipped to the visible time range and open the corresponding class/event/task editor when tapped. The grid scrolls horizontally on narrow screens.
+- Added six weekly time-grid tests. CI run #133 passed 69 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build and static APK verification.
+- Android APK artifact: [run #133](https://github.com/kage049754/Dayora/actions/runs/47673595369/artifacts/15997952967), archive SHA-256 `4b2eada66d9730a3a12cef0ed217435a2237b46dc7bf36cfcb2e83519d146855`.
+
+## Activity history retention controls (2026-12-06)
 - Settings now allows a local retention limit of 100, 250, 500 or 1,000 activity entries. The selected limit is stored in application_preferences and applied on startup and after each new activity entry.
 - Added an explicit Clear all activity history action with confirmation. It deletes only activity_log rows; classes, tasks, expenses, savings goals and events remain untouched.
-- Added automated coverage for retention SQL ordering and bounded-limit behavior. CI verification for this pass is pending.
+- Added automated coverage for retention SQL ordering and bounded-limit behavior. CI run #110 passed the web and Android build, APK verification and artifact upload.
 
 ## Unified Wallet and Savings module (2026-12-06)
 - Combined the separate Savings destination into Wallet. The primary navigation now has Home, Schedule, Tasks and Wallet; the old /savings URL redirects to /wallet so existing links remain usable.
 - Wallet now includes local daily, weekly or monthly allowance settings, period spending and calculated remaining allowance, monthly/category budgets, expense history and CSV export.
 - Savings goals are displayed in the same Wallet module with target progress, edit and delete actions, and a create-goal action. Existing savings goals and expense records remain in their original SQLite tables; no destructive data migration was introduced.
 - Allowance amount and frequency are saved in the existing application_preferences table and remain on-device/offline.
-- The unified Wallet UI changes are committed on dayora/critical-high-improvements; CI verification for this implementation is pending.
+- The unified Wallet UI changes are committed on dayora/critical-high-improvements; CI run #110 passed the web and Android build, APK verification and artifact upload.
 
 ## Implemented
 - Week A/Week B rotating timetable with a configurable anchor date, per-class week pattern, current-week selection and A/B preview; existing classes migrate to Every week.
