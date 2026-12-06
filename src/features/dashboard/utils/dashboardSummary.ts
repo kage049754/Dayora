@@ -1,7 +1,7 @@
 import { calculateBudgetSpent, calculateBudgetUsage, type BudgetExpense } from '../../wallet/utils/budgetCalculations.ts';
 import { classMatchesRotationWeek, getRotationWeekType, type ClassWeekType } from '../../../utils/rotation.ts';
 
-export interface DashboardClassInput { title: string; dayOfWeek: number; startTime: string; room?: string; weekType?: ClassWeekType; }
+export interface DashboardClassInput { title: string; dayOfWeek: number; startTime: string; endTime?: string; room?: string; weekType?: ClassWeekType; }
 export interface DashboardTaskInput { dueDate?: string; completed: boolean; }
 export interface DashboardSavingsGoalInput { currentCentavos: number; targetCentavos: number; }
 export interface DashboardSummaryInput {
@@ -27,6 +27,15 @@ export function buildDashboardSummary(input: DashboardSummaryInput) {
   if (![savingsCurrent, savingsTarget].every(Number.isSafeInteger) || savingsCurrent < 0 || savingsTarget < 0) throw new Error('Savings amounts must be non-negative integer centavos.');
   const savingsProgressPercent = savingsTarget > 0 ? Math.min(100, Math.round((savingsCurrent / savingsTarget) * 100)) : 0;
   const currentTime = [String(now.getHours()).padStart(2, '0'), String(now.getMinutes()).padStart(2, '0')].join(':');
-  const nextClass = classesToday.find((item) => item.startTime >= currentTime) ?? null;
-  return { today, month, activeWeek, classesToday, nextClass, dueToday, overdueTasks, todaySpent, monthSpent, budgetUsage, savingsCurrent, savingsTarget, savingsProgressPercent };
+  const classBlocks: DashboardClassInput[] = [];
+  for (const item of classesToday) {
+    const previous = classBlocks[classBlocks.length - 1];
+    const sameClass = previous && previous.title === item.title && (previous.room ?? '') === (item.room ?? '') && (previous.weekType ?? 'every') === (item.weekType ?? 'every') && Boolean(previous.endTime) && previous.endTime === item.startTime;
+    if (sameClass) classBlocks[classBlocks.length - 1] = { ...previous, endTime: item.endTime ?? previous.endTime };
+    else classBlocks.push({ ...item });
+  }
+  const currentClass = classBlocks.find((item) => item.startTime <= currentTime && Boolean(item.endTime) && item.endTime! > currentTime) ?? null;
+  const nextClass = classBlocks.find((item) => item.startTime > currentTime) ?? null;
+  const remainingClasses = classBlocks.filter((item) => item.startTime > currentTime);
+  return { today, month, activeWeek, classesToday, classBlocks, currentClass, nextClass, remainingClasses, dueToday, overdueTasks, todaySpent, monthSpent, budgetUsage, savingsCurrent, savingsTarget, savingsProgressPercent };
 }
