@@ -3,6 +3,7 @@ import { Clock, Images, TableProperties } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { occursOnDate } from '@/utils/recurrence';
+import { classMatchesRotationWeek, getRotationWeekType } from '@/utils/rotation';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -23,6 +24,8 @@ export default function ScheduleScreen() {
   const navigate = useNavigate();
   const {
     scheduleEvents,
+    classSchedule,
+    rotationAnchorDate,
     deleteEvent,
     deleteTask,
     openModal,
@@ -58,7 +61,16 @@ export default function ScheduleScreen() {
     };
   });
 
-  // Combine tasks and events for the selected date
+  // Build one chronological agenda from classes, events, and due tasks.
+  const selectedDateObject = parseLocalDateKey(selectedDate);
+  const activeRotationWeek = getRotationWeekType(selectedDateObject, rotationAnchorDate);
+  const dayClasses = classSchedule
+    .filter((item) => item.dayOfWeek === selectedDateObject.getDay() && classMatchesRotationWeek(item.weekType ?? 'every', activeRotationWeek))
+    .map((item) => ({
+      id: item.id, title: item.title, time: item.startTime, endTime: item.endTime,
+      location: item.room, description: item.weekType === 'every' ? '' : `Week ${item.weekType}`,
+      type: 'class' as const,
+    }));
   const dayTasks = tasks
     .filter((t) => t.dueDate === selectedDate)
     .map((t) => ({ ...t, type: 'task' as const }));
@@ -66,14 +78,18 @@ export default function ScheduleScreen() {
     .filter((event) => occursOnDate(event.date, selectedDate, event.recurrenceType ?? 'none', event.recurrenceEndDate))
     .map((event) => ({ ...event, date: selectedDate, type: 'event' as const }));
 
-  const agendaItems = [...dayTasks, ...dayEvents].sort((a, b) => {
+  const agendaItems = [...dayClasses, ...dayTasks, ...dayEvents].sort((a, b) => {
     const timeA = a.type === 'task' ? (a.dueTime ?? '00:00') : (a.time ?? '00:00');
     const timeB = b.type === 'task' ? (b.dueTime ?? '00:00') : (b.time ?? '00:00');
     return timeA.localeCompare(timeB);
   });
 
   const recurringEventDates = scheduleEvents.flatMap((event) => weekDays.filter((day) => occursOnDate(event.date, day.full, event.recurrenceType ?? 'none', event.recurrenceEndDate)).map((day) => day.full));
-  const dayItemDates = new Set([...recurringEventDates, ...tasks.map((task) => task.dueDate)].filter(Boolean));
+  const classDates = weekDays.filter((day) => classSchedule.some((item) =>
+    item.dayOfWeek === parseLocalDateKey(day.full).getDay() &&
+    classMatchesRotationWeek(item.weekType ?? 'every', getRotationWeekType(parseLocalDateKey(day.full), rotationAnchorDate))
+  )).map((day) => day.full);
+  const dayItemDates = new Set([...recurringEventDates, ...classDates, ...tasks.map((task) => task.dueDate)].filter(Boolean));
 
   const goPrev = () =>
     setSelectedDate((prev) => {
@@ -208,7 +224,7 @@ export default function ScheduleScreen() {
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-[13px] font-bold text-[var(--color-text-primary)]">No events scheduled for this day</p>
+              <p className="text-[13px] font-bold text-[var(--color-text-primary)]">No class or event scheduled for this day</p>
             </div>
           </div>
         ) : (
@@ -216,11 +232,12 @@ export default function ScheduleScreen() {
             <div className="absolute left-3 top-1 bottom-1 w-[1px] bg-[#E2DAF8]" />
             {agendaItems.map((item) => {
               const isTask = item.type === 'task';
+              const isClass = item.type === 'class';
               const time = isTask
                 ? (item.dueTime ?? '')
                 : [item.time, item.endTime].filter(Boolean).join('–');
               const location = isTask ? '' : (item.location ?? '');
-              const description = isTask ? (item.description ?? '') : (item.description ?? '');
+              const description = item.description ?? '';
               return (
                 <div key={`${item.type}-${item.id}`} className="relative pl-8 mb-4">
                   <span
@@ -233,7 +250,7 @@ export default function ScheduleScreen() {
                     <div className="mt-1 shrink-0">
                       <div className="text-[11px] font-bold tabular-nums text-[var(--color-primary)]">{time}</div>
                       <div className="text-[10px] font-semibold uppercase tracking-wider mt-0.5 opacity-70">
-                        {isTask ? 'Task' : 'Event'}
+                        {isTask ? 'Task' : isClass ? 'Class' : 'Event'}
                       </div>
                     </div>
                     <div className="flex-1 min-w-0">
@@ -321,6 +338,17 @@ export default function ScheduleScreen() {
                             </svg>
                           </button>
                         </>
+                      ) : isClass ? (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate('/schedule/classes');
+                          }}
+                          className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center hover:bg-brand-100/60 transition-colors"
+                          aria-label="Open class timetable"
+                        >
+                          <TableProperties className="w-4 h-4" />
+                        </button>
                       ) : (
                         <>
                           <button
