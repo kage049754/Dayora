@@ -9,6 +9,7 @@ import { setRestoredCameraResult } from '@/features/schedule/services/cameraReco
 import { cleanupOrphanedTimetableImages } from '@/features/schedule/services/timetableImageStorage';
 import { cancelDayoraNotifications, syncDayoraNotifications } from '@/features/notifications/services/localNotificationService';
 import { syncDayoraWidget } from '@/features/widget/services/widgetService';
+import OnboardingExperience from '@/features/onboarding/OnboardingExperience';
 
 const brandPalettes: Record<string, Record<string, string>> = {
   '#1B6B50': {
@@ -168,6 +169,7 @@ const App: React.FC = () => {
     <>
       <RouterProvider router={router} />
       <CenteredModal />
+      {databaseReady && <OnboardingExperience />}
     </>
   );
 };
