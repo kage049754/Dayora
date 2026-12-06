@@ -227,6 +227,7 @@ export default function ScheduleScreen() {
                 aria-label={`Select ${d.full}${hasItem ? ', has scheduled items' : ', no scheduled items'}`}
                 aria-pressed={active}
                 className={`flex flex-col items-center justify-center py-2 px-1 rounded-[14px] transition-all ${
+                  active
                     ? 'bg-[var(--color-primary)] text-white'
                     : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-soft)]'
                 }`}
