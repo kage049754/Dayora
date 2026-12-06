@@ -226,7 +226,7 @@ export default function ScheduleScreen() {
                 onClick={() => setSelectedDate(d.full)}
                 aria-label={`Select ${d.full}${hasItem ? ', has scheduled items' : ', no scheduled items'}`}
                 aria-pressed={active}
-                  active
+                className={`flex flex-col items-center justify-center py-2 px-1 rounded-[14px] transition-all ${
                     ? 'bg-[var(--color-primary)] text-white'
                     : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-soft)]'
                 }`}
@@ -470,7 +470,7 @@ export default function ScheduleScreen() {
                       if (!position) return null;
                       const color = item.kind === 'class' ? 'border-[#B8D5C0] bg-[#EAF3EC] text-[#285A36]' : item.kind === 'event' ? 'border-[#D7C8F6] bg-[#F0EAFE] text-[#5B3D9A]' : 'border-[#EBD4A8] bg-[#FFF4DF] text-[#805500]';
                       return (
-                        <button key={item.kind + '-' + item.id} type="button" onClick={() => { setSelectedDate(day.full); if (item.kind === 'class') navigate('/schedule/classes'); else if (item.kind === 'event') openModal('event', item.id, 'schedule'); else openModal('task', item.id, 'task'); }} className={`absolute z-10 left-[3%] w-[94%] overflow-hidden rounded-md border px-1 py-1 text-left shadow-sm ${color}`} style={{ top: position.top, height: position.height }} aria-label={`Open ${item.kind} ${item.title}, ${day.full}, ${position.startLabel}${position.endLabel ? ` to ${position.endLabel}` : ""}`} title={item.title}>
+                        <button key={item.kind + '-' + item.id} type="button" onClick={() => { setSelectedDate(day.full); if (item.kind === 'class') navigate('/schedule/classes'); else if (item.kind === 'event') openModal('event', item.id, 'schedule'); else openModal('task', item.id, 'task'); }} className={`absolute z-10 left-[3%] w-[94%] overflow-hidden rounded-md border px-1 py-1 text-left shadow-sm ${color}`} style={{ top: position.top, height: position.height }} aria-label={`Open ${item.kind} ${item.title}, ${day.full}, ${position.startLabel}${position.endLabel ? ` to ${position.endLabel}` : ''}`} title={item.title}>
                           <span className="block truncate text-[9px] font-extrabold leading-tight">{item.title}</span>
                           <span className="mt-0.5 block truncate text-[8px] font-medium opacity-80">{position.startLabel}{position.height >= 48 ? `–${position.endLabel}` : ''}</span>
                           {item.location && position.height >= 68 && <span className="block truncate text-[8px] opacity-75">{item.location}</span>}
