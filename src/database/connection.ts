@@ -86,7 +86,11 @@ export async function transaction(queryArray: Array<{ query: string; params: any
     }
     await CapacitorSQLite.commitTransaction({ database: dbName });
   } catch (error) {
-    await CapacitorSQLite.rollbackTransaction({ database: dbName });
+    try {
+      await CapacitorSQLite.rollbackTransaction({ database: dbName });
+    } catch (rollbackError) {
+      console.error("SQLite rollback also failed:", rollbackError);
+    }
     console.error("SQLite transaction error:", error);
     throw error;
   }
