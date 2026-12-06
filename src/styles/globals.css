@@ -664,3 +664,28 @@ html.dark #root main [class*="text-[#B7A2F6]"] {
 html.dark .savings-banner-card {
   background: linear-gradient(135deg, var(--app-soft-surface), rgb(var(--color-brand-800) / .7)) !important;
 }
+
+
+/* Accessibility baseline: preserve a practical touch target for icon controls and fields. */
+button[aria-label],
+[role="button"][aria-label] {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  min-block-size: 44px;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(var(--color-brand-600) / .9);
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
