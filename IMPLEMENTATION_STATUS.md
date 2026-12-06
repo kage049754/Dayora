@@ -30,6 +30,13 @@ Last updated: 2026-12-07
 - Added regression tests for modal focus behavior, schedule action names and onboarding palette state. CI run #165 passed 80 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build, static APK verification and artifact upload.
 - Physical TalkBack, screen-reader navigation, contrast review and device interaction checks remain outstanding.
 
+## SQLite/filesystem backup restore integration tests (2026-12-07)
+- Added `test_backup_restore_sqlite.py`, which extracts the real `tasks`, `timetable_images` and `monthly_budgets` table DDL from `initializeDatabase.ts`, then runs restore scenarios against a temporary on-disk SQLite database and media directory.
+- Failure case injects a monthly-budget CHECK constraint error after deletes/inserts begin; verifies the transaction restores the original rows, old media remains, and staged media is removed.
+- Success case commits restored rows, removes old media only after commit, closes/reopens the database, and verifies restored data persists and new media remains.
+- CI run [#176](https://github.com/kage049754/Dayora/actions/runs/47679465534) passed 82 Node tests and 14 Python/SQLite tests, typecheck, lint, production build, Android APK build and static APK verification. This is host-side SQLite/filesystem integration; real Capacitor plugin/device verification remains open.
+- APK artifact: [run #176](https://github.com/kage049754/Dayora/actions/runs/47679465534/artifacts/16000521249), archive SHA-256 `f56176cda6a96133d9a2b97066aa249a49b6baae50d316b43bde1e81ae02ba7a`.
+
 ## Font-family runtime mapping (2026-12-07)
 - Added a shared `getFontStackForTheme` utility and use it in both App's global `--font-sans` update and ThemeScreen preview. This fixes the mismatch where saved names (`Plus Jakarta Sans`, `Inter`) were previously written as CSS families that did not match the actual Fontsource variable family names.
 - Extended `localFonts.test.mjs` to verify both global app and preview use the same bundled font stacks. Run #174 passed 82 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build and static APK verification.
@@ -41,9 +48,9 @@ Last updated: 2026-12-07
 - Main JavaScript entry chunk reduced from 636.51 KB to 343.36 KB (gzip 109.50 KB); the Vite 500 KB chunk warning is no longer emitted.
 
 ## Latest verified CI (2026-12-07)
-- Workflow [#174](https://github.com/kage049754/Dayora/actions/runs/47678432253), commit `a65629e3d01852ac7337647e505033bcb0cbd784`, passed both web and Android jobs.
-- 82 Node tests and 12 Python/SQLite tests passed. Typecheck, lint, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
-- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47678432253/artifacts/15999992303), archive SHA-256 `f8561a6a9d16d4742e26355fb9242f62dc00e07a7dd617a28ba87ba0e7f40b0b`.
+- Workflow [#176](https://github.com/kage049754/Dayora/actions/runs/47679465534), commit `917b25079a8404bce38752cd1ba4043f45dfc754`, passed both web and Android jobs.
+- 82 Node tests and 14 Python/SQLite tests passed. Typecheck, lint, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
+- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47679465534/artifacts/16000521249), archive SHA-256 `f56176cda6a96133d9a2b97066aa249a49b6baae50d316b43bde1e81ae02ba7a`.
 
 ## Latest implementation pass (2026-12-06)
 

@@ -24,7 +24,8 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [ ] Verify backup export/restore on a physical Android device, including cancellation, large files and restore rollback.
 - [x] Add malformed-backup validation tests and migration/constraint tests.
 - [x] Add deterministic failure-injection tests for media staging and atomic SQL batch commit/rollback orchestration; CI run #126 passed.
-- [ ] Add device-backed end-to-end database/filesystem restore and rollback tests with real Capacitor Filesystem and SQLite.
+- [x] Add SQLite/filesystem integration tests using the actual app table DDL, a temporary database and media directory; verify rollback, staged-file cleanup, commit, old-media cleanup and persistence after reopen (CI run #176 passed).
+- [ ] Add device-backed end-to-end restore/rollback tests using the real Capacitor Filesystem plugin and Android SQLite bridge.
 - [ ] Configure signed release builds using owner-controlled secrets; never commit a keystore.
 - [x] Add Android APK CI and inspect the generated debug APK artifact.
 
