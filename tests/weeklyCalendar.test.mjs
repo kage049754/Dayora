@@ -14,7 +14,7 @@ test('positions a timed item at the correct hour and duration', () => {
 
 test('clips items that begin before the visible grid', () => {
   assert.deepEqual(getTimeGridPosition('05:30', '07:00'), {
-    top: 0, height: 52, startLabel: '5:30 AM', endLabel: '7:00 AM',
+    top: 0, height: 52, startLabel: '6:00 AM', endLabel: '7:00 AM',
   });
 });
 
@@ -22,6 +22,7 @@ test('clips items that finish after the visible grid', () => {
   const item = getTimeGridPosition('21:00', '23:00');
   assert.equal(item?.top, 780);
   assert.equal(item?.height, 52);
+  assert.equal(item?.endLabel, '10:00 PM');
 });
 
 test('uses a one-hour default duration when no end time is provided', () => {

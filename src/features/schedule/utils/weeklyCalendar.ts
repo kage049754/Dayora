@@ -9,6 +9,12 @@ function toMinutes(value: string): number | null {
   return hours * 60 + minutes;
 }
 
+function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60) % 24;
+  const period = hours >= 12 ? 'PM' : 'AM';
+  return `${hours % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${period}`;
+}
+
 export interface TimeGridPosition {
   top: number;
   height: number;
@@ -19,9 +25,7 @@ export interface TimeGridPosition {
 export function formatCalendarTime(value: string): string {
   const minutes = toMinutes(value);
   if (minutes === null) return value;
-  const hours = Math.floor(minutes / 60);
-  const period = hours >= 12 ? 'PM' : 'AM';
-  return `${hours % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${period}`;
+  return formatMinutes(minutes);
 }
 
 /** Returns a clipped position for a timed item in the 6 AM–10 PM weekly grid. */
@@ -40,9 +44,7 @@ export function getTimeGridPosition(startTime: string, endTime?: string): TimeGr
   return {
     top: ((visibleStart - rangeStart) / 60) * TIME_GRID_HOUR_HEIGHT,
     height: Math.max(24, ((visibleEnd - visibleStart) / 60) * TIME_GRID_HOUR_HEIGHT),
-    startLabel: formatCalendarTime(startTime),
-    endLabel: endTime ? formatCalendarTime(endTime) : formatCalendarTime(
-      `${String(Math.floor((start + 60) / 60) % 24).padStart(2, '0')}:${String((start + 60) % 60).padStart(2, '0')}`
-    ),
+    startLabel: formatMinutes(visibleStart),
+    endLabel: formatMinutes(visibleEnd),
   };
 }
