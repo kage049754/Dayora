@@ -25,7 +25,10 @@ const backup = readFileSync(new URL('../src/database/backupService.ts', import.m
 test('core application source contains no direct network clients or remote API calls', () => {
   const fetchCalls = [...source.matchAll(/\bfetch\s*\(([^)]*)\)/g)].map((match) => match[1].trim());
   // The only fetch call reads a local Camera/Photo Picker webPath or Capacitor URI.
-  assert.deepEqual(fetchCalls, ['source.webPath ?? source.uri!']);
+  assert.equal(fetchCalls.length, 2);
+  assert.ok(fetchCalls.some((call) => call === 'source.webPath ?? source.uri!'));
+  assert.ok(fetchCalls.some((call) => call.startsWith('Capacitor.convertFileSrc(uri.uri')));
+  assert.doesNotMatch(source, /\bfetch\s*\(\s*['"`]https?:\/\//i);
   assert.doesNotMatch(source, /\bXMLHttpRequest\b|\bWebSocket\b|axios\s*\./);
   assert.doesNotMatch(source, /firebase|supabase/i);
   for (const dependency of ['firebase', '@supabase/supabase-js', 'axios']) {
