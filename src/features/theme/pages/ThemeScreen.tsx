@@ -11,6 +11,12 @@ const colors = [
 
 const fonts = ['Plus Jakarta Sans', 'Inter', 'System Font'];
 
+const fontFamilyForOption = (font: string) => {
+  if (font === 'Plus Jakarta Sans') return 'Plus Jakarta Sans Variable';
+  if (font === 'Inter') return 'Inter Variable';
+  return 'system-ui';
+};
+
 export default function ThemeScreen() {
   const navigate = useNavigate();
   const {
@@ -103,7 +109,7 @@ export default function ThemeScreen() {
                   ? 'bg-brand-600 text-white border-white ring-1'
                   : 'text-ink-900 hover:bg-brand-50/60 border-transparent'
               } border-[1px]`}
-              style={{ fontFamily: f === 'System Font' ? 'system-ui' : f }}
+              style={{ fontFamily: fontFamilyForOption(f) }}
             >
               {f}
             </button>
@@ -126,7 +132,7 @@ export default function ThemeScreen() {
             style={{
               backgroundColor: draftTheme.mode === 'dark' ? '#192720' : '#FFFFFF',
               color: draftTheme.mode === 'dark' ? '#EEF5F0' : '#183126',
-              fontFamily: draftTheme.fontFamily === 'System Font' ? 'system-ui' : draftTheme.fontFamily,
+              fontFamily: fontFamilyForOption(draftTheme.fontFamily),
             }}
           >
             <p className="mb-1 text-sm font-medium">Sample text</p>
