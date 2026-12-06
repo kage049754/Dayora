@@ -47,6 +47,11 @@ Last updated: 2026-12-07
 - APK artifact: [run #126](https://github.com/kage049754/Dayora/actions/runs/47672386384/artifacts/15996534019), archive SHA-256 `d965f8e9016b16b5a1c15fb84599dfabd513de372ec3b09a0fc8eaf28b782e8a`.
 - Remaining limitation: this is deterministic orchestration/adapter testing, not a full Android-backed Capacitor Filesystem + SQLite restore/rollback test. Physical-device testing remains outstanding.
 
+## Android dependency resolution resilience (2026-12-07)
+- Added a Google-hosted Maven Central mirror to both buildscript and application dependency repositories.
+- Android CI retries Gradle assembly with bounded backoff only when dependency downloads return HTTP 429; unrelated build failures still fail immediately.
+- CI run #133 passed the Android build, APK metadata/permission/ABI/signature checks and artifact upload after the change.
+
 ## Weekly calendar grid (2026-12-07)
 - Added an Agenda / Week grid switch to Schedule. The week grid shows seven date columns with a 6 AM–10 PM timeline, rotation-aware classes, recurring/one-time events, timed tasks and all-day due tasks.
 - Timed blocks are clipped to the visible time range and open the corresponding class/event/task editor when tapped. The grid scrolls horizontally on narrow screens.
