@@ -1,15 +1,15 @@
 ﻿import { RouterProvider } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { useDayflowStore } from '@/store/useDayflowStore';
-import CenteredModal from '@/components/modals/CenteredModal';
 import router from './router';
 import { setRestoredCameraResult } from '@/features/schedule/services/cameraRecovery';
 import { cleanupOrphanedTimetableImages } from '@/features/schedule/services/timetableImageStorage';
 import { cancelDayoraNotifications, syncDayoraNotifications } from '@/features/notifications/services/localNotificationService';
 import { syncDayoraWidget } from '@/features/widget/services/widgetService';
-import OnboardingExperience from '@/features/onboarding/OnboardingExperience';
+const CenteredModal = lazy(() => import('@/components/modals/CenteredModal'));
+const OnboardingExperience = lazy(() => import('@/features/onboarding/OnboardingExperience'));
 
 const brandPalettes: Record<string, Record<string, string>> = {
   '#1B6B50': {
@@ -168,8 +168,8 @@ const App: React.FC = () => {
   return (
     <>
       <RouterProvider router={router} />
-      <CenteredModal />
-      {databaseReady && <OnboardingExperience />}
+      <Suspense fallback={null}><CenteredModal /></Suspense>
+      {databaseReady && <Suspense fallback={null}><OnboardingExperience /></Suspense>}
     </>
   );
 };

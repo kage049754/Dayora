@@ -1,43 +1,32 @@
-import { createBrowserRouter } from 'react-router-dom';
+import type { ComponentType } from 'react';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import RootLayout from './RootLayout';
-import DashboardScreen from '@/features/dashboard/pages/DashboardScreen';
-import WalletScreen from '@/features/wallet/pages/WalletScreen';
-import { Navigate } from 'react-router-dom';
-import TasksScreen from '@/features/tasks/pages/TasksScreen';
-import ScheduleScreen from '@/features/schedule/pages/ScheduleScreen';
-import ClassScheduleScreen from '@/features/schedule/pages/ClassScheduleScreen';
-import ProfileScreen from '@/features/profile/pages/ProfileScreen';
-import SettingsScreen from '@/features/profile/pages/SettingsScreen';
-import ThemeScreen from '@/features/theme/pages/ThemeScreen';
-import SavedTimetablePicturesScreen from '@/features/schedule/pages/SavedTimetablePicturesScreen';
-import AddTimetablePictureScreen from '@/features/schedule/pages/AddTimetablePictureScreen';
-import TimetablePicturePreviewScreen from '@/features/schedule/pages/TimetablePicturePreviewScreen';
-import FullTimetablePictureScreen from '@/features/schedule/pages/FullTimetablePictureScreen';
-import SelectTimetableScanPictureScreen from '@/features/schedule/pages/SelectTimetableScanPictureScreen';
-import TimetableScanningScreen from '@/features/schedule/pages/TimetableScanningScreen';
-import TimetableScanReviewScreen from '@/features/schedule/pages/TimetableScanReviewScreen';
+
+const lazyScreen = (load: () => Promise<{ default: ComponentType }>) => async () => ({
+  Component: (await load()).default,
+});
 
 const router = createBrowserRouter([
   {
     path: '/',
     element: <RootLayout />,
     children: [
-      { index: true, element: <DashboardScreen /> },
-      { path: 'wallet', element: <WalletScreen /> },
+      { index: true, lazy: lazyScreen(() => import('@/features/dashboard/pages/DashboardScreen')) },
+      { path: 'wallet', lazy: lazyScreen(() => import('@/features/wallet/pages/WalletScreen')) },
       { path: 'savings', element: <Navigate to="/wallet" replace /> },
-      { path: 'tasks', element: <TasksScreen /> },
-      { path: 'schedule', element: <ScheduleScreen /> },
-      { path: 'schedule/classes', element: <ClassScheduleScreen /> },
-      { path: 'schedule/pictures', element: <SavedTimetablePicturesScreen /> },
-      { path: 'schedule/pictures/add', element: <AddTimetablePictureScreen /> },
-      { path: 'schedule/pictures/preview', element: <TimetablePicturePreviewScreen /> },
-      { path: 'schedule/pictures/:id', element: <FullTimetablePictureScreen /> },
-      { path: 'schedule/pictures/scan', element: <SelectTimetableScanPictureScreen /> },
-      { path: 'schedule/scanning/:imageId', element: <TimetableScanningScreen /> },
-      { path: 'schedule/scans/:scanId', element: <TimetableScanReviewScreen /> },
-      { path: 'profile', element: <ProfileScreen /> },
-      { path: 'settings', element: <SettingsScreen /> },
-      { path: 'theme', element: <ThemeScreen /> },
+      { path: 'tasks', lazy: lazyScreen(() => import('@/features/tasks/pages/TasksScreen')) },
+      { path: 'schedule', lazy: lazyScreen(() => import('@/features/schedule/pages/ScheduleScreen')) },
+      { path: 'schedule/classes', lazy: lazyScreen(() => import('@/features/schedule/pages/ClassScheduleScreen')) },
+      { path: 'schedule/pictures', lazy: lazyScreen(() => import('@/features/schedule/pages/SavedTimetablePicturesScreen')) },
+      { path: 'schedule/pictures/add', lazy: lazyScreen(() => import('@/features/schedule/pages/AddTimetablePictureScreen')) },
+      { path: 'schedule/pictures/preview', lazy: lazyScreen(() => import('@/features/schedule/pages/TimetablePicturePreviewScreen')) },
+      { path: 'schedule/pictures/:id', lazy: lazyScreen(() => import('@/features/schedule/pages/FullTimetablePictureScreen')) },
+      { path: 'schedule/pictures/scan', lazy: lazyScreen(() => import('@/features/schedule/pages/SelectTimetableScanPictureScreen')) },
+      { path: 'schedule/scanning/:imageId', lazy: lazyScreen(() => import('@/features/schedule/pages/TimetableScanningScreen')) },
+      { path: 'schedule/scans/:scanId', lazy: lazyScreen(() => import('@/features/schedule/pages/TimetableScanReviewScreen')) },
+      { path: 'profile', lazy: lazyScreen(() => import('@/features/profile/pages/ProfileScreen')) },
+      { path: 'settings', lazy: lazyScreen(() => import('@/features/profile/pages/SettingsScreen')) },
+      { path: 'theme', lazy: lazyScreen(() => import('@/features/theme/pages/ThemeScreen')) },
     ],
   },
 ]);
