@@ -35,8 +35,8 @@ class DatabaseMigrationSchemaTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
-    def test_schema_is_version_9_and_migrations_are_gated(self):
-        self.assertRegex(SOURCE, r"const DATABASE_VERSION = 9;")
+    def test_schema_is_version_10_and_migrations_are_gated(self):
+        self.assertRegex(SOURCE, r"const DATABASE_VERSION = 10;")
         self.assertRegex(SOURCE, r"if \(fromVersion < 7\)[\s\S]*?MIGRATION_SCHEMA\.tables\.monthly_budgets")
         self.assertIn('column: "recurrence_type"', SOURCE)
         self.assertIn('column: "recurrence_start_date"', SOURCE)

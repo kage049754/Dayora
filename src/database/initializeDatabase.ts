@@ -1,7 +1,7 @@
 import { CapacitorSQLite } from "@capacitor-community/sqlite";
 import { transaction } from "./connection";
 
-const DATABASE_VERSION = 9;
+const DATABASE_VERSION = 10;
 const DB_NAME = "dayflow_db";
 
 const MIGRATION_SCHEMA = {
@@ -138,6 +138,7 @@ const MIGRATION_SCHEMA = {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         type TEXT NOT NULL,
         title TEXT NOT NULL,
+        subtitle TEXT,
         timestamp TEXT NOT NULL,
         related_id INTEGER,
         activity_date TEXT,
@@ -239,6 +240,7 @@ async function runMigrations(fromVersion: number): Promise<void> {
 
 async function ensureCurrentColumns(_fromVersion = 0): Promise<void> {
   const additions: Array<{ table: string; column: string; definition: string }> = [
+    { table: "activity_log", column: "subtitle", definition: "TEXT" },
     { table: "tasks", column: "due_time", definition: "TEXT" },
     { table: "schedule_activities", column: "description", definition: "TEXT" },
     { table: "schedule_activities", column: "location", definition: "TEXT" },

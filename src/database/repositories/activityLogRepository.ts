@@ -1,53 +1,57 @@
 import { executeQuery } from "../connection";
 import { ActivityLog } from "../models";
+import { ACTIVITY_LOG_RETENTION_LIMIT, ACTIVITY_LOG_RETENTION_SQL } from "../activityLogPolicy";
 
-export async function recordActivity(entry: Omit<ActivityLog, "id" | "created_at">): Promise<ActivityLog> {
+type NewActivityLog = Pick<ActivityLog, "type" | "title" | "subtitle" | "related_id" | "activity_date">;
+
+export async function pruneActivityLog(): Promise<void> {
+  await executeQuery({ query: ACTIVITY_LOG_RETENTION_SQL, params: [ACTIVITY_LOG_RETENTION_LIMIT] });
+}
+
+export async function recordActivity(entry: NewActivityLog): Promise<ActivityLog> {
   const result = await executeQuery({
-    query: "INSERT INTO activity_log (type, title, timestamp, related_id, activity_date, created_at) VALUES (?, ?, datetime('now'), ?, ?, datetime('now'))",
-    params: [entry.type, entry.title, entry.related_id ?? null, entry.activity_date ?? new Date().toISOString().slice(0, 10)],
+    query: "INSERT INTO activity_log (type, title, subtitle, timestamp, related_id, activity_date, created_at) VALUES (?, ?, ?, datetime('now'), ?, ?, datetime('now'))",
+    params: [entry.type, entry.title, entry.subtitle ?? null, entry.related_id ?? null, entry.activity_date ?? new Date().toISOString().slice(0, 10)],
   });
   if (!result.lastId || !result.changes) throw new Error("Activity insert was not confirmed");
   const selected = await executeQuery({
-    query: "SELECT id, type, title, timestamp, related_id, activity_date, created_at FROM activity_log WHERE id = ?",
+    query: "SELECT id, type, title, subtitle, timestamp, related_id, activity_date, created_at FROM activity_log WHERE id = ?",
     params: [result.lastId],
   });
   const created = selected.results?.[0] as ActivityLog | undefined;
   if (!created) throw new Error("Inserted activity could not be read back");
+  await pruneActivityLog().catch((error) => console.warn("Activity log cleanup deferred", error));
   return created;
 }
 
 export async function getRecentActivities(limit: number = 10): Promise<ActivityLog[]> {
   const result: any = await executeQuery({
-    query: "SELECT id, type, title, timestamp, related_id, activity_date, created_at FROM activity_log ORDER BY timestamp DESC LIMIT ?",
-    params: [limit],
+    query: "SELECT id, type, title, subtitle, timestamp, related_id, activity_date, created_at FROM activity_log ORDER BY timestamp DESC, id DESC LIMIT ?",
+    params: [Math.max(1, Math.floor(limit))],
   });
-  const r = result?.results;
-  return r ? (r as ActivityLog[]) : [];
+  return result?.results ? result.results as ActivityLog[] : [];
 };
 
 export async function getHistoricalActivities(): Promise<ActivityLog[]> {
   const result: any = await executeQuery({
-    query: "SELECT id, type, title, timestamp, related_id, activity_date, created_at FROM activity_log ORDER BY created_at ASC",
+    query: "SELECT id, type, title, subtitle, timestamp, related_id, activity_date, created_at FROM activity_log ORDER BY created_at ASC, id ASC",
     params: [],
   });
-  const r = result?.results;
-  return r ? (r as ActivityLog[]) : [];
+  return result?.results ? result.results as ActivityLog[] : [];
 };
 
 export async function getActivitiesByType(type: string): Promise<ActivityLog[]> {
   const result: any = await executeQuery({
-    query: "SELECT id, type, title, timestamp, related_id, activity_date, created_at FROM activity_log WHERE type = ? ORDER BY timestamp DESC",
+    query: "SELECT id, type, title, subtitle, timestamp, related_id, activity_date, created_at FROM activity_log WHERE type = ? ORDER BY timestamp DESC, id DESC",
     params: [type],
   });
-  const r = result?.results;
-  return r ? (r as ActivityLog[]) : [];
+  return result?.results ? result.results as ActivityLog[] : [];
 };
 
 export async function getActivitiesByDateRange(startDate: string, endDate: string): Promise<ActivityLog[]> {
   const result: any = await executeQuery({
-    query: "SELECT id, type, title, timestamp, related_id, activity_date, created_at FROM activity_log WHERE activity_date BETWEEN ? AND ? ORDER BY created_at DESC",
+    query: "SELECT id, type, title, subtitle, timestamp, related_id, activity_date, created_at FROM activity_log WHERE activity_date BETWEEN ? AND ? ORDER BY created_at DESC, id DESC",
     params: [startDate, endDate],
   });
-  const r = result?.results;
-  return r ? (r as ActivityLog[]) : [];
+  return result?.results ? result.results as ActivityLog[] : [];
 };

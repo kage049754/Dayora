@@ -20,7 +20,8 @@ import {
 import {
   getAllClasses, createClass, updateClass, deleteClass,
 } from '@/database/repositories/classScheduleRepository';
-import { getRecentActivities, recordActivity } from '@/database/repositories/activityLogRepository';
+import { getRecentActivities, pruneActivityLog, recordActivity } from '@/database/repositories/activityLogRepository';
+import { formatActivityAmount } from '@/utils/activityFormatting';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 import { getTimetableImages } from '@/database/repositories/timetableImageRepository';
 import type { TimetableImage } from '@/database/models';
@@ -267,6 +268,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
           getPreference('notifications_enabled'),
           getPreference('rotation_anchor_date'),
         ]);
+        await pruneActivityLog().catch((error) => console.warn('Activity log cleanup deferred:', error));
         const activities = await getRecentActivities(50);
 
         const expenseItems: Expense[] = expenses.map((e) => ({
@@ -337,7 +339,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
           id: activity.id,
           type: activity.type as ActivityType,
           title: activity.title,
-          subtitle: activity.activity_date ?? '',
+          subtitle: activity.subtitle ?? activity.activity_date ?? '',
           createdAt: activity.timestamp,
         }));
 
@@ -401,7 +403,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         expenses: [expense, ...state.expenses],
         totalExpenses: state.totalExpenses + amountCentavos,
         activityLog: [
-          makeLogEntry('expense', `Logged expense: ${title.trim()}`, `₱${(amountPesos / 100).toLocaleString('en-PH')}`),
+          makeLogEntry('expense', `Logged expense: ${title.trim()}`, formatActivityAmount(amountPesos)),
           ...state.activityLog,
         ].slice(0, 50),
       }));
@@ -502,7 +504,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         savingsGoals: [goal, ...state.savingsGoals],
         totalSavings: state.totalSavings + goal.currentCentavos,
         activityLog: [
-          makeLogEntry('savings', `Created goal: ${title.trim()}`, `₱${(targetPesos / 100).toLocaleString('en-PH')} target`),
+          makeLogEntry('savings', `Created goal: ${title.trim()}`, formatActivityAmount(targetPesos, 'target')),
           ...state.activityLog,
         ].slice(0, 50),
       }));
@@ -531,7 +533,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         ),
         totalSavings: state.totalSavings + delta,
         activityLog: [
-          makeLogEntry('savings', `Updated goal: ${goal.title}`, `₱${(currentPesos / 100).toLocaleString('en-PH')} saved`),
+          makeLogEntry('savings', `Updated goal: ${goal.title}`, formatActivityAmount(currentPesos, 'saved')),
           ...state.activityLog,
         ].slice(0, 50),
       }));
@@ -1014,9 +1016,10 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
       const saved = await recordActivity({
         type,
         title,
+        subtitle,
         related_id: undefined,
         activity_date: new Date().toISOString().split('T')[0],
-      } as any);
+      });
       const activity: ActivityLogEntry = {
         id: saved.id,
         type,
@@ -1033,7 +1036,6 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         updated[localIndex] = activity;
         return { activityLog: updated };
       });
-      await refreshAfterMutation(() => get().loadFromDatabase(true));
     } catch (error) {
       console.error('Failed to log activity:', error);
     }

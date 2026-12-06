@@ -111,6 +111,7 @@ export interface ActivityLog {
   id: number;
   type: "expense" | "savings" | "task" | "schedule";
   title: string;
+  subtitle?: string | null;
   timestamp: string; // ISO format
   related_id?: number;
   activity_date?: string; // YYYY-MM-DD format

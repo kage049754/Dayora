@@ -25,6 +25,7 @@ export const TABLE_COLUMNS_V1 = {
 
 export const TABLE_COLUMNS_V2 = {
   ...TABLE_COLUMNS_V1,
+  activity_log: [...TABLE_COLUMNS_V1.activity_log, 'subtitle'],
   tasks: [...TABLE_COLUMNS_V1.tasks, 'recurrence_type', 'recurrence_start_date', 'recurrence_end_date'],
   schedule_activities: [...TABLE_COLUMNS_V1.schedule_activities, 'recurrence_type', 'recurrence_end_date'],
   class_schedule: [...TABLE_COLUMNS_V1.class_schedule, 'week_type'],
