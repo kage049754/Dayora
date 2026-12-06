@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw } from 'lucide-react';
 import { BenjuAvatar } from '@/components/ui/BrandAssets';
@@ -6,6 +6,8 @@ import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup } from '@/database/backupService';
 import { requestLocalNotificationPermission, sendTestNotification } from '@/features/notifications/services/localNotificationService';
 import { syncDayoraWidget } from '@/features/widget/services/widgetService';
+import { clearActivityLog, pruneActivityLog } from '@/database/repositories/activityLogRepository';
+import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
@@ -14,12 +16,53 @@ export default function SettingsScreen() {
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [notificationBusy, setNotificationBusy] = useState(false);
   const [widgetBusy, setWidgetBusy] = useState(false);
+  const [activityRetention, setActivityRetention] = useState('500');
+  const [activityBusy, setActivityBusy] = useState(false);
   const theme = useDayflowStore((state) => state.theme);
   const profileName = useDayflowStore((state) => state.profileName);
   const showToast = useDayflowStore((state) => state.showToast);
   const loadFromDatabase = useDayflowStore((state) => state.loadFromDatabase);
   const notificationsEnabled = useDayflowStore((state) => state.notificationsEnabled);
   const setNotificationsEnabled = useDayflowStore((state) => state.setNotificationsEnabled);
+
+  useEffect(() => {
+    let active = true;
+    void getPreference('activity_log_retention_limit').then(async (preference) => {
+      const saved = preference?.value ?? '500';
+      const parsed = Number(saved);
+      const safe = [100, 250, 500, 1000].includes(parsed) ? String(parsed) : '500';
+      if (active) setActivityRetention(safe);
+      if (saved !== safe) await savePreference('activity_log_retention_limit', safe);
+      await pruneActivityLog(Number(safe));
+    }).catch((error) => console.warn('Could not load activity history settings:', error));
+    return () => { active = false; };
+  }, []);
+
+  const updateActivityRetention = async (value: string) => {
+    if (![100, 250, 500, 1000].includes(Number(value))) return;
+    setActivityBusy(true);
+    try {
+      if (!await savePreference('activity_log_retention_limit', value)) throw new Error('Retention setting could not be saved.');
+      await pruneActivityLog(Number(value));
+      setActivityRetention(value);
+      showToast(`Activity history now keeps the latest ${Number(value).toLocaleString()} entries.`);
+    } catch (error) {
+      console.error('Unable to update activity history retention:', error);
+      showToast(error instanceof Error ? error.message : 'Could not update activity history settings.');
+    } finally { setActivityBusy(false); }
+  };
+
+  const clearHistory = async () => {
+    if (!window.confirm('Delete all activity history? This does not delete your classes, tasks, expenses, savings goals or events. This cannot be undone.')) return;
+    setActivityBusy(true);
+    try {
+      const removed = await clearActivityLog();
+      showToast(`${removed} activity history entr${removed === 1 ? 'y' : 'ies'} deleted.`);
+    } catch (error) {
+      console.error('Unable to clear activity history:', error);
+      showToast('Could not clear activity history.');
+    } finally { setActivityBusy(false); }
+  };
 
   const toggleNotifications = async () => {
     setNotificationBusy(true);
@@ -191,6 +234,19 @@ export default function SettingsScreen() {
           </div>
         </div>
         <p className="mt-2 px-1 text-[10px] leading-relaxed text-ink-500">Version 2 backups include timetable photos, OCR scan history and monthly budgets. Legacy version 1 backups restore core records only and leave those newer records unchanged. Restore replaces the records covered by the selected backup.</p>
+      </section>
+
+      <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-brand-50 text-brand-600"><Database className="h-5 w-5" /></span>
+          <div className="min-w-0 flex-1"><p className="text-[12px] font-bold text-ink-900">Activity history</p><p className="mt-1 text-[10px] text-ink-500">Automatically keeps only the newest entries.</p></div>
+        </div>
+        <label htmlFor="activity-retention" className="mt-3 block text-[10px] font-semibold text-ink-700">History limit</label>
+        <select id="activity-retention" value={activityRetention} disabled={activityBusy} onChange={(event) => void updateActivityRetention(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--app-border)] bg-[var(--surface-background)] px-3 text-[12px] text-ink-900 disabled:opacity-50">
+          <option value="100">100 entries</option><option value="250">250 entries</option><option value="500">500 entries</option><option value="1000">1,000 entries</option>
+        </select>
+        <button type="button" onClick={() => void clearHistory()} disabled={activityBusy} className="mt-3 min-h-[44px] w-full rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-bold text-red-700 disabled:opacity-50">Clear all activity history</button>
+        <p className="mt-2 text-[9px] leading-relaxed text-ink-500">Clearing history does not remove planner records. This action cannot be undone.</p>
       </section>
 
 
