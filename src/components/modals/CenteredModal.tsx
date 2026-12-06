@@ -40,6 +40,8 @@ export default function CenteredModal() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const modalOpenerRef = useRef<HTMLElement | null>(null);
+  const modalWasOpenRef = useRef(false);
   const isSubmittingRef = useRef(false);
   isSubmittingRef.current = isSubmitting;
   const [todayDateValue] = useState(getLocalDateInputValue);
@@ -57,11 +59,23 @@ export default function CenteredModal() {
   };
 
   useEffect(() => {
+    if (modalState !== 'closed') {
+      if (!modalWasOpenRef.current) {
+        modalOpenerRef.current = document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+        modalWasOpenRef.current = true;
+      }
+    } else if (modalWasOpenRef.current) {
+      if (modalOpenerRef.current?.isConnected) modalOpenerRef.current.focus();
+      modalOpenerRef.current = null;
+      modalWasOpenRef.current = false;
+    }
+  }, [modalState]);
+
+  useEffect(() => {
     if (modalState === 'closed') return;
 
-    const previouslyFocused = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
     const dialog = dialogRef.current;
     const getFocusableElements = () => Array.from(
       dialog?.querySelectorAll<HTMLElement>(
@@ -103,7 +117,6 @@ export default function CenteredModal() {
     return () => {
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener('keydown', handleDialogKeyDown);
-      if (previouslyFocused?.isConnected) previouslyFocused.focus();
     };
   }, [modalState, closeModal]);
 
