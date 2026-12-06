@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Dayora</string>
-    <string name="title_activity_main">Dayora</string>
+    <string name="app_name">DayFlow</string>
+    <string name="title_activity_main">DayFlow</string>
     <string name="package_name">com.dayflow.app</string>
     <string name="custom_url_scheme">com.dayflow.app</string>
-    <string name="dayora_widget_description">Dayora daily plan, budget and savings overview</string>
+    <string name="dayora_widget_description">DayFlow daily plan, budget and savings overview</string>
 </resources>
