@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Clock, Images, TableProperties } from 'lucide-react';
+import { CalendarDays, Clock, Images, TableProperties } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { occursOnDate } from '@/utils/recurrence';
 import { classMatchesRotationWeek, getRotationWeekType } from '@/utils/rotation';
+import { formatCalendarTime, getTimeGridPosition, TIME_GRID_END_HOUR, TIME_GRID_HEIGHT, TIME_GRID_HOUR_HEIGHT, TIME_GRID_START_HOUR } from '../utils/weeklyCalendar';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -38,6 +39,7 @@ export default function ScheduleScreen() {
 
   // Initialize selectedDate to today's local date (YYYY-MM-DD)
   const [selectedDate, setSelectedDate] = useState(todayStr);
+  const [viewMode, setViewMode] = useState<'agenda' | 'week'>('agenda');
 
   // Compute the 7-day week (Sun–Sat) containing selectedDate (local, no UTC)
   const getWeekStart = (dateStr: string) => {
@@ -90,6 +92,33 @@ export default function ScheduleScreen() {
     classMatchesRotationWeek(item.weekType ?? 'every', getRotationWeekType(parseLocalDateKey(day.full), rotationAnchorDate))
   )).map((day) => day.full);
   const dayItemDates = new Set([...recurringEventDates, ...classDates, ...tasks.map((task) => task.dueDate)].filter(Boolean));
+
+  const weeklyColumns = weekDays.map((day) => {
+    const date = parseLocalDateKey(day.full);
+    const rotationWeek = getRotationWeekType(date, rotationAnchorDate);
+    const dayClasses = classSchedule
+      .filter((item) => item.dayOfWeek === date.getDay() && classMatchesRotationWeek(item.weekType ?? 'every', rotationWeek))
+      .map((item) => ({
+        id: item.id, title: item.title, startTime: item.startTime, endTime: item.endTime,
+        kind: 'class' as const, location: item.room,
+      }));
+    const dayEvents = scheduleEvents
+      .filter((event) => occursOnDate(event.date, day.full, event.recurrenceType ?? 'none', event.recurrenceEndDate))
+      .map((event) => ({
+        id: event.id, title: event.title, startTime: event.time, endTime: event.endTime,
+        kind: 'event' as const, location: event.location,
+      }));
+    const dayTasks = tasks.filter((task) => task.dueDate === day.full);
+    const timedTasks = dayTasks.filter((task) => Boolean(task.dueTime)).map((task) => ({
+      id: task.id, title: task.title, startTime: task.dueTime as string, endTime: undefined,
+      kind: 'task' as const, location: '',
+    }));
+    return {
+      ...day,
+      tasks: dayTasks.filter((task) => !task.dueTime),
+      items: [...dayClasses, ...dayEvents, ...timedTasks].sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    };
+  });
 
   const goPrev = () =>
     setSelectedDate((prev) => {
@@ -216,6 +245,16 @@ export default function ScheduleScreen() {
         </div>
       </div>
 
+      <div className="mb-4 flex gap-2 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] p-1.5">
+        <button type="button" onClick={() => setViewMode('agenda')} aria-pressed={viewMode === 'agenda'} className={`min-h-10 flex-1 rounded-xl px-3 py-2 text-[11px] font-bold transition-colors ${viewMode === 'agenda' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-[var(--color-text-secondary)]'}`}>
+          <Clock className="mr-1.5 inline h-3.5 w-3.5" /> Agenda
+        </button>
+        <button type="button" onClick={() => setViewMode('week')} aria-pressed={viewMode === 'week'} className={`min-h-10 flex-1 rounded-xl px-3 py-2 text-[11px] font-bold transition-colors ${viewMode === 'week' ? 'bg-[var(--color-primary)] text-white shadow-sm' : 'text-[var(--color-text-secondary)]'}`}>
+          <CalendarDays className="mr-1.5 inline h-3.5 w-3.5" /> Week grid
+        </button>
+      </div>
+
+      {viewMode === 'agenda' ? (
       <div className="mb-4">
         <h2 className="text-[15px] font-bold text-[var(--color-text-primary)]">{headerDate}</h2>
         {agendaItems.length === 0 ? (
@@ -387,6 +426,69 @@ export default function ScheduleScreen() {
         )}
       </div>
 
+      ) : (
+        <section className="mb-5 rounded-[20px] border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] p-3">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[14px] font-extrabold text-[var(--color-text-primary)]">Weekly calendar</h2>
+              <p className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">6:00 AM – 10:00 PM · Scroll horizontally to see all days</p>
+            </div>
+            <span className="rounded-full bg-[var(--color-surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--color-text-secondary)]">{weeklyColumns.reduce((sum, day) => sum + day.items.length + day.tasks.length, 0)} items</span>
+          </div>
+          <div className="overflow-x-auto overscroll-x-contain">
+            <div className="min-w-[720px]">
+              <div className="grid grid-cols-[44px_repeat(7,minmax(88px,1fr))] gap-px">
+                <div className="flex items-end justify-center pb-2 text-[9px] font-semibold text-[var(--color-text-secondary)]">Day</div>
+                {weeklyColumns.map((day) => (
+                  <button key={day.full} type="button" onClick={() => setSelectedDate(day.full)} aria-pressed={selectedDate === day.full} className={`rounded-t-xl px-1 py-2 text-center ${selectedDate === day.full ? 'bg-[var(--color-surface-soft)]' : 'bg-[var(--color-surface-card)]'}`}>
+                    <span className="block text-[9px] font-semibold text-[var(--color-text-secondary)]">{day.day}</span>
+                    <span className="mt-0.5 block text-[13px] font-extrabold text-[var(--color-text-primary)]">{day.date}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-[44px_repeat(7,minmax(88px,1fr))] gap-px border-y border-[var(--color-border-subtle)] bg-[var(--color-surface-soft)]">
+                <div className="flex items-center justify-center text-[9px] font-bold text-[var(--color-text-secondary)]">Due</div>
+                {weeklyColumns.map((day) => (
+                  <div key={day.full + '-tasks'} className="min-h-10 space-y-1 bg-[var(--color-surface-card)] p-1">
+                    {day.tasks.length === 0 ? <span className="block py-1 text-center text-[9px] text-[var(--color-text-secondary)]">—</span> : day.tasks.map((task) => (
+                      <button key={task.id} type="button" onClick={() => { setSelectedDate(day.full); openModal('task', task.id, 'task'); }} className="block w-full truncate rounded-md bg-[#FFF2D8] px-1.5 py-1 text-left text-[9px] font-semibold text-[#805500]" title={task.title}>{task.title}</button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-[44px_repeat(7,minmax(88px,1fr))] gap-px">
+                <div className="relative" style={{ height: TIME_GRID_HEIGHT }}>
+                  {Array.from({ length: TIME_GRID_END_HOUR - TIME_GRID_START_HOUR }, (_, index) => TIME_GRID_START_HOUR + index).map((hour) => (
+                    <span key={hour} className="absolute right-1 -translate-y-1/2 text-[9px] font-medium tabular-nums text-[var(--color-text-secondary)]" style={{ top: (hour - TIME_GRID_START_HOUR) * TIME_GRID_HOUR_HEIGHT }}>{formatCalendarTime(`${String(hour).padStart(2, '0')}:00`).replace(':00', '')}</span>
+                  ))}
+                </div>
+                {weeklyColumns.map((day) => (
+                  <div key={day.full + '-grid'} className="relative border-l border-[var(--color-border-subtle)]" style={{ height: TIME_GRID_HEIGHT, backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 51px, var(--color-border-subtle) 51px, var(--color-border-subtle) 52px)' }}>
+                    {day.items.map((item) => {
+                      const position = getTimeGridPosition(item.startTime, item.endTime);
+                      if (!position) return null;
+                      const color = item.kind === 'class' ? 'border-[#B8D5C0] bg-[#EAF3EC] text-[#285A36]' : item.kind === 'event' ? 'border-[#D7C8F6] bg-[#F0EAFE] text-[#5B3D9A]' : 'border-[#EBD4A8] bg-[#FFF4DF] text-[#805500]';
+                      return (
+                        <button key={item.kind + '-' + item.id} type="button" onClick={() => { setSelectedDate(day.full); if (item.kind === 'class') navigate('/schedule/classes'); else if (item.kind === 'event') openModal('event', item.id, 'schedule'); else openModal('task', item.id, 'task'); }} className={`absolute z-10 left-[3%] w-[94%] overflow-hidden rounded-md border px-1 py-1 text-left shadow-sm ${color}`} style={{ top: position.top, height: position.height }} title={item.title}>
+                          <span className="block truncate text-[9px] font-extrabold leading-tight">{item.title}</span>
+                          <span className="mt-0.5 block truncate text-[8px] font-medium opacity-80">{position.startLabel}{position.height >= 48 ? `–${position.endLabel}` : ''}</span>
+                          {item.location && position.height >= 68 && <span className="block truncate text-[8px] opacity-75">{item.location}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-3 text-[9px] font-semibold text-[var(--color-text-secondary)]">
+            <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-[#B8D5C0]" /> Classes</span>
+            <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-[#D7C8F6]" /> Events</span>
+            <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-[#EBD4A8]" /> Timed tasks</span>
+            <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-[#FFF4DF]" /> Due tasks</span>
+          </div>
+        </section>
+      )}
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-[15px] font-bold text-[var(--color-text-primary)]">Upcoming Events</h2>
