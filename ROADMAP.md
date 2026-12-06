@@ -6,6 +6,8 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Establish the forest-green / warm-paper design system, shared cards and surfaces, responsive spacing, light/dark mode surfaces, focus styles, tap feedback and reduced-motion behavior.
 - [x] Expose Home, Schedule, Tasks, Wallet and Savings in primary navigation; add shared create, global search and Settings actions.
 - [x] Add the Dayora app mark in SVG, Android adaptive launcher resources and browser favicon.
+- [x] Add first-launch onboarding with app/offline explanation, local display-name profile setup, appearance choice and optional contextual permission guidance.
+- [x] Make Home schedule-first and combine classes, events and due tasks in the selected seven-day agenda; keep Add Class available on occupied weekdays.
 - [x] Add a native Android home-screen widget showing the next class or today's class/task counts, monthly spend and budget remainder, and savings progress.
 - [x] Refresh the widget after planner state changes and monthly budget edits; make tapping it open Dayora.
 - [x] Add a test reminder action to Settings; retain local task, event and class notifications and reboot rescheduling.
@@ -40,7 +42,8 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [ ] Complete accessibility labels, contrast, touch-target and screen-reader verification (initial focus/tap improvements are implemented).
 - [x] Add a valid SVG favicon; bundle configured fonts locally (still pending).
 - [ ] Add activity-log retention and cleanup controls.
-- [ ] Add richer task details and a weekly calendar grid.
+- [x] Improve task details and editing: descriptions, due date/time, priority, recurrence, readable metadata, search across notes, and accessible completion/edit/delete actions.
+- [ ] Add a dedicated weekly calendar grid.
 
 ## Deferred by design
 - No required account, backend, cloud sync, paid API or subscription dependency.
