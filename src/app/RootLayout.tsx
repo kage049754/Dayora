@@ -7,7 +7,7 @@ import { ApplicationHeader } from '@/components/layout/ApplicationHeader';
 export default function RootLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const showApplicationHeader = ['/', '/wallet', '/savings', '/tasks', '/schedule', '/settings'].includes(location.pathname);
+  const showApplicationHeader = ['/', '/wallet', '/tasks', '/schedule', '/settings'].includes(location.pathname);
 
   const toastMessage = useDayflowStore((state) => state.toastMessage);
   const toastVisible = useDayflowStore((state) => state.toastVisible);
@@ -22,7 +22,6 @@ export default function RootLayout() {
           centerBranding={false}
           onAddNew={() => {
             if (location.pathname === '/wallet') openModal('expense');
-            else if (location.pathname === '/savings') openModal('savings');
             else if (location.pathname === '/tasks') openModal('task');
             else if (location.pathname === '/schedule') openModal('event');
             else openModal('menu');
@@ -37,7 +36,6 @@ export default function RootLayout() {
           const pathMap: Record<string, string> = {
             home: '/',
             wallet: '/wallet',
-            savings: '/savings',
             tasks: '/tasks',
             schedule: '/schedule',
           };
