@@ -19,6 +19,9 @@ The Node built-in test runner is invoked through npm run test.
 - tests/weeklyCalendar.test.mjs: time-grid positioning, range clipping, default event duration and 12-hour time formatting.
 - tests/accessibilityStyles.test.mjs: 44px labelled-control/form targets, visible keyboard focus and forced-colors fallback.
 - tests/localFonts.test.mjs: pinned Fontsource versions/integrity/licensing, local CSS imports, bundled font-family mappings and absence of remote Google Fonts requests.
+- tests/modalAccessibility.test.mjs: initial dialog focus, focus restoration, keyboard trap and Escape behavior while saving.
+- tests/scheduleAccessibility.test.mjs: item-specific action names and date/item context in agenda and week grid.
+- tests/onboardingAccessibility.test.mjs: selected accent palette exposes aria-pressed state.
 - tests/budgetCalculations.test.mjs: month/category totals, remaining amounts, no-limit state, over-budget state and invalid inputs.
 
 ### Python/SQLite tests
@@ -31,9 +34,9 @@ The Python standard-library test suite uses an in-memory SQLite database.
 ## GitHub Actions
 Dayora CI runs Node tests, Python tests, typecheck, lint, Vite production build, Capacitor Android sync and Android debug APK build. It verifies APK metadata, permissions, supported ABIs and debug signature, then uploads web, audit and APK artifacts.
 
-Latest passing workflow: https://github.com/kage049754/Dayora/actions/runs/47675192158
+Latest passing workflow: https://github.com/kage049754/Dayora/actions/runs/47675616176
 
-Run #151 passed both jobs on commit 55dd6e8782a4955c86aa2ce16a576f8eea4f0d98: 75 Node tests, 12 Python/SQLite tests, typecheck, lint with zero warnings, production build, Android APK build, APK verification and artifact upload. Android debug APK artifact: https://github.com/kage049754/Dayora/actions/runs/47675192158/artifacts/15997749950
+Run #165 passed both jobs on commit a38e595fd31aa11df5bf9eeb453a743c1f05571b: 80 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build, APK verification and artifact upload. Android debug APK artifact: https://github.com/kage049754/Dayora/actions/runs/47675616176/artifacts/15998763261
 
 A passing CI build is not a substitute for installing and testing the APK on an Android device. CI uses a debug signing key; stable production signing and in-place upgrade compatibility are not configured.
 

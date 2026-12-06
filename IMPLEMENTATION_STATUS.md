@@ -24,10 +24,16 @@ Last updated: 2026-12-07
 - Final module polish updates Wallet category visualization, timetable timeline indicators, timetable photo/OCR wording and empty-state accents to follow the Dayora brand and selected color theme.
 - Physical-device verification is not complete: widget placement/resizing/tap, actual notification delivery, launcher icon rendering, TalkBack and full-screen interaction coverage still require a phone test.
 
+## Modal and schedule accessibility baseline (2026-12-07)
+- Schedule date selectors, agenda actions and week-grid items now expose item/date-specific accessible names. Onboarding accent choices expose the selected state through `aria-pressed`.
+- Modal dialogs move focus inside when opened, trap Tab/Shift+Tab, close on Escape when not saving, and restore focus to the original opener after close or edit-mode transitions.
+- Added regression tests for modal focus behavior, schedule action names and onboarding palette state. CI run #165 passed 80 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build, static APK verification and artifact upload.
+- Physical TalkBack, screen-reader navigation, contrast review and device interaction checks remain outstanding.
+
 ## Latest verified CI (2026-12-07)
-- Workflow [#151](https://github.com/kage049754/Dayora/actions/runs/47675192158), commit `55dd6e8782a4955c86aa2ce16a576f8eea4f0d98`, passed both web and Android jobs.
-- 75 Node tests and 12 Python/SQLite tests passed. Typecheck, lint with zero warnings, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
-- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47675192158/artifacts/15997749950), archive SHA-256 `3afffe012550a6856c90fdc87212d85fe9f7e3bc013c314d41b8c3f9ffa3b9fb`.
+- Workflow [#165](https://github.com/kage049754/Dayora/actions/runs/47675616176), commit `a38e595fd31aa11df5bf9eeb453a743c1f05571b`, passed both web and Android jobs.
+- 80 Node tests and 12 Python/SQLite tests passed. Typecheck, lint, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
+- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47675616176/artifacts/15998763261), archive SHA-256 `c6e3e4a2d48359d50ee64eb71351cbbac4f513e4566ba6b7f12958281a0d05b1`.
 
 ## Latest implementation pass (2026-12-06)
 

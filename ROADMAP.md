@@ -13,7 +13,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Add a test reminder action to Settings; retain local task, event and class notifications and reboot rescheduling.
 - [x] Finish module-level theme polish: dynamic Wallet category colors, schedule timeline accents, timetable/OCR Dayora wording and consistent themed empty states.
 - [ ] Verify widget placement, resize, launcher appearance, tap-to-open, notification delivery and visual layout on the physical Android device.
-- [ ] Complete TalkBack review and interaction audit across modals, menus, forms, filters and validation states.
+- [x] Add baseline modal focus management, Tab/Shift+Tab trapping, Escape handling and focus restoration; add item-specific accessible names for schedule actions and selected onboarding palette state (CI run #165 passed).\n- [ ] Complete TalkBack review and interaction audit across modals, menus, forms, filters and validation states.
 
 ## Critical
 - [x] Isolate changes on a separate improvement branch.
