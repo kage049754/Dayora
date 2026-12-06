@@ -2,7 +2,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import RootLayout from './RootLayout';
 import DashboardScreen from '@/features/dashboard/pages/DashboardScreen';
 import WalletScreen from '@/features/wallet/pages/WalletScreen';
-import SavingsScreen from '@/features/savings/pages/SavingsScreen';
+import { Navigate } from 'react-router-dom';
 import TasksScreen from '@/features/tasks/pages/TasksScreen';
 import ScheduleScreen from '@/features/schedule/pages/ScheduleScreen';
 import ClassScheduleScreen from '@/features/schedule/pages/ClassScheduleScreen';
@@ -24,7 +24,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardScreen /> },
       { path: 'wallet', element: <WalletScreen /> },
-      { path: 'savings', element: <SavingsScreen /> },
+      { path: 'savings', element: <Navigate to="/wallet" replace /> },
       { path: 'tasks', element: <TasksScreen /> },
       { path: 'schedule', element: <ScheduleScreen /> },
       { path: 'schedule/classes', element: <ClassScheduleScreen /> },
