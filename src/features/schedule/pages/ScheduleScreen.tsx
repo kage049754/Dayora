@@ -224,7 +224,7 @@ export default function ScheduleScreen() {
               <button
                 key={d.full}
                 onClick={() => setSelectedDate(d.full)}
-                className={`flex flex-col items-center justify-center py-2 px-1 rounded-[14px] transition-all ${
+                aria-label={`Select ${d.full}${hasItem ? ", has scheduled items" : ", no scheduled items"}`}\n                aria-pressed={active}\n                className={`flex flex-col items-center justify-center py-2 px-1 rounded-[14px] transition-all ${
                   active
                     ? 'bg-[var(--color-primary)] text-white'
                     : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-soft)]'
@@ -337,7 +337,7 @@ export default function ScheduleScreen() {
                                 ? 'bg-brand-50 text-brand-600'
                                 : 'bg-[#ECE7FD] text-brand-600 hover:bg-brand-100/60'
                             }`}
-                            aria-label={item.completed ? 'Reopen task' : 'Complete task'}
+                            aria-label={item.completed ? `Reopen ${item.title}` : `Complete ${item.title}`}
                           >
                             {item.completed ? (
                               <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
@@ -355,7 +355,7 @@ export default function ScheduleScreen() {
                               openModal('task', item.id, 'task');
                             }}
                             className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center hover:bg-brand-100/60 transition-colors"
-                            aria-label="Edit task"
+                            aria-label={`Edit ${item.title}`}
                           >
                             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
@@ -370,7 +370,7 @@ export default function ScheduleScreen() {
                               }
                             }}
                             className="w-11 h-11 rounded-xl bg-[#FCE7EE] text-[#E11D48] flex items-center justify-center hover:bg-[#FDE3E8] transition-colors"
-                            aria-label="Delete task"
+                            aria-label={`Delete ${item.title}`}
                           >
                             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
@@ -384,7 +384,7 @@ export default function ScheduleScreen() {
                             navigate('/schedule/classes');
                           }}
                           className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center hover:bg-brand-100/60 transition-colors"
-                          aria-label="Open class timetable"
+                          aria-label={`Open class timetable for ${item.title}`}
                         >
                           <TableProperties className="w-4 h-4" />
                         </button>
@@ -396,7 +396,7 @@ export default function ScheduleScreen() {
                               openModal('event', item.id, 'schedule');
                             }}
                             className="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center hover:bg-brand-100/60 transition-colors"
-                            aria-label="Edit event"
+                            aria-label={`Edit ${item.title}`}
                           >
                             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
@@ -409,7 +409,7 @@ export default function ScheduleScreen() {
                               handleDelete(item.id);
                             }}
                             className="w-11 h-11 rounded-xl bg-[#FCE7EE] text-[#E11D48] flex items-center justify-center hover:bg-[#FDE3E8] transition-colors"
-                            aria-label="Delete event"
+                            aria-label={`Delete ${item.title}`}
                           >
                             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                               <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
@@ -440,7 +440,7 @@ export default function ScheduleScreen() {
               <div className="grid grid-cols-[44px_repeat(7,minmax(88px,1fr))] gap-px">
                 <div className="flex items-end justify-center pb-2 text-[9px] font-semibold text-[var(--color-text-secondary)]">Day</div>
                 {weeklyColumns.map((day) => (
-                  <button key={day.full} type="button" onClick={() => setSelectedDate(day.full)} aria-pressed={selectedDate === day.full} className={`rounded-t-xl px-1 py-2 text-center ${selectedDate === day.full ? 'bg-[var(--color-surface-soft)]' : 'bg-[var(--color-surface-card)]'}`}>
+                  <button key={day.full} type="button" onClick={() => setSelectedDate(day.full)} aria-pressed={selectedDate === day.full} aria-label={`Select ${day.full}`} className={`rounded-t-xl px-1 py-2 text-center ${selectedDate === day.full ? 'bg-[var(--color-surface-soft)]' : 'bg-[var(--color-surface-card)]'}`}>
                     <span className="block text-[9px] font-semibold text-[var(--color-text-secondary)]">{day.day}</span>
                     <span className="mt-0.5 block text-[13px] font-extrabold text-[var(--color-text-primary)]">{day.date}</span>
                   </button>
@@ -451,7 +451,7 @@ export default function ScheduleScreen() {
                 {weeklyColumns.map((day) => (
                   <div key={day.full + '-tasks'} className="min-h-10 space-y-1 bg-[var(--color-surface-card)] p-1">
                     {day.tasks.length === 0 ? <span className="block py-1 text-center text-[9px] text-[var(--color-text-secondary)]">—</span> : day.tasks.map((task) => (
-                      <button key={task.id} type="button" onClick={() => { setSelectedDate(day.full); openModal('task', task.id, 'task'); }} className="block w-full truncate rounded-md bg-[#FFF2D8] px-1.5 py-1 text-left text-[9px] font-semibold text-[#805500]" title={task.title}>{task.title}</button>
+                      <button key={task.id} type="button" onClick={() => { setSelectedDate(day.full); openModal('task', task.id, 'task'); }} className="block w-full truncate rounded-md bg-[#FFF2D8] px-1.5 py-1 text-left text-[9px] font-semibold text-[#805500]" aria-label={`Open task ${task.title}, due ${day.full}`} title={task.title}>{task.title}</button>
                     ))}
                   </div>
                 ))}
@@ -469,7 +469,7 @@ export default function ScheduleScreen() {
                       if (!position) return null;
                       const color = item.kind === 'class' ? 'border-[#B8D5C0] bg-[#EAF3EC] text-[#285A36]' : item.kind === 'event' ? 'border-[#D7C8F6] bg-[#F0EAFE] text-[#5B3D9A]' : 'border-[#EBD4A8] bg-[#FFF4DF] text-[#805500]';
                       return (
-                        <button key={item.kind + '-' + item.id} type="button" onClick={() => { setSelectedDate(day.full); if (item.kind === 'class') navigate('/schedule/classes'); else if (item.kind === 'event') openModal('event', item.id, 'schedule'); else openModal('task', item.id, 'task'); }} className={`absolute z-10 left-[3%] w-[94%] overflow-hidden rounded-md border px-1 py-1 text-left shadow-sm ${color}`} style={{ top: position.top, height: position.height }} title={item.title}>
+                        <button key={item.kind + '-' + item.id} type="button" onClick={() => { setSelectedDate(day.full); if (item.kind === 'class') navigate('/schedule/classes'); else if (item.kind === 'event') openModal('event', item.id, 'schedule'); else openModal('task', item.id, 'task'); }} className={`absolute z-10 left-[3%] w-[94%] overflow-hidden rounded-md border px-1 py-1 text-left shadow-sm ${color}`} style={{ top: position.top, height: position.height }} aria-label={`Open ${item.kind} ${item.title}, ${day.full}, ${position.startLabel}${position.endLabel ? ` to ${position.endLabel}` : ""}`} title={item.title}>
                           <span className="block truncate text-[9px] font-extrabold leading-tight">{item.title}</span>
                           <span className="mt-0.5 block truncate text-[8px] font-medium opacity-80">{position.startLabel}{position.height >= 48 ? `–${position.endLabel}` : ''}</span>
                           {item.location && position.height >= 68 && <span className="block truncate text-[8px] opacity-75">{item.location}</span>}
