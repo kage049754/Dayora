@@ -10,7 +10,7 @@ Dayora combines daily planning, expense tracking, savings goals, tasks, schedule
 - Independent copy of Dayflow; upstream repository is untouched.
 - Active branch: dayora/critical-high-improvements.
 - No production release has been published.
-- Latest successful CI: [run #133](https://github.com/kage049754/Dayora/actions/runs/47673595369) — weekly calendar grid, atomic restore tests and Android dependency mirror/retry.
+- Latest successful CI: [run #151](https://github.com/kage049754/Dayora/actions/runs/47675192158) — offline font bundles, accessibility baseline and weekly calendar grid.
 
 ## Features
 - Dashboard summary: today's classes (including active Week A/B), tasks due today, monthly spending and remaining budget, and savings-goal progress.
@@ -30,7 +30,8 @@ Backup v2 validates image MIME types, file sizes, base64 length, metadata associ
 
 ## Technology
 - React 19, TypeScript, Vite 8, React Router 7, Zustand 5.
-- Tailwind CSS 3.4.17, Lucide React, Recharts.\n- Locally bundled Plus Jakarta Sans and Inter variable fonts (SIL Open Font License 1.1); no runtime Google Fonts request.
+- Tailwind CSS 3.4.17, Lucide React, Recharts.
+- Locally bundled Plus Jakarta Sans and Inter variable fonts (SIL Open Font License 1.1); no runtime Google Fonts request.
 - Capacitor 8, SQLite, Google ML Kit OCR.
 - Gradle and Android Gradle Plugin 8.13.
 
@@ -56,15 +57,15 @@ For Android:
     npx cap sync android
     gradle assembleDebug
 
-The automated suite currently has 69 Node tests and 12 Python/SQLite tests, including failure-injection coverage for staged backup media, atomic SQL batches and weekly calendar time positioning. It does not yet exercise real Capacitor Filesystem operations or full database restore rollback. See TESTING.md.
+The automated suite currently has 75 Node tests and 12 Python/SQLite tests, including failure-injection coverage for staged backup media, atomic SQL batches and weekly calendar time positioning. It does not yet exercise real Capacitor Filesystem operations or full database restore rollback. See TESTING.md.
 
 ## Latest verified build
-- Workflow: https://github.com/kage049754/Dayora/actions/runs/47673595369
-- Commit: `93959f52f43adf96fabe7e7aeaa6c6526a7b6054`
-- Android APK artifact: https://github.com/kage049754/Dayora/actions/runs/47673595369/artifacts/15997952967
-- Both CI jobs passed: 69 Node tests, 12 Python/SQLite tests, TypeScript, lint, production web build, Android debug APK assembly, APK metadata/permissions/ABI/signature verification and artifact upload.
-- APK artifact archive SHA-256: `4b2eada66d9730a3a12cef0ed217435a2237b46dc7bf36cfcb2e83519d146855`.
-- Android package: `com.dayflow.app`, version 1.0.8 / versionCode 9, minSdk 24 / targetSdk 36; CI verifies all four supported ABIs and APK Signature Scheme v2.
+- Workflow: https://github.com/kage049754/Dayora/actions/runs/47675192158
+- Commit: `55dd6e8782a4955c86aa2ce16a576f8eea4f0d98`
+- Android APK artifact: https://github.com/kage049754/Dayora/actions/runs/47675192158/artifacts/15997749950
+- Both CI jobs passed: 75 Node tests, 12 Python/SQLite tests, TypeScript, lint (0 warnings), production web build, Android debug APK assembly, APK metadata/permissions/ABI/signature verification and artifact upload.
+- APK artifact archive SHA-256: `3afffe012550a6856c90fdc87212d85fe9f7e3bc013c314d41b8c3f9ffa3b9fb`.
+- Android package: `com.dayflow.app`, version 1.0.8 / versionCode 9, minSdk 24 / targetSdk 36; CI verifies supported ABIs and APK Signature Scheme v2.
 - The Android display name is DayFlow. This is a debug-signed APK; physical-device runtime testing and production signing remain outstanding.
 
 ## Signing

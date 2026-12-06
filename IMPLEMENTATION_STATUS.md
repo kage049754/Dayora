@@ -25,9 +25,9 @@ Last updated: 2026-12-07
 - Physical-device verification is not complete: widget placement/resizing/tap, actual notification delivery, launcher icon rendering, TalkBack and full-screen interaction coverage still require a phone test.
 
 ## Latest verified CI (2026-12-07)
-- Workflow [#133](https://github.com/kage049754/Dayora/actions/runs/47673595369), commit `93959f52f43adf96fabe7e7aeaa6c6526a7b6054`, passed both web and Android jobs.
-- 69 Node tests and 12 Python/SQLite tests passed. Typecheck, lint, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
-- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47673595369/artifacts/15997952967), archive SHA-256 `4b2eada66d9730a3a12cef0ed217435a2237b46dc7bf36cfcb2e83519d146855`.
+- Workflow [#151](https://github.com/kage049754/Dayora/actions/runs/47675192158), commit `55dd6e8782a4955c86aa2ce16a576f8eea4f0d98`, passed both web and Android jobs.
+- 75 Node tests and 12 Python/SQLite tests passed. Typecheck, lint with zero warnings, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
+- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47675192158/artifacts/15997749950), archive SHA-256 `3afffe012550a6856c90fdc87212d85fe9f7e3bc013c314d41b8c3f9ffa3b9fb`.
 
 ## Latest implementation pass (2026-12-06)
 
@@ -99,7 +99,19 @@ Last updated: 2026-12-07
 - Android artifact ID 15807217392 (37,233,573 bytes); ZIP SHA-256 e295d28f2acf956525dab64fb7cd304a4d2914b32d175c65114ecef5511fd721; extracted APK SHA-256 1aae8b3f4db1f48d0110073c206fdd42ebfa5026fb4063bd8562eb7254c4ddfa.
 - Earlier runs 35, 39, 43 and 44 also passed their recorded checks; see their linked Actions runs in the repository history.
 
-## Accessibility baseline update (2026-12-07)\n- Commit `df5ceb2d9a27dc0a536d91841df5d2de708bd897` adds 44px minimum inline/block dimensions for aria-labelled icon buttons and role=button controls, plus 44px minimum height for text inputs, selects and textareas. Added a high-visibility `:focus-visible` outline and forced-colors fallback.\n- CI run [#137](https://github.com/kage049754/Dayora/actions/runs/47674570433) passed both jobs: Node tests, Python/SQLite tests, typecheck, lint, production build, Android Gradle debug APK build, APK metadata/permissions/ABI/signature verification and artifact upload. APK artifact ID `15998461653`, archive SHA-256 `865fc15c1d927df4672072c1b00c2d408adf1fda20701dde8d016730e1abcecb`.\n- This is a baseline improvement, not a completed WCAG audit. TalkBack, contrast review and physical-device touch verification remain open.\n\n## Locally bundled fonts (implementation pending CI verification)\n- Added Fontsource variable packages for Plus Jakarta Sans and Inter, both pinned to 5.3.0 and distributed under SIL Open Font License 1.1. The variable weight CSS is imported by the app entry point, so Vite bundles font assets into the web build and Android APK rather than requesting remote font services.\n- Theme selection now maps the existing Plus Jakarta Sans and Inter options to their bundled variable font family names; System Font remains the OS-native fallback.\n- CI validation for this change is pending; do not treat the bundled-font milestone as verified until npm ci, production build and Android APK checks pass.\n\n## Verification boundaries
+## Accessibility baseline update (2026-12-07)
+- Commit `df5ceb2d9a27dc0a536d91841df5d2de708bd897` adds 44px minimum inline/block dimensions for aria-labelled icon buttons and role=button controls, plus 44px minimum height for text inputs, selects and textareas. Added a high-visibility `:focus-visible` outline and forced-colors fallback.
+- CI run [#137](https://github.com/kage049754/Dayora/actions/runs/47674570433) passed both jobs. Regression tests for these CSS rules are included in run #151.
+- This is a baseline improvement, not a completed WCAG audit. TalkBack, contrast review and physical-device touch verification remain open.
+
+## Locally bundled fonts (verified 2026-12-07)
+- Added Fontsource variable packages for Plus Jakarta Sans and Inter, both pinned to 5.3.0 and distributed under SIL Open Font License 1.1. Their variable-weight CSS is imported by the app entry point so Vite bundles the font files into the web build and Capacitor APK without remote font requests.
+- Theme selection maps Plus Jakarta Sans and Inter to their bundled variable family names; System Font remains the OS-native fallback.
+- Added regression tests for pinned versions, package-lock integrity, OFL license metadata, local imports and theme-family mappings.
+- CI run [#151](https://github.com/kage049754/Dayora/actions/runs/47675192158) passed 75 Node tests, 12 Python/SQLite tests, typecheck, lint with zero warnings, production build, Android APK build, APK verification and artifact upload.
+- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47675192158/artifacts/15997749950), archive SHA-256 `3afffe012550a6856c90fdc87212d85fe9f7e3bc013c314d41b8c3f9ffa3b9fb`.
+
+## Verification boundaries
 - CI confirms automated tests, typecheck, lint, web build, Android debug build, APK package/permission/ABI metadata and debug signature verification.
 - Tests do not exercise real Capacitor Filesystem operations or a full SQLite backup-restore transaction/rollback.
 - No emulator or physical-device install/runtime test has been performed.
