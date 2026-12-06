@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { useDayflowStore } from '@/store/useDayflowStore';
+import { getFontStackForTheme } from '@/utils/fontStack';
 import router from './router';
 import { setRestoredCameraResult } from '@/features/schedule/services/cameraRecovery';
 import { cleanupOrphanedTimetableImages } from '@/features/schedule/services/timetableImageStorage';
@@ -76,9 +77,7 @@ const App: React.FC = () => {
       root.style.setProperty(`--color-brand-${shade}`, toRgbChannels(color));
     });
 
-    const fontStack = theme.fontFamily === 'System Font'
-      ? 'system-ui, sans-serif'
-      : `'${theme.fontFamily}', 'Inter', sans-serif`;
+    const fontStack = getFontStackForTheme(theme.fontFamily);
     root.style.setProperty('--font-sans', fontStack);
   }, [theme.mode, theme.primaryColor, theme.fontFamily]);
 

@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useDayflowStore } from '@/store/useDayflowStore';
+import { getFontStackForTheme } from '@/utils/fontStack';
 
 const colors = [
   { name: 'Forest', value: '#1B6B50', color: '#1B6B50' },
@@ -11,11 +12,7 @@ const colors = [
 
 const fonts = ['Plus Jakarta Sans', 'Inter', 'System Font'];
 
-const fontFamilyForOption = (font: string) => {
-  if (font === 'Plus Jakarta Sans') return 'Plus Jakarta Sans Variable';
-  if (font === 'Inter') return 'Inter Variable';
-  return 'system-ui';
-};
+const fontFamilyForOption = getFontStackForTheme;
 
 export default function ThemeScreen() {
   const navigate = useNavigate();
