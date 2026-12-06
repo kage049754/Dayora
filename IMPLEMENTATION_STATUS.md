@@ -6,7 +6,7 @@ Last updated: 2026-12-06
 - Dayora is an independent copy in kage049754/Dayora; upstream Shimizu019/Dayflow remains untouched.
 - Work is isolated on dayora/critical-high-improvements; main is unchanged.
 - Original MIT license and upstream attribution are retained.
-- User-visible app name is Dayora. Android application ID com.dayflow.app and database name dayflow_db remain unchanged.
+- User-visible Android app name is DayFlow. GitHub repository remains Dayora; Android application ID com.dayflow.app and database name dayflow_db remain unchanged.
 - Internal npm package identity is now dayora in package.json and the package-lock root metadata.
 - The npm package rename was committed in 491ea5b75386d80cfbac84f91bdad62f32546e44 and 1509f39590f99d2d449f88c712421857117aa119.
 - CI run [#79](https://github.com/kage049754/Dayora/actions/runs/47649916024), commit 1509f39590f99d2d449f88c712421857117aa119, passed both web and Android jobs. Node tests, Python/SQLite tests, dependency security checks, TypeScript, lint, Vite production build, Capacitor sync, Android Gradle debug APK build, APK metadata/permissions/architectures checks and debug signature verification all passed.
@@ -34,6 +34,13 @@ Last updated: 2026-12-06
 - Latest workflow [#89](https://github.com/kage049754/Dayora/actions/runs/47662855942), commit 084faa4725d0d621f7d689d22ee03b4844078597, passed Node tests, Python/SQLite tests, typecheck, lint, production build, Android Gradle debug APK build, APK metadata/permissions/architectures/signature verification and artifact upload. APK artifact ID 15992748809 (33,788,675 bytes). This build contains the onboarding and schedule changes; it predates the subsequent task-screen improvement commit.
 - Physical Android verification remains outstanding; CI does not prove real device permission prompts, touch behavior, widget rendering or notification delivery.
 
+## Unified Wallet and Savings module (2026-12-06)
+- Combined the separate Savings destination into Wallet. The primary navigation now has Home, Schedule, Tasks and Wallet; the old /savings URL redirects to /wallet so existing links remain usable.
+- Wallet now includes local daily, weekly or monthly allowance settings, period spending and calculated remaining allowance, monthly/category budgets, expense history and CSV export.
+- Savings goals are displayed in the same Wallet module with target progress, edit and delete actions, and a create-goal action. Existing savings goals and expense records remain in their original SQLite tables; no destructive data migration was introduced.
+- Allowance amount and frequency are saved in the existing application_preferences table and remain on-device/offline.
+- The unified Wallet UI changes are committed on dayora/critical-high-improvements; CI verification for this implementation is pending.
+
 ## Implemented
 - Week A/Week B rotating timetable with a configurable anchor date, per-class week pattern, current-week selection and A/B preview; existing classes migrate to Every week.
 - Alternating-week class reminders are scheduled as dated notifications for the next 14 days; every-week classes retain weekly repeating reminders.
@@ -49,7 +56,7 @@ Last updated: 2026-12-06
 - Dashboard summary: today's classes (including the active A/B week), due-today tasks, monthly spending and remaining budget, and savings-goal progress; local-date calculations avoid UTC day-boundary errors.
 - 43 Node tests for backup, budget calculations, recurrence, notifications, rotation and dashboard summaries; 8 Python/SQLite migration tests passed in the prior documented validation. Run #79 also passed both Node and Python test commands.
 - CI runs Node tests, Python tests, typecheck, lint, web build and Android debug APK build.
-- Visible branding and internal npm package identity are Dayora.
+- Android launcher/app display branding is DayFlow; GitHub repository and internal npm package identity remain Dayora.
 
 ## Latest CI and APK evidence
 - Latest passing workflow: [run #79](https://github.com/kage049754/Dayora/actions/runs/47649916024), commit 1509f39590f99d2d449f88c712421857117aa119. Both web and Android jobs passed. Android APK build, metadata/permissions/architectures/signature verification and artifact upload passed. APK artifact ID 15987479369; archive size 33,777,432 bytes.
