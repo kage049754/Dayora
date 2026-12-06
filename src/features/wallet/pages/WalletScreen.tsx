@@ -191,7 +191,7 @@ export default function WalletScreen() {
           <button onClick={() => navigate('/')} className="-ml-0.5 flex h-10 w-7 shrink-0 items-center justify-center rounded-xl text-ink-900 hover:bg-brand-100/60" aria-label="Back home">
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
           </button>
-          <h1 className="ml-0.5 truncate whitespace-nowrap text-[15px] font-bold text-ink-900">My Wallet</h1>
+          <h1 className="ml-0.5 truncate whitespace-nowrap text-[15px] font-bold text-ink-900">Wallet &amp; Savings</h1>
         </div>
         <label className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--color-surface-soft)] border border-[var(--color-border-subtle)] px-3.5 py-1.5 text-[10px] font-semibold text-[var(--color-text-primary)]">
           <span className="sr-only">Filter wallet period</span>
