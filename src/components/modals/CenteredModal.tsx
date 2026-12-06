@@ -34,6 +34,10 @@ export default function CenteredModal() {
   } = useDayflowStore();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [todayDateValue] = useState(() => {
+    const date = new Date();
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  });
   const submitLock = useRef(false);
   const runSave = async (operation: () => Promise<boolean>) => {
     if (submitLock.current) return false;
@@ -195,7 +199,7 @@ export default function CenteredModal() {
                     const title = (form.elements.namedItem('title') as HTMLInputElement).value;
                     const amount = Number((form.elements.namedItem('amount') as HTMLInputElement).value);
                     const category = (form.elements.namedItem('category') as HTMLSelectElement).value as 'Food & Drinks' | 'Transport' | 'Others';
-                    const date = (form.elements.namedItem('date') as HTMLInputElement).value || new Date().toISOString().split('T')[0];
+                    const date = (form.elements.namedItem('date') as HTMLInputElement).value || todayDateValue;
                     if (!title.trim() || !validateAmount(amount) || !date) {
                       showToast('Unable to save expense. Check your information and try again.');
                       return;

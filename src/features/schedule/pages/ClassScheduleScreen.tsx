@@ -29,12 +29,13 @@ export default function ClassScheduleScreen() {
   const deleteClass = useDayflowStore((state) => state.deleteClass);
   const rotationAnchorDate = useDayflowStore((state) => state.rotationAnchorDate);
   const setRotationAnchorDate = useDayflowStore((state) => state.setRotationAnchorDate);
-  const [selectedDay, setSelectedDay] = useState(() => new Date().getDay());
+  const [today] = useState(() => new Date());
+  const [selectedDay, setSelectedDay] = useState(today.getDay());
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingClass, setEditingClass] = useState<ClassScheduleItem | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [previewWeek, setPreviewWeek] = useState<RotationWeek | null>(null);
-  const currentWeek = getRotationWeekType(new Date(), rotationAnchorDate);
+  const currentWeek = getRotationWeekType(today, rotationAnchorDate);
   const activeWeek = previewWeek ?? currentWeek;
 
   const selectedDayInfo = DAYS.find((day) => day.value === selectedDay) ?? DAYS[0];

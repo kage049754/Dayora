@@ -34,7 +34,7 @@ export default function ScheduleScreen() {
     toggleTask,
   } = useDayflowStore();
 
-  const today = new Date();
+  const [today] = useState(() => new Date());
   const todayStr = formatLocalDateKey(today);
 
   // Initialize selectedDate to today's local date (YYYY-MM-DD)
