@@ -1,3 +1,4 @@
+  assert.match(modal, /!event\.shiftKey && \(document\.activeElement === last \|\| !dialog\?\.contains\(document\.activeElement\)\)/);
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
