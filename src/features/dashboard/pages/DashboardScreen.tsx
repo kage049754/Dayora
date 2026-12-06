@@ -8,7 +8,7 @@ import { buildDashboardSummary } from '@/features/dashboard/utils/dashboardSumma
 
 const activityRoutes: Record<ActivityType, string> = {
   expense: '/wallet',
-  savings: '/savings',
+  savings: '/wallet',
   task: '/tasks',
   schedule: '/schedule',
 };
@@ -126,7 +126,7 @@ export default function DashboardScreen() {
           <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${summary.budgetUsage.overBudget ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{summary.budgetUsage.remaining === null ? 'No limit' : formatPesoFromCentavos(Math.abs(summary.budgetUsage.remaining))}</span>
           <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{summary.budgetUsage.remaining === null ? 'Set a Wallet limit' : summary.budgetUsage.overBudget ? 'Over budget' : 'Remaining this month'}</span>
         </button>
-        <button onClick={() => navigate('/savings')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
+        <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
           <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Total saved</span>
           <span className="mt-1 block truncate text-[17px] font-extrabold tabular-nums text-[var(--app-text)]">{formatPesoFromCentavos(totalSavings)}</span>
           <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{summary.savingsProgressPercent}% of savings target</span>
