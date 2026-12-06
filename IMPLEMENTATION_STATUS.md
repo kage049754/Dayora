@@ -34,6 +34,11 @@ Last updated: 2026-12-06
 - Latest workflow [#89](https://github.com/kage049754/Dayora/actions/runs/47662855942), commit 084faa4725d0d621f7d689d22ee03b4844078597, passed Node tests, Python/SQLite tests, typecheck, lint, production build, Android Gradle debug APK build, APK metadata/permissions/architectures/signature verification and artifact upload. APK artifact ID 15992748809 (33,788,675 bytes). This build contains the onboarding and schedule changes; it predates the subsequent task-screen improvement commit.
 - Physical Android verification remains outstanding; CI does not prove real device permission prompts, touch behavior, widget rendering or notification delivery.
 
+## Activity history retention controls (2026-12-06)
+- Settings now allows a local retention limit of 100, 250, 500 or 1,000 activity entries. The selected limit is stored in application_preferences and applied on startup and after each new activity entry.
+- Added an explicit Clear all activity history action with confirmation. It deletes only activity_log rows; classes, tasks, expenses, savings goals and events remain untouched.
+- Added automated coverage for retention SQL ordering and bounded-limit behavior. CI verification for this pass is pending.
+
 ## Unified Wallet and Savings module (2026-12-06)
 - Combined the separate Savings destination into Wallet. The primary navigation now has Home, Schedule, Tasks and Wallet; the old /savings URL redirects to /wallet so existing links remain usable.
 - Wallet now includes local daily, weekly or monthly allowance settings, period spending and calculated remaining allowance, monthly/category budgets, expense history and CSV export.
