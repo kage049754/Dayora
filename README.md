@@ -30,7 +30,7 @@ Backup v2 validates image MIME types, file sizes, base64 length, metadata associ
 
 ## Technology
 - React 19, TypeScript, Vite 8, React Router 7, Zustand 5.
-- Tailwind CSS 3.4.17, Lucide React, Recharts.
+- Tailwind CSS 3.4.17, Lucide React, Recharts.\n- Locally bundled Plus Jakarta Sans and Inter variable fonts (SIL Open Font License 1.1); no runtime Google Fonts request.
 - Capacitor 8, SQLite, Google ML Kit OCR.
 - Gradle and Android Gradle Plugin 8.13.
 
