@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { validateAmount } from '@/utils/format';
 
@@ -39,6 +39,9 @@ export default function CenteredModal() {
   } = useDayflowStore();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const isSubmittingRef = useRef(false);
+  isSubmittingRef.current = isSubmitting;
   const [todayDateValue] = useState(getLocalDateInputValue);
   const submitLock = useRef(false);
   const runSave = async (operation: () => Promise<boolean>) => {
@@ -52,6 +55,57 @@ export default function CenteredModal() {
       setIsSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    if (modalState === 'closed') return;
+
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const dialog = dialogRef.current;
+    const getFocusableElements = () => Array.from(
+      dialog?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      ) ?? []
+    ).filter((element) => element.getAttribute('aria-hidden') !== 'true');
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      const firstFocusable = getFocusableElements()[0];
+      (firstFocusable ?? dialog)?.focus();
+    });
+
+    const handleDialogKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        if (!isSubmittingRef.current) closeModal();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const focusable = getFocusableElements();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog?.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleDialogKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener('keydown', handleDialogKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [modalState, closeModal]);
 
   if (modalState === 'closed') return null;
 
@@ -73,7 +127,7 @@ export default function CenteredModal() {
       onClick={() => { if (!isSubmitting) closeModal(); }}
     >
       <div className="relative z-50 w-full max-w-[380px]" onClick={(e) => e.stopPropagation()}>
-        <div role="dialog" aria-modal="true" aria-labelledby="modal-title" className="bg-white rounded-[28px] p-5 sm:p-6 shadow-[0_24px_70px_-20px_rgba(25,22,39,0.42)] ring-1 ring-black/[0.04] transform transition-all duration-200 scale-100 max-h-[calc(100dvh-32px)] overflow-y-auto">
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="modal-title" tabIndex={-1} className="bg-white rounded-[28px] p-5 sm:p-6 shadow-[0_24px_70px_-20px_rgba(25,22,39,0.42)] ring-1 ring-black/[0.04] transform transition-all duration-200 scale-100 max-h-[calc(100dvh-32px)] overflow-y-auto">
           <div className="grid grid-cols-[1fr_auto_1fr] items-center mb-4">
             <button
               disabled={isSubmitting}
