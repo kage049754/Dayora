@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const schedule = readFileSync(new URL('../src/features/schedule/pages/ScheduleScreen.tsx', import.meta.url), 'utf8');
+
+test('schedule agenda actions expose item-specific accessible names', () => {
+  assert.match(schedule, /aria-label=\{item\.completed \? \x60Reopen \$\{item\.title\}\x60 : \x60Complete \$\{item\.title\}\x60\}/);
+  assert.match(schedule, /aria-label=\{\x60Edit \$\{item\.title\}\x60\}/);
+  assert.match(schedule, /aria-label=\{\x60Delete \$\{item\.title\}\x60\}/);
+  assert.match(schedule, /aria-label=\{\x60Open class timetable for \$\{item\.title\}\x60\}/);
+});
+
+test('agenda date strip and weekly grid expose dates and item context', () => {
+  assert.match(schedule, /aria-label=\{\x60Select \$\{d\.full\}.*scheduled items/);
+  assert.match(schedule, /aria-label=\{\x60Select \$\{day\.full\}\x60\}/);
+  assert.match(schedule, /aria-label=\{\x60Open task \$\{task\.title\}, due \$\{day\.full\}\x60\}/);
+  assert.match(schedule, /aria-label=\{\x60Open \$\{item\.kind\} \$\{item\.title\}, \$\{day\.full\}/);
+});
