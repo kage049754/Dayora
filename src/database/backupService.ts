@@ -1,5 +1,6 @@
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { executeQuery, transaction } from './connection';
+import { stageMediaAndCommit } from './restoreMediaTransaction';
 import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
@@ -213,16 +214,16 @@ export async function restoreBackup(backup: DayoraBackup): Promise<void> {
   }
 
   const existingImages = await readTable('timetable_images');
-  const stagedPaths = new Map<number, string>();
-  try {
-    await Filesystem.mkdir({ path: IMAGE_DIRECTORY, directory: Directory.Data, recursive: true }).catch(() => undefined);
-    for (const file of backup.media) {
+  await stageMediaAndCommit({
+    files: backup.media,
+    oldPaths: existingImages.map((image) => String(image.relative_path ?? '')).filter(safeImagePath),
+    getKey: (file) => file.imageId,
+    stage: async (file) => {
       const bytes = base64ToBytes(file.dataBase64);
       if (bytes.length !== file.size || await sha256(bytes) !== file.checksum.toLowerCase()) {
         throw new Error('A timetable photo in this backup failed its integrity check.');
       }
       const relativePath = IMAGE_DIRECTORY + '/' + createUuid() + '.' + MIME_EXTENSIONS[file.mimeType];
-      stagedPaths.set(file.imageId, relativePath);
       await Filesystem.writeFile({
         path: relativePath,
         data: file.dataBase64,
@@ -232,31 +233,22 @@ export async function restoreBackup(backup: DayoraBackup): Promise<void> {
       const stat = await Filesystem.stat({ path: relativePath, directory: Directory.Data });
       const storedBytes = base64ToBytes(await readStoredImageAsBase64(relativePath));
       if (Number(stat.size) !== file.size || storedBytes.length !== file.size || await sha256(storedBytes) !== file.checksum.toLowerCase()) {
+        await Filesystem.deleteFile({ path: relativePath, directory: Directory.Data }).catch(() => undefined);
         throw new Error('A timetable photo could not be restored safely.');
       }
-    }
-
-    const restoredImages = backup.data.timetable_images.map((image) => {
-      const relativePath = stagedPaths.get(Number(image.id));
-      if (!relativePath) throw new Error('A timetable photo is missing from this backup.');
-      return { ...image, relative_path: relativePath };
-    });
-    const restoredData: BackupDataV2 = { ...backup.data, timetable_images: restoredImages };
-    await replaceTables(restoredData, TABLE_COLUMNS_V2, DELETE_ORDER_V2, INSERT_ORDER_V2);
-  } catch (error) {
-    await Promise.all(Array.from(stagedPaths.values()).map((path) =>
-      Filesystem.deleteFile({ path, directory: Directory.Data }).catch(() => undefined)
-    ));
-    throw error;
-  }
-
-  const newPaths = new Set(stagedPaths.values());
-  await Promise.all(existingImages.map(async (image) => {
-    const path = String(image.relative_path ?? '');
-    if (safeImagePath(path) && !newPaths.has(path)) {
-      await Filesystem.deleteFile({ path, directory: Directory.Data }).catch((error) => {
-        console.warn('Old timetable image cleanup deferred after restore', error);
+      return relativePath;
+    },
+    commit: async (stagedPaths) => {
+      const restoredImages = backup.data.timetable_images.map((image) => {
+        const relativePath = stagedPaths.get(Number(image.id));
+        if (!relativePath) throw new Error('A timetable photo is missing from this backup.');
+        return { ...image, relative_path: relativePath };
       });
-    }
-  }));
+      const restoredData: BackupDataV2 = { ...backup.data, timetable_images: restoredImages };
+      await replaceTables(restoredData, TABLE_COLUMNS_V2, DELETE_ORDER_V2, INSERT_ORDER_V2);
+    },
+    remove: async (path) => {
+      if (safeImagePath(path)) await Filesystem.deleteFile({ path, directory: Directory.Data });
+    },
+  });
 }
