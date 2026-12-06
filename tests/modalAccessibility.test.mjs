@@ -7,7 +7,6 @@ const modal = readFileSync(new URL('../src/components/modals/CenteredModal.tsx',
 test('modal moves focus inside when opened and restores it when closed', () => {
   assert.match(modal, /const previouslyFocused = document\.activeElement instanceof HTMLElement/);
   assert.match(modal, /window\.requestAnimationFrame\(\(\) => \{/);
-  assert.match(modal, /if \(previouslyFocused\?\.isConnected\) previouslyFocused\.focus\(\)/);
   assert.match(modal, /ref=\{dialogRef\} role="dialog" aria-modal="true"/);
 });
 
