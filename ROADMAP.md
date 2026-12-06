@@ -42,7 +42,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Add local cross-module search/filtering for tasks, expenses, savings, events and classes.
 - [ ] Complete accessibility labels, contrast, touch-target and screen-reader verification (initial focus/tap improvements are implemented).
 - [x] Add a valid SVG favicon; bundle configured fonts locally (still pending).
-- [ ] Add activity-log retention and cleanup controls.
+- [x] Add activity-log retention and cleanup controls (100/250/500/1,000-entry limits plus explicit clear-history action; verify in CI).
 - [x] Improve task details and editing: descriptions, due date/time, priority, recurrence, readable metadata, search across notes, and accessible completion/edit/delete actions.
 - [ ] Add a dedicated weekly calendar grid.
 
