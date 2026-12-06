@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom';
-import { CalendarDays, Home, ListTodo, PiggyBank, Wallet } from 'lucide-react';
+import { CalendarDays, Home, ListTodo, Wallet } from 'lucide-react';
 
-type Tab = 'home' | 'wallet' | 'savings' | 'tasks' | 'schedule';
+type Tab = 'home' | 'wallet' | 'tasks' | 'schedule';
 
 interface BottomNavigationProps {
   onTabChange: (tab: Tab) => void;
@@ -12,14 +12,13 @@ const tabs: { id: Tab; label: string; icon: typeof Home; matches: (path: string)
   { id: 'schedule', label: 'Schedule', icon: CalendarDays, matches: (path) => path.startsWith('/schedule') },
   { id: 'tasks', label: 'Tasks', icon: ListTodo, matches: (path) => path === '/tasks' },
   { id: 'wallet', label: 'Wallet', icon: Wallet, matches: (path) => path === '/wallet' },
-  { id: 'savings', label: 'Savings', icon: PiggyBank, matches: (path) => path === '/savings' },
 ];
 
 export function BottomNavigation({ onTabChange }: BottomNavigationProps) {
   const location = useLocation();
   return (
     <nav aria-label="Primary navigation" className="fixed inset-x-0 bottom-0 z-[60] w-full select-none border-t border-[var(--app-border)] bg-[var(--surface-background)] pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(19,48,32,0.06)]">
-      <div className="mx-auto grid h-[70px] w-full max-w-xl grid-cols-5 items-center px-1.5">
+      <div className="mx-auto grid h-[70px] w-full max-w-xl grid-cols-4 items-center px-1.5">
         {tabs.map(({ id, label, icon: Icon, matches }) => {
           const active = matches(location.pathname);
           return (
