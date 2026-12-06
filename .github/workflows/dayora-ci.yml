@@ -113,7 +113,7 @@ jobs:
           grep -q "package: name='com.dayflow.app' versionCode='9' versionName='1.0.8'" /tmp/dayora-apk-badging.txt
           grep -q "sdkVersion:'24'" /tmp/dayora-apk-badging.txt
           grep -q "targetSdkVersion:'36'" /tmp/dayora-apk-badging.txt
-          grep -q "application-label:'Dayora'" /tmp/dayora-apk-badging.txt
+          grep -q "application-label:'DayFlow'" /tmp/dayora-apk-badging.txt
 
           unzip -Z1 "$APK" > /tmp/dayora-apk-files.txt
           for ABI in arm64-v8a armeabi-v7a x86 x86_64; do
