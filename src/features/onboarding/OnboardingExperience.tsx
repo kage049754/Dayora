@@ -107,7 +107,7 @@ export default function OnboardingExperience() {
             <div className="space-y-3">
               <div className="flex items-center gap-2"><Palette className="h-5 w-5 text-brand-700" /><p className="text-[12px] font-bold text-[var(--app-text)]">App color</p></div>
               <div className="grid grid-cols-2 gap-2">
-                {palettes.map((item) => <button key={item.color} type="button" onClick={() => setAccent(item.color)} className={`flex min-h-14 items-center gap-2 rounded-xl border p-3 text-left ${accent === item.color ? 'border-brand-600 bg-[var(--app-soft-surface)]' : 'border-[var(--app-border)]'}`}><span className="h-7 w-7 rounded-full" style={{ backgroundColor: item.color }} /><span className="flex-1 text-[11px] font-bold text-[var(--app-text)]">{item.name}</span>{accent === item.color && <Check className="h-4 w-4 text-brand-700" />}</button>)}
+                {palettes.map((item) => <button key={item.color} type="button" onClick={() => setAccent(item.color)} aria-pressed={accent === item.color} className={`flex min-h-14 items-center gap-2 rounded-xl border p-3 text-left ${accent === item.color ? 'border-brand-600 bg-[var(--app-soft-surface)]' : 'border-[var(--app-border)]'}`}><span className="h-7 w-7 rounded-full" style={{ backgroundColor: item.color }} /><span className="flex-1 text-[11px] font-bold text-[var(--app-text)]">{item.name}</span>{accent === item.color && <Check className="h-4 w-4 text-brand-700" />}</button>)}
               </div>
               <p className="text-[10px] text-[var(--app-muted)]">Dayora starts in light mode. Theme and appearance can be changed in Settings anytime.</p>
             </div>
