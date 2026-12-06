@@ -1,4 +1,3 @@
-  assert.match(modal, /!event\.shiftKey && \(document\.activeElement === last \|\| !dialog\?\.contains\(document\.activeElement\)\)/);
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -16,6 +15,7 @@ test('modal moves focus inside when opened and restores it when closed', () => {
 test('modal traps keyboard focus and handles Escape without dismissing during save', () => {
   assert.match(modal, /document\.addEventListener\('keydown', handleDialogKeyDown\)/);
   assert.match(modal, /event\.shiftKey && \(document\.activeElement === first/);
+  assert.match(modal, /!event\.shiftKey && \(document\.activeElement === last \|\| !dialog\?\.contains\(document\.activeElement\)\)/);
   assert.match(modal, /event\.key === 'Escape'/);
   assert.match(modal, /if \(!isSubmittingRef\.current\) closeModal\(\)/);
 });
