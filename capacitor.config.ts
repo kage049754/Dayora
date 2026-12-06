@@ -2,7 +2,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.dayflow.app',
-  appName: 'Dayora',
+  appName: 'DayFlow',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
@@ -24,13 +24,13 @@ const config: CapacitorConfig = {
     captureInput: true,
     webContentsDebuggingEnabled: false,
     loggingBehavior: 'none',
-    appendUserAgent: 'Dayora/1.0',
+    appendUserAgent: 'DayFlow/1.0',
     backgroundColor: '#F4F1FE',
     enableScroll: false,
     handleFileChooser: true,
     initialFocus: true,
     mixedContentMode: 'never_allow',
-    overrideUserAgent: 'Dayora/1.0',
+    overrideUserAgent: 'DayFlow/1.0',
     scale: 'device',
     useLegacyBridge: false,
     zoomEnabled: false,
