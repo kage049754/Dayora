@@ -94,6 +94,5 @@ export async function transaction(queryArray: Array<{ query: string; params: any
     throw error;
   }
 }
-}
 
 export default { initializeSQLite, isSQLiteReady, executeQuery, transaction };
