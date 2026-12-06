@@ -30,6 +30,12 @@ Last updated: 2026-12-07
 - Added regression tests for modal focus behavior, schedule action names and onboarding palette state. CI run #165 passed 80 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build, static APK verification and artifact upload.
 - Physical TalkBack, screen-reader navigation, contrast review and device interaction checks remain outstanding.
 
+## Offline-first architecture regression tests (2026-12-07)
+- Added `offlineFirst.test.mjs`: scans runtime source to ensure there are no remote HTTP endpoints, API clients or Firebase/Supabase SDKs. It explicitly allows the two local file-URI fetch paths used by Camera/Photo Picker and Capacitor's local file URL conversion.
+- Verifies the app uses the `dayflow_db` Capacitor SQLite database, loads local records during startup, and stores timetable media in app-private `Directory.Data`.
+- CI run [#181](https://github.com/kage049754/Dayora/actions/runs/47680745145) passed 85 Node tests, 14 Python/SQLite tests, typecheck, lint, production build, Android APK build and static APK verification. This is static architecture regression coverage, not a physical airplane-mode test.
+- APK artifact: [run #181](https://github.com/kage049754/Dayora/actions/runs/47680745145/artifacts/16000773457), archive SHA-256 `ac83b4167e9cfea9b1f7d16be07b4601dafe80ca703fcdf744cf2927678609e3`.
+
 ## SQLite/filesystem backup restore integration tests (2026-12-07)
 - Added `test_backup_restore_sqlite.py`, which extracts the real `tasks`, `timetable_images` and `monthly_budgets` table DDL from `initializeDatabase.ts`, then runs restore scenarios against a temporary on-disk SQLite database and media directory.
 - Failure case injects a monthly-budget CHECK constraint error after deletes/inserts begin; verifies the transaction restores the original rows, old media remains, and staged media is removed.
@@ -48,9 +54,9 @@ Last updated: 2026-12-07
 - Main JavaScript entry chunk reduced from 636.51 KB to 343.36 KB (gzip 109.50 KB); the Vite 500 KB chunk warning is no longer emitted.
 
 ## Latest verified CI (2026-12-07)
-- Workflow [#176](https://github.com/kage049754/Dayora/actions/runs/47679465534), commit `917b25079a8404bce38752cd1ba4043f45dfc754`, passed both web and Android jobs.
-- 82 Node tests and 14 Python/SQLite tests passed. Typecheck, lint, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
-- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47679465534/artifacts/16000521249), archive SHA-256 `f56176cda6a96133d9a2b97066aa249a49b6baae50d316b43bde1e81ae02ba7a`.
+- Workflow [#181](https://github.com/kage049754/Dayora/actions/runs/47680745145), commit `5236be3b5996d27d72325b33795f49aeec79a88b`, passed both web and Android jobs.
+- 85 Node tests and 14 Python/SQLite tests passed. Typecheck, lint, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
+- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47680745145/artifacts/16000773457), archive SHA-256 `ac83b4167e9cfea9b1f7d16be07b4601dafe80ca703fcdf744cf2927678609e3`.
 
 ## Latest implementation pass (2026-12-06)
 

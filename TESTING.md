@@ -24,6 +24,7 @@ The Node built-in test runner is invoked through npm run test.
 - tests/onboardingAccessibility.test.mjs: selected accent palette exposes aria-pressed state.
 - tests/routeSplitting.test.mjs: feature screens, global modal and onboarding use lazy loading instead of a single eager entry chunk.
 - tests/test_backup_restore_sqlite.py: uses the real app table DDL with a temporary SQLite database and media directory to verify failed restore rollback, staged-media cleanup, successful commit, old-media cleanup and persistence after reopening the database.
+- tests/offlineFirst.test.mjs: checks that runtime source has no remote API clients/SDKs, the only fetch calls read local Camera/Photo Picker URIs, planner storage uses local Capacitor SQLite, and timetable media uses app-private storage.
 - tests/budgetCalculations.test.mjs: month/category totals, remaining amounts, no-limit state, over-budget state and invalid inputs.
 
 ### Python/SQLite tests
@@ -36,9 +37,9 @@ The Python standard-library test suite uses an in-memory SQLite database.
 ## GitHub Actions
 Dayora CI runs Node tests, Python tests, typecheck, lint, Vite production build, Capacitor Android sync and Android debug APK build. It verifies APK metadata, permissions, supported ABIs and debug signature, then uploads web, audit and APK artifacts.
 
-Latest passing workflow: https://github.com/kage049754/Dayora/actions/runs/47679465534
+Latest passing workflow: https://github.com/kage049754/Dayora/actions/runs/47680745145
 
-Run #176 passed both jobs on commit 917b25079a8404bce38752cd1ba4043f45dfc754: 82 Node tests, 14 Python/SQLite tests, typecheck, lint, production build, Android APK build, APK verification and artifact upload. The main JavaScript entry chunk remains below Vite's 500 KB warning threshold. Android debug APK artifact: https://github.com/kage049754/Dayora/actions/runs/47679465534/artifacts/16000521249
+Run #181 passed both jobs on commit 5236be3b5996d27d72325b33795f49aeec79a88b: 85 Node tests, 14 Python/SQLite tests, typecheck, lint, production build, Android APK build, APK verification and artifact upload. The main JavaScript entry chunk remains below Vite's 500 KB warning threshold. Android debug APK artifact: https://github.com/kage049754/Dayora/actions/runs/47680745145/artifacts/16000773457
 
 A passing CI build is not a substitute for installing and testing the APK on an Android device. CI uses a debug signing key; stable production signing and in-place upgrade compatibility are not configured.
 

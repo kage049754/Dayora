@@ -37,7 +37,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Combine allowance setup (daily/weekly/monthly), period spending balance, expenses, budgets and savings goals into the single Wallet module; legacy /savings links redirect to Wallet.
 - [x] Add CSV spending-report export with native share/download fallback; automated checks and Android build pass. Physical Android share/download behavior remains to be tested.
 - [x] Add automated tests for backup validation, monthly budget calculations and the version-7 budget migration.
-- [ ] Test offline behavior, database persistence after restart, safe areas and accessibility on Android.
+- [x] Add host-side offline architecture regression tests: no remote SDK/API clients, local Camera/Photo Picker URI reads only, local Capacitor SQLite and app-private timetable media (CI run #181 passed).\n- [x] Verify SQLite persistence after closing and reopening the on-disk database in the restore integration test (CI run #176 passed).\n- [ ] Verify airplane-mode operation, app force-stop/restart persistence, safe areas and accessibility on a physical Android device.
 - [x] Improve dashboard summaries for today's classes, due tasks, monthly spending and remaining budget. Overall/category budgets and remaining-budget calculations are implemented.
 
 ## Medium
