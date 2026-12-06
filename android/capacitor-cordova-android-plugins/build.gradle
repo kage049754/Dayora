@@ -6,7 +6,7 @@ ext {
 buildscript {
     repositories {
         google()
-        maven { url '${newMirror}' }
+        maven { url 'https://maven-central-eu.storage-download.googleapis.com/maven2/' }
         mavenCentral()
     }
     dependencies {
@@ -36,7 +36,7 @@ android {
 
 repositories {
     google()
-    maven { url '${newMirror}' }
+    maven { url 'https://maven-central-eu.storage-download.googleapis.com/maven2/' }
     mavenCentral()
     flatDir{
         dirs 'src/main/libs', 'libs'
