@@ -26,7 +26,12 @@ export async function recordActivity(entry: NewActivityLog): Promise<ActivityLog
   });
   const created = selected.results?.[0] as ActivityLog | undefined;
   if (!created) throw new Error("Inserted activity could not be read back");
-  await pruneActivityLog().catch((error) => console.warn("Activity log cleanup deferred", error));
+  const preference = await executeQuery({
+    query: "SELECT value FROM application_preferences WHERE key = ? LIMIT 1",
+    params: ["activity_log_retention_limit"],
+  }).catch(() => ({ results: [] }));
+  const configuredLimit = Number(preference.results?.[0]?.value ?? ACTIVITY_LOG_RETENTION_LIMIT);
+  await pruneActivityLog(configuredLimit).catch((error) => console.warn("Activity log cleanup deferred", error));
   return created;
 }
 
