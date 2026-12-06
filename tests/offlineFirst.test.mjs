@@ -3,7 +3,6 @@ import test from 'node:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const root = new URL('../src/', import.meta.url);
 const sourceRoot = new URL('../src/', import.meta.url);
 const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
