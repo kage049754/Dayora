@@ -1,7 +1,6 @@
 # Dayora Testing Guide
 
 ## Automated checks
-
 Requirements: Node.js 22+, npm and Python 3.
 
     npm ci
@@ -25,15 +24,20 @@ The Python standard-library test suite uses an in-memory SQLite database.
 - Verifies valid and invalid month values, category and amount constraints, uniqueness and index creation.
 
 ## GitHub Actions
-Dayora CI runs Node tests, Python tests, typecheck, lint, Vite production build and Android debug APK build. It uploads web and APK artifacts.
+Dayora CI runs Node tests, Python tests, typecheck, lint, Vite production build, Capacitor Android sync and Android debug APK build. It verifies APK metadata, permissions, supported ABIs and debug signature, then uploads web, audit and APK artifacts.
 
-Latest passing workflow: https://github.com/kage049754/Dayora/actions/runs/47152143171
+Latest passing workflow: https://github.com/kage049754/Dayora/actions/runs/47649916024
+
+Run #79 passed both jobs on commit 1509f39590f99d2d449f88c712421857117aa119. Android debug APK artifact: https://github.com/kage049754/Dayora/actions/runs/47649916024/artifacts/15987479369
+
+A passing CI build is not a substitute for installing and testing the APK on an Android device. CI uses a debug signing key; stable production signing and in-place upgrade compatibility are not configured.
 
 ## Not yet covered
 - Actual Capacitor Filesystem read/write/delete operations for timetable images.
 - End-to-end backup export and restore with a populated SQLite database.
 - Failure injection during image staging and SQLite restore to verify rollback and cleanup.
-- Android installation, notification behavior, offline operation and database persistence after restart.
-- Physical-device accessibility, safe-area and performance checks.
+- Android installation, notification delivery, widget placement/resizing/tap behavior, offline operation and database persistence after restart.
+- Physical-device accessibility, TalkBack, safe-area, touch-target and performance checks.
+- Physical Android CSV share/download behavior.
 
 These require an emulator or physical Android device. A successful CI build does not imply these runtime checks passed.
