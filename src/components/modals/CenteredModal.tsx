@@ -254,7 +254,7 @@ export default function CenteredModal() {
                     <input
                       name="date"
                       type="date"
-                      defaultValue={editExpense?.date ?? new Date().toISOString().split('T')[0]}
+                      defaultValue={editExpense?.date ?? todayDateValue}
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none"
                     />
                   </div>
@@ -410,7 +410,7 @@ export default function CenteredModal() {
                       <input
                         name="dueDate"
                         type="date"
-                        defaultValue={editTask?.dueDate ?? new Date().toISOString().split('T')[0]}
+                        defaultValue={editTask?.dueDate ?? todayDateValue}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none"
                       />
                     </div>
@@ -491,7 +491,7 @@ export default function CenteredModal() {
                       <input
                         name="date"
                         type="date"
-                        defaultValue={editEvent?.date ?? new Date().toISOString().split('T')[0]}
+                        defaultValue={editEvent?.date ?? todayDateValue}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none"
                       />
                     </div>
