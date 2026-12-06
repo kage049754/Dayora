@@ -24,6 +24,16 @@ Last updated: 2026-12-06
 - Final module polish updates Wallet category visualization, timetable timeline indicators, timetable photo/OCR wording and empty-state accents to follow the Dayora brand and selected color theme.
 - Physical-device verification is not complete: widget placement/resizing/tap, actual notification delivery, launcher icon rendering, TalkBack and full-screen interaction coverage still require a phone test.
 
+## Latest implementation pass (2026-12-06)
+
+- Added schedule-first Home: active class or next class, room/time, remaining classes and schedule empty state; secondary dashboard summaries remain available.
+- Schedule's seven-day date strip now marks and displays the selected day's classes, recurring/non-recurring events and due tasks in one chronological agenda.
+- The class timetable keeps its Add Class action visible even when the selected weekday already contains classes. The existing SQLite repository stores multiple rows per weekday; additions append rather than replace.
+- Added first-install onboarding after database initialization: app/module explanation, offline-first privacy explanation, optional local display name, Forest/Ocean/Sunset/Plum palette selection, light-mode default, optional notifications prompt and just-in-time camera/photo permission explanation.
+- Reworked Tasks into a readable detail-first list. Descriptions are visible, due date/time and recurrence are surfaced, search includes descriptions, and edit opens the full task form so description, due date/time, priority and recurrence can all be changed. Completion, edit and delete controls have accessible labels and independent tap targets.
+- Latest workflow [#89](https://github.com/kage049754/Dayora/actions/runs/47662855942), commit 084faa4725d0d621f7d689d22ee03b4844078597, passed Node tests, Python/SQLite tests, typecheck, lint, production build, Android Gradle debug APK build, APK metadata/permissions/architectures/signature verification and artifact upload. APK artifact ID 15992748809 (33,788,675 bytes). This build contains the onboarding and schedule changes; it predates the subsequent task-screen improvement commit.
+- Physical Android verification remains outstanding; CI does not prove real device permission prompts, touch behavior, widget rendering or notification delivery.
+
 ## Implemented
 - Week A/Week B rotating timetable with a configurable anchor date, per-class week pattern, current-week selection and A/B preview; existing classes migrate to Every week.
 - Alternating-week class reminders are scheduled as dated notifications for the next 14 days; every-week classes retain weekly repeating reminders.
