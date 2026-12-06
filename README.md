@@ -10,7 +10,7 @@ Dayora combines daily planning, expense tracking, savings goals, tasks, schedule
 - Independent copy of Dayflow; upstream repository is untouched.
 - Active branch: dayora/critical-high-improvements.
 - No production release has been published.
-- Latest successful CI: [run #165](https://github.com/kage049754/Dayora/actions/runs/47675616176) — offline font bundles, modal focus management and schedule accessibility.
+- Latest successful CI: [run #170](https://github.com/kage049754/Dayora/actions/runs/47676477894) — lazy route splitting, modal accessibility and offline font bundles.
 
 ## Features
 - Dashboard summary: today's classes (including active Week A/B), tasks due today, monthly spending and remaining budget, and savings-goal progress.
@@ -57,14 +57,14 @@ For Android:
     npx cap sync android
     gradle assembleDebug
 
-The automated suite currently has 80 Node tests and 12 Python/SQLite tests, including failure-injection coverage for staged backup media, atomic SQL batches and weekly calendar time positioning. It does not yet exercise real Capacitor Filesystem operations or full database restore rollback. See TESTING.md.
+The automated suite currently has 82 Node tests and 12 Python/SQLite tests, including failure-injection coverage for staged backup media, atomic SQL batches and weekly calendar time positioning. It does not yet exercise real Capacitor Filesystem operations or full database restore rollback. See TESTING.md.
 
 ## Latest verified build
-- Workflow: https://github.com/kage049754/Dayora/actions/runs/47675616176
-- Commit: `a38e595fd31aa11df5bf9eeb453a743c1f05571b`
-- Android APK artifact: https://github.com/kage049754/Dayora/actions/runs/47675616176/artifacts/15998763261
-- Both CI jobs passed: 80 Node tests, 12 Python/SQLite tests, TypeScript, lint, production web build, Android debug APK assembly, APK metadata/permissions/ABI/signature verification and artifact upload.
-- APK artifact archive SHA-256: `c6e3e4a2d48359d50ee64eb71351cbbac4f513e4566ba6b7f12958281a0d05b1`.
+- Workflow: https://github.com/kage049754/Dayora/actions/runs/47676477894
+- Commit: `6d316ddb7388551ea879a915c47020b1983d744a`
+- Android APK artifact: https://github.com/kage049754/Dayora/actions/runs/47676477894/artifacts/15998873361
+- Both CI jobs passed: 82 Node tests, 12 Python/SQLite tests, TypeScript, lint, production web build, Android debug APK assembly, APK metadata/permissions/ABI/signature verification and artifact upload.
+- APK artifact archive SHA-256: `d4323448a101be125c31720c29b6ab4fedd2bdd7ddead8d1b7af489b013ee44b`.
 - Android package: `com.dayflow.app`, version 1.0.8 / versionCode 9, minSdk 24 / targetSdk 36; CI verifies supported ABIs and APK Signature Scheme v2.
 - The Android display name is DayFlow. This is a debug-signed APK; physical-device runtime testing and production signing remain outstanding.
 

@@ -30,10 +30,15 @@ Last updated: 2026-12-07
 - Added regression tests for modal focus behavior, schedule action names and onboarding palette state. CI run #165 passed 80 Node tests, 12 Python/SQLite tests, typecheck, lint, production build, Android APK build, static APK verification and artifact upload.
 - Physical TalkBack, screen-reader navigation, contrast review and device interaction checks remain outstanding.
 
+## Route-level code splitting (2026-12-07)
+- Converted dashboard, wallet, tasks, schedule, timetable, profile, settings and theme screens to React Router lazy routes. The global modal and first-launch onboarding now load on demand.
+- Added regression tests for lazy route and overlay loading. Run #170 passed 82 Node tests, 12 Python/SQLite tests, typecheck, lint and production build.
+- Main JavaScript entry chunk reduced from 636.51 KB to 343.36 KB (gzip 109.50 KB); the Vite 500 KB chunk warning is no longer emitted.
+
 ## Latest verified CI (2026-12-07)
-- Workflow [#165](https://github.com/kage049754/Dayora/actions/runs/47675616176), commit `a38e595fd31aa11df5bf9eeb453a743c1f05571b`, passed both web and Android jobs.
-- 80 Node tests and 12 Python/SQLite tests passed. Typecheck, lint, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
-- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47675616176/artifacts/15998763261), archive SHA-256 `c6e3e4a2d48359d50ee64eb71351cbbac4f513e4566ba6b7f12958281a0d05b1`.
+- Workflow [#170](https://github.com/kage049754/Dayora/actions/runs/47676477894), commit `6d316ddb7388551ea879a915c47020b1983d744a`, passed both web and Android jobs.
+- 82 Node tests and 12 Python/SQLite tests passed. Typecheck, lint, production web build, Android debug APK build, APK metadata/permissions/architecture/signature verification and artifact upload passed.
+- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/47676477894/artifacts/15998873361), archive SHA-256 `d4323448a101be125c31720c29b6ab4fedd2bdd7ddead8d1b7af489b013ee44b`.
 
 ## Latest implementation pass (2026-12-06)
 

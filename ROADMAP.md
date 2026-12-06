@@ -13,7 +13,8 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Add a test reminder action to Settings; retain local task, event and class notifications and reboot rescheduling.
 - [x] Finish module-level theme polish: dynamic Wallet category colors, schedule timeline accents, timetable/OCR Dayora wording and consistent themed empty states.
 - [ ] Verify widget placement, resize, launcher appearance, tap-to-open, notification delivery and visual layout on the physical Android device.
-- [x] Add baseline modal focus management, Tab/Shift+Tab trapping, Escape handling and focus restoration; add item-specific accessible names for schedule actions and selected onboarding palette state (CI run #165 passed).\n- [ ] Complete TalkBack review and interaction audit across modals, menus, forms, filters and validation states.
+- [x] Add baseline modal focus management, Tab/Shift+Tab trapping, Escape handling and focus restoration; add item-specific accessible names for schedule actions and selected onboarding palette state (CI run #165 passed).
+- [ ] Complete TalkBack review and interaction audit across modals, menus, forms, filters and validation states.
 
 ## Critical
 - [x] Isolate changes on a separate improvement branch.
@@ -47,6 +48,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Add activity-log retention and cleanup controls (100/250/500/1,000-entry limits plus explicit clear-history action; CI run #117 passed).
 - [x] Improve task details and editing: descriptions, due date/time, priority, recurrence, readable metadata, search across notes, and accessible completion/edit/delete actions.
 - [x] Add a dedicated weekly calendar grid with seven day columns, 6 AM–10 PM timeline, classes, recurring events and timed/all-day tasks; CI run #133 passed.
+- [x] Split feature screens, modal and onboarding into lazy-loaded chunks; reduce the main JS entry from 636.51 KB to 343.36 KB and remove the Vite chunk-size warning (CI run #170 passed).
 
 ## Deferred by design
 - No required account, backend, cloud sync, paid API or subscription dependency.
