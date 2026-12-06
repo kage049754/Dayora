@@ -94,7 +94,7 @@ export default function DashboardScreen() {
 
           {summary.remainingClasses.length > 0 && (
             <div className="mt-3">
-              <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--app-muted)]">{summary.currentClass ? 'Later today' : 'Today's classes'}</p>
+              <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--app-muted)]">{summary.currentClass ? 'Later today' : 'Classes today'}</p>
               <div className="divide-y divide-[var(--app-border)]">
                 {summary.remainingClasses.slice(0, 4).map((item, index) => (
                   <div key={`${item.title}-${item.startTime}-${index}`} className="flex items-center gap-2 py-2">
