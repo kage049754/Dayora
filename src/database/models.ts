@@ -102,7 +102,7 @@ export interface TimetableScanEntry {
 }
 
 export interface ApplicationPreference {
-  key: "theme_mode" | "theme_color" | "font_family" | "profile_name" | "notifications_enabled" | "rotation_anchor_date" | "app_version";
+  key: "theme_mode" | "theme_color" | "font_family" | "profile_name" | "notifications_enabled" | "rotation_anchor_date" | "app_version" | "activity_log_retention_limit";
   value: string;
   updated_at: string;
 }
