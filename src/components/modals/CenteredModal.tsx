@@ -2,6 +2,11 @@ import { useRef, useState } from 'react';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { validateAmount } from '@/utils/format';
 
+function getLocalDateInputValue(): string {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 export default function CenteredModal() {
   const {
     modalState,
@@ -34,10 +39,7 @@ export default function CenteredModal() {
   } = useDayflowStore();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [todayDateValue] = useState(() => {
-    const date = new Date();
-    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  });
+  const [todayDateValue] = useState(getLocalDateInputValue);
   const submitLock = useRef(false);
   const runSave = async (operation: () => Promise<boolean>) => {
     if (submitLock.current) return false;
