@@ -15,6 +15,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 
 ## Critical
 - [x] Isolate changes on a separate improvement branch.
+- [x] Rename the internal npm package and lockfile root metadata to Dayora without changing the Android application ID or database name.
 - [x] Add versioned JSON backup export and validated restore for core planner records.
 - [x] Include timetable photo binaries, OCR scan history/entries and monthly budgets in backup v2; retain v1 import compatibility.
 - [ ] Verify backup export/restore on a physical Android device, including cancellation, large files and restore rollback.
