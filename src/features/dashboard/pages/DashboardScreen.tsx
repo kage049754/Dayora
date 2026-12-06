@@ -1,12 +1,10 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowRight, BookOpen, Clock3, MapPin } from 'lucide-react';
 import { useDayflowStore, type ActivityType } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
-import { useEffect, useState } from 'react';
 import { getMonthlyBudgets, type MonthlyBudget } from '@/database/repositories/monthlyBudgetRepository';
 import { buildDashboardSummary } from '@/features/dashboard/utils/dashboardSummary';
-
-const currentHour = new Date().getHours();
-const DEFAULT_GREETING = currentHour < 12 ? 'Good morning!' : currentHour < 18 ? 'Good afternoon!' : 'Good evening!';
 
 const activityRoutes: Record<ActivityType, string> = {
   expense: '/wallet',
@@ -14,111 +12,144 @@ const activityRoutes: Record<ActivityType, string> = {
   task: '/tasks',
   schedule: '/schedule',
 };
+const formatTime = (value?: string) => {
+  if (!value) return '';
+  const [hoursText, minutes] = value.split(':');
+  const hours = Number(hoursText);
+  return `${hours % 12 || 12}:${minutes} ${hours >= 12 ? 'PM' : 'AM'}`;
+};
 
 export default function DashboardScreen() {
   const navigate = useNavigate();
   const { expenses, tasks, savingsGoals, activityLog, totalSavings, completedTasks, classSchedule, rotationAnchorDate } = useDayflowStore();
-  const now = new Date();
-  const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const [now, setNow] = useState(() => new Date());
   const [monthlyBudgets, setMonthlyBudgets] = useState<MonthlyBudget[]>([]);
+  const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => {
     let active = true;
     getMonthlyBudgets(monthKey).then((rows) => { if (active) setMonthlyBudgets(rows); }).catch((error) => console.error('Dashboard monthly budget load failed:', error));
     return () => { active = false; };
   }, [monthKey]);
+
   const overallBudgetLimit = monthlyBudgets.find((budget) => budget.category === 'Overall')?.amount ?? 0;
   const summary = buildDashboardSummary({ now, classes: classSchedule, tasks, savingsGoals, expenses, rotationAnchorDate, overallBudgetLimit });
-  const todaySpent = summary.todaySpent;
   const pendingTasks = Math.max(0, tasks.length - completedTasks);
+  const classCount = summary.classBlocks.length;
+  const dateLabel = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  const greeting = now.getHours() < 12 ? 'Good morning!' : now.getHours() < 18 ? 'Good afternoon!' : 'Good evening!';
 
   return (
     <div className="screen-content-natural relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-[calc(112px+env(safe-area-inset-bottom))] no-scrollbar">
-
-      <section className="mb-3">
-        <h1 className="text-[22px] font-extrabold leading-tight text-ink-900">{DEFAULT_GREETING}</h1>
-        <p className="text-[12px] text-ink-500 mt-1 font-medium">Here is your daily snapshot across finances and tasks.</p>
+      <section className="mb-4">
+        <h1 className="text-[22px] font-extrabold leading-tight text-ink-900">{greeting}</h1>
+        <p className="mt-1 text-[12px] font-medium text-ink-500">{dateLabel} · Your day at a glance</p>
       </section>
 
-      <section className="hero-purple-card relative mb-4 rounded-[22px] px-4 py-4 text-white shadow-hero">
-        <div className="absolute -right-3 -top-7 w-28 h-28 rounded-full border border-white/10 pointer-events-none" />
-        <div className="absolute -right-1 -top-1 w-20 h-20 rounded-full border border-white/10 pointer-events-none" />
-        <div className="relative z-[1] flex items-start justify-between">
+      <section className="mb-4 overflow-hidden rounded-[22px] border border-[var(--app-border)] bg-[var(--surface-background)] shadow-card">
+        <div className="flex items-center justify-between border-b border-[var(--app-border)] px-4 py-3">
           <div>
-            <div className="text-[11px] uppercase tracking-wide font-bold text-white/75 mb-2">Today's Overview</div>
-            <button onClick={() => navigate('/wallet')} className="text-left hover:opacity-90" aria-label="Open wallet spending">
-              <div className="text-[27px] leading-none font-extrabold tracking-tight tabular-nums">{formatPesoFromCentavos(todaySpent)}</div>
-              <div className="text-[11px] text-white/80 font-medium mt-1">Total expenses tracked</div>
-            </button>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.13em] text-brand-700">Your priority</p>
+            <h2 className="mt-0.5 text-[16px] font-extrabold text-[var(--app-text)]">Today's schedule</h2>
           </div>
-          <button onClick={() => navigate('/wallet')} className="rounded-full bg-white/20 px-2.5 py-1 text-[9px] font-semibold hover:bg-white/30">Wallet →</button>
+          <button onClick={() => navigate('/schedule/classes')} className="flex min-h-10 items-center gap-1 rounded-full bg-brand-50 px-3 text-[11px] font-bold text-brand-700">Full schedule <ArrowRight className="h-3.5 w-3.5" /></button>
         </div>
-        <div className="relative z-[1] grid grid-cols-3 border-t border-white/20 mt-3.5 pt-3 text-center">
-          <button onClick={() => navigate('/savings')} className="text-left pl-1 hover:opacity-90">
-            <div className="text-[10px] font-medium text-white/75">Total Saved</div>
-            <div className="text-[14px] font-extrabold tabular-nums mt-0.5">{formatPesoFromCentavos(totalSavings)}</div>
-          </button>
-          <button onClick={() => navigate('/tasks')} className="hover:opacity-90">
-            <div className="text-[10px] font-medium text-white/75">Tasks Done</div>
-            <div className="text-[14px] font-extrabold tabular-nums mt-0.5">{completedTasks} of {tasks.length}</div>
-          </button>
-          <button onClick={() => navigate('/tasks')} className="text-right pr-1 hover:opacity-90">
-            <div className="text-[10px] font-medium text-white/75">Pending</div>
-            <div className="text-[14px] font-extrabold tabular-nums mt-0.5">{pendingTasks}</div>
-          </button>
+        <div className="p-3.5">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-[var(--app-muted)]">Week {summary.activeWeek} · {classCount} {classCount === 1 ? 'class' : 'classes'}</span>
+            <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700">{summary.currentClass ? 'In class now' : summary.nextClass ? 'Coming up' : 'Daily overview'}</span>
+          </div>
+
+          {summary.currentClass ? (
+            <div className="rounded-[17px] bg-brand-700 p-3.5 text-white">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/75">Current class</p>
+              <h3 className="mt-1 text-[19px] font-extrabold leading-tight">{summary.currentClass.title}</h3>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-white/90">
+                <span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{formatTime(summary.currentClass.startTime)} – {formatTime(summary.currentClass.endTime)}</span>
+                {summary.currentClass.room && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{summary.currentClass.room}</span>}
+              </div>
+              {summary.nextClass && <p className="mt-3 border-t border-white/20 pt-2 text-[10px] text-white/85">Next: {summary.nextClass.title} · {formatTime(summary.nextClass.startTime)}</p>}
+            </div>
+          ) : summary.nextClass ? (
+            <div className="rounded-[17px] bg-brand-50 p-3.5">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-brand-700">Up next</p>
+              <h3 className="mt-1 text-[19px] font-extrabold leading-tight text-ink-900">{summary.nextClass.title}</h3>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-ink-600">
+                <span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{formatTime(summary.nextClass.startTime)}{summary.nextClass.endTime ? ` – ${formatTime(summary.nextClass.endTime)}` : ''}</span>
+                {summary.nextClass.room && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{summary.nextClass.room}</span>}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-[17px] bg-[var(--app-soft-surface)] px-4 py-5 text-center">
+              <BookOpen className="mx-auto h-7 w-7 text-brand-600" />
+              <p className="mt-2 text-[13px] font-bold text-[var(--app-text)]">{classCount ? 'You are done with classes today' : 'No classes scheduled today'}</p>
+              <p className="mt-1 text-[10px] text-[var(--app-muted)]">{classCount ? 'Use the time for tasks, rest, or personal plans.' : 'Add your timetable to see classes here.'}</p>
+              {!classCount && <button onClick={() => navigate('/schedule/classes')} className="mt-3 rounded-full bg-brand-600 px-4 py-2 text-[11px] font-bold text-white">Add your classes</button>}
+            </div>
+          )}
+
+          {summary.remainingClasses.length > 0 && (
+            <div className="mt-3">
+              <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--app-muted)]">{summary.currentClass ? 'Later today' : 'Today's classes'}</p>
+              <div className="divide-y divide-[var(--app-border)]">
+                {summary.remainingClasses.slice(0, 4).map((item, index) => (
+                  <div key={`${item.title}-${item.startTime}-${index}`} className="flex items-center gap-2 py-2">
+                    <span className="w-[70px] shrink-0 text-[10px] font-bold tabular-nums text-brand-700">{formatTime(item.startTime)}</span>
+                    <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[var(--app-text)]">{item.title}</span>
+                    <span className="max-w-[90px] truncate text-[10px] text-[var(--app-muted)]">{item.room}</span>
+                  </div>
+                ))}
+              </div>
+              {summary.remainingClasses.length > 4 && <p className="pt-1 text-right text-[10px] text-[var(--app-muted)]">+{summary.remainingClasses.length - 4} more classes</p>}
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-2.5 mb-4">
-        <button onClick={() => navigate('/schedule/classes')} className="min-w-0 rounded-[17px] border border-[#ECE8FA] bg-white p-3 text-left shadow-card hover:border-brand-200 transition-colors">
-          <span className="block text-[10px] font-semibold text-ink-500">Classes today · Week {summary.activeWeek}</span>
-          <span className="mt-1 block text-[19px] font-extrabold tabular-nums text-ink-900">{summary.classesToday.length}</span>
-          <span className="mt-0.5 block truncate text-[9px] text-ink-500">{summary.nextClass ? `Next: ${summary.nextClass.startTime} · ${summary.nextClass.title}` : summary.classesToday.length ? 'No more classes today' : 'No classes scheduled'}</span>
+      <section className="mb-4 grid grid-cols-2 gap-2.5">
+        <button onClick={() => navigate('/tasks')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
+          <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Tasks due today</span>
+          <span className="mt-1 block text-[19px] font-extrabold tabular-nums text-[var(--app-text)]">{summary.dueToday}</span>
+          <span className="mt-0.5 block truncate text-[9px] text-[var(--app-muted)]">{summary.overdueTasks ? `${summary.overdueTasks} overdue` : `${pendingTasks} pending overall`}</span>
         </button>
-        <button onClick={() => navigate('/tasks')} className="min-w-0 rounded-[17px] border border-[#ECE8FA] bg-white p-3 text-left shadow-card hover:border-brand-200 transition-colors">
-          <span className="block text-[10px] font-semibold text-ink-500">Tasks due today</span>
-          <span className="mt-1 block text-[19px] font-extrabold tabular-nums text-ink-900">{summary.dueToday}</span>
-          <span className="mt-0.5 block truncate text-[9px] text-ink-500">{summary.overdueTasks ? `${summary.overdueTasks} overdue` : `${pendingTasks} pending in total`}</span>
+        <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
+          <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Spent today</span>
+          <span className="mt-1 block truncate text-[17px] font-extrabold tabular-nums text-[var(--app-text)]">{formatPesoFromCentavos(summary.todaySpent)}</span>
+          <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">Open Wallet</span>
         </button>
-        <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[#ECE8FA] bg-white p-3 text-left shadow-card hover:border-brand-200 transition-colors">
-          <span className="block text-[10px] font-semibold text-ink-500">This month's spending</span>
-          <span className="mt-1 block truncate text-[17px] font-extrabold tabular-nums text-ink-900">{formatPesoFromCentavos(summary.monthSpent)}</span>
-          <span className="mt-0.5 block text-[9px] text-ink-500">All categories · {summary.month}</span>
+        <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
+          <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Monthly budget left</span>
+          <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${summary.budgetUsage.overBudget ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{summary.budgetUsage.remaining === null ? 'No limit' : formatPesoFromCentavos(Math.abs(summary.budgetUsage.remaining))}</span>
+          <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{summary.budgetUsage.remaining === null ? 'Set a Wallet limit' : summary.budgetUsage.overBudget ? 'Over budget' : 'Remaining this month'}</span>
         </button>
-        <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[#ECE8FA] bg-white p-3 text-left shadow-card hover:border-brand-200 transition-colors">
-          <span className="block text-[10px] font-semibold text-ink-500">Monthly budget left</span>
-          <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${summary.budgetUsage.overBudget ? 'text-rose-600' : 'text-ink-900'}`}>{summary.budgetUsage.remaining === null ? 'No limit set' : formatPesoFromCentavos(Math.abs(summary.budgetUsage.remaining))}</span>
-          <span className="mt-0.5 block text-[9px] text-ink-500">{summary.budgetUsage.remaining === null ? 'Set a limit in Wallet' : summary.budgetUsage.overBudget ? 'Over budget' : 'Remaining this month'}</span>
-        </button>
-      </section>
-      <section className="mb-4 rounded-[17px] border border-[#ECE8FA] bg-white p-3 shadow-card">
-        <button onClick={() => navigate('/savings')} className="w-full text-left">
-          <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-bold text-ink-900">Savings progress</span><span className="text-[10px] font-bold text-brand-700">{summary.savingsProgressPercent}%</span></div>
-          <div className="mt-1.5 flex items-center justify-between gap-2 text-[9px] text-ink-500"><span>{formatPesoFromCentavos(summary.savingsCurrent)} saved</span><span>{summary.savingsTarget > 0 ? `of ${formatPesoFromCentavos(summary.savingsTarget)}` : 'Add a goal to set a target'}</span></div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#E9E5F1]"><div className="h-full rounded-full bg-brand-500" style={{ width: `${summary.savingsProgressPercent}%` }} /></div>
+        <button onClick={() => navigate('/savings')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
+          <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Total saved</span>
+          <span className="mt-1 block truncate text-[17px] font-extrabold tabular-nums text-[var(--app-text)]">{formatPesoFromCentavos(totalSavings)}</span>
+          <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{summary.savingsProgressPercent}% of savings target</span>
         </button>
       </section>
 
       <section>
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-[13px] font-bold text-ink-900">Recent Activity</h2>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-[13px] font-bold text-[var(--app-text)]">Recent activity</h2>
+          <span className="text-[10px] text-[var(--app-muted)]">Latest updates</span>
         </div>
-        <div className="bg-white rounded-[18px] border border-[#ECE8FA] px-3.5 py-1 shadow-card">
+        <div className="rounded-[18px] border border-[var(--app-border)] bg-[var(--surface-background)] px-3.5 py-1 shadow-card">
           {activityLog.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-7 text-center">
-              <div className="w-10 h-10 rounded-full bg-[#EAE4FC] flex items-center justify-center mb-2.5 text-brand-600">
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              </div>
-              <h3 className="text-[14px] font-bold text-ink-900 mb-1">No recent activity</h3>
-              <p className="text-[11px] text-ink-500">Add an expense, task, or goal to get started.</p>
+            <div className="py-7 text-center">
+              <p className="text-[13px] font-bold text-[var(--app-text)]">No recent activity</p>
+              <p className="mt-1 text-[11px] text-[var(--app-muted)]">Add a class, task, expense, or savings goal to get started.</p>
             </div>
           ) : (
-            <div className="divide-y divide-[#F1EEF8]">
+            <div className="divide-y divide-[var(--app-border)]">
               {activityLog.slice(0, 4).map((activity) => (
-                <button key={activity.id} onClick={() => navigate(activityRoutes[activity.type])} className="w-full flex items-center gap-2.5 py-2.5 text-left hover:bg-gray-50/60 transition-colors rounded-lg">
-                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${activity.type === 'expense' ? 'bg-[#FCE7EE] text-[#DB4377]' : activity.type === 'savings' ? 'bg-[#E3F7ED] text-[#16A34A]' : 'bg-[#F4F1FE] text-brand-600'}`}>
-                    {activity.type === 'expense' ? <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 3h10v18H7zM9 7h6M9 11h6M9 15h4"/></svg> : activity.type === 'savings' ? <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg> : <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m5 12 4 4L19 6"/></svg>}
-                  </span>
-                  <span className="flex-1 min-w-0"><span className="block text-[11px] font-bold text-ink-900 truncate">{activity.title}</span><span className="block text-[9px] text-ink-500 mt-0.5 truncate">{activity.subtitle}</span></span>
+                <button key={activity.id} onClick={() => navigate(activityRoutes[activity.type])} className="flex w-full items-center gap-2.5 rounded-lg py-2.5 text-left">
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-bold text-[var(--app-text)]">{activity.title}</span><span className="mt-0.5 block truncate text-[9px] text-[var(--app-muted)]">{activity.subtitle}</span></span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
                 </button>
               ))}
             </div>
