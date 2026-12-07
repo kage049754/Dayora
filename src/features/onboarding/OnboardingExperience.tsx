@@ -45,7 +45,7 @@ export default function OnboardingExperience() {
       await applyTheme('light', accent);
       finish();
     } catch (error) {
-      console.error('Initial Dayora setup failed:', error);
+      console.error('Initial DayFlow setup failed:', error);
       showToast('Could not save setup. Please try again in Settings.');
     } finally {
       setSaving(false);
@@ -79,10 +79,10 @@ export default function OnboardingExperience() {
         <div className="bg-brand-700 px-6 pb-6 pt-7 text-white">
           <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15"><BookOpen className="h-6 w-6" /></div>
           <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">DAYORA · FIRST-TIME SETUP</p>
-          <h1 id="dayora-welcome-title" className="mt-2 text-[25px] font-extrabold leading-tight">{['Your day, organized.','Set up your profile.','Make Dayora yours.','Choose your permissions.'][step]}</h1>
+          <h1 id="dayora-welcome-title" className="mt-2 text-[25px] font-extrabold leading-tight">{['Your day, organized.','Set up your profile.','Make DayFlow yours.','Choose your permissions.'][step]}</h1>
           <p className="mt-2 text-[12px] leading-relaxed text-white/80">{[
             'A personal planner built around your classes, tasks, events, and everyday plans.',
-            'Add the name you want Dayora to display. This stays on your device.',
+            'Add the name you want DayFlow to display. This stays on your device.',
             'Choose the app appearance now. You can change every option later in Settings.',
             'Only allow what you need. You can skip optional permissions and still use the app.',
           ][step]}</p>
@@ -109,7 +109,7 @@ export default function OnboardingExperience() {
               <div className="grid grid-cols-2 gap-2">
                 {palettes.map((item) => <button key={item.color} type="button" onClick={() => setAccent(item.color)} aria-pressed={accent === item.color} className={`flex min-h-14 items-center gap-2 rounded-xl border p-3 text-left ${accent === item.color ? 'border-brand-600 bg-[var(--app-soft-surface)]' : 'border-[var(--app-border)]'}`}><span className="h-7 w-7 rounded-full" style={{ backgroundColor: item.color }} /><span className="flex-1 text-[11px] font-bold text-[var(--app-text)]">{item.name}</span>{accent === item.color && <Check className="h-4 w-4 text-brand-700" />}</button>)}
               </div>
-              <p className="text-[10px] text-[var(--app-muted)]">Dayora starts in light mode. Theme and appearance can be changed in Settings anytime.</p>
+              <p className="text-[10px] text-[var(--app-muted)]">DayFlow starts in light mode. Theme and appearance can be changed in Settings anytime.</p>
             </div>
           )}
           {step === 3 && (
@@ -123,7 +123,7 @@ export default function OnboardingExperience() {
                 <div className="flex items-center gap-2"><Camera className="h-5 w-5 text-brand-700" /><p className="text-[12px] font-bold text-[var(--app-text)]">Camera and photos · when used</p></div>
                 <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--app-muted)]">Camera access is requested only when you choose to take a timetable photo. Photo selection uses Android's picker; no broad storage permission is needed.</p>
               </div>
-              <p className="text-[10px] leading-relaxed text-[var(--app-muted)]">No location, contacts, microphone, or background location permission is needed. You can skip notifications and still use Dayora.</p>
+              <p className="text-[10px] leading-relaxed text-[var(--app-muted)]">No location, contacts, microphone, or background location permission is needed. You can skip notifications and still use DayFlow.</p>
               {!Capacitor.isNativePlatform() && <p className="text-[10px] text-[var(--app-muted)]">Android permission prompts appear when using the installed APK.</p>}
             </div>
           )}

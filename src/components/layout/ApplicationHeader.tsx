@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, Wallet, PiggyBank, ListTodo, CalendarDays, BookOpen, Plus, Settings2 } from 'lucide-react';
+import appLogo from '@/assets/logo/appLogo.png';
 import { useDayflowStore } from '@/store/useDayflowStore';
 
 interface ApplicationHeaderProps {
@@ -71,9 +72,9 @@ export function ApplicationHeader({ showOfflineStatus = false, centerBranding = 
     <>
       <header className={`box-border flex h-[calc(60px+env(safe-area-inset-top))] shrink-0 items-center bg-[var(--app-background)] px-4 pt-[env(safe-area-inset-top)] ${centerBranding ? 'justify-center' : 'justify-between'}`}>
         <div className={`flex min-w-0 items-center gap-2.5 ${centerBranding ? 'text-center' : ''}`}>
-          <img src="/icons/dayora.svg" alt="" className="block h-10 w-10 shrink-0 rounded-[14px] object-cover" />
+          <img src={appLogo} alt="" className="block h-10 w-10 shrink-0 rounded-[14px] object-cover" />
           <div className="flex min-w-0 flex-col leading-none">
-            <span className="text-[16px] font-bold text-ink-900 dark:text-[#F4F1FE]">Dayora</span>
+            <span className="text-[16px] font-bold text-ink-900 dark:text-[#F4F1FE]">DayFlow</span>
             <span className="mt-1 text-[9px] text-ink-500 dark:text-[#B7B1C9]">Plan · Track · Achieve</span>
           </div>
         </div>
@@ -94,7 +95,7 @@ export function ApplicationHeader({ showOfflineStatus = false, centerBranding = 
           </button>
           <button
             type="button"
-            aria-label="Search Dayora"
+            aria-label="Search DayFlow"
             title="Search"
             onClick={() => setSearchOpen(true)}
             className="flex h-10 w-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-[var(--app-soft-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-[#F4F1FE]"
@@ -117,7 +118,7 @@ export function ApplicationHeader({ showOfflineStatus = false, centerBranding = 
           <section role="dialog" aria-modal="true" aria-labelledby="dayora-search-title" className="flex max-h-[min(78vh,680px)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--app-border)] bg-[var(--surface-background)] shadow-2xl">
             <div className="flex items-center gap-3 border-b border-[var(--app-border)] px-4 py-3">
               <Search size={19} className="shrink-0 text-ink-500" aria-hidden="true" />
-              <label id="dayora-search-title" className="sr-only">Search across Dayora</label>
+              <label id="dayora-search-title" className="sr-only">Search across DayFlow</label>
               <input
                 autoFocus
                 type="search"

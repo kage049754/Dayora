@@ -27,7 +27,7 @@ export default function ProfileScreen() {
       icon: <Settings2 className="w-[18px] h-[18px]" strokeWidth={1.9} />,
     },
     {
-      label: 'About Dayora',
+      label: 'About DayFlow',
       action: () => setInfoDialog('about'),
       icon: <Info className="w-[18px] h-[18px]" strokeWidth={1.9} />,
     },
@@ -132,7 +132,7 @@ export default function ProfileScreen() {
 
       <div className="pt-4">
         <div className="text-center text-[11px] font-medium text-ink-400 mt-4">
-          Dayora v1.0.7
+          DayFlow v1.0.7
         </div>
       </div>
 
@@ -140,20 +140,20 @@ export default function ProfileScreen() {
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/45 px-5 py-8" onMouseDown={(event) => { if (event.target === event.currentTarget) setInfoDialog(null); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="profile-info-title" className="w-full max-w-sm rounded-[24px] border border-[var(--app-border)] bg-[var(--surface-background)] p-5 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
-              <h2 id="profile-info-title" className="text-[16px] font-extrabold text-ink-900">{infoDialog === 'about' ? 'About Dayora' : 'Help & Support'}</h2>
+              <h2 id="profile-info-title" className="text-[16px] font-extrabold text-ink-900">{infoDialog === 'about' ? 'About DayFlow' : 'Help & Support'}</h2>
               <button type="button" onClick={() => setInfoDialog(null)} aria-label="Close dialog" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-500 hover:bg-[var(--app-soft-surface)]">×</button>
             </div>
             {infoDialog === 'about' ? (
               <div className="mt-3 space-y-2 text-[12px] leading-relaxed text-ink-500">
-                <p className="font-bold text-ink-900">Dayora · Version 1.0.7</p>
+                <p className="font-bold text-ink-900">DayFlow · Version 1.0.7</p>
                 <p>Offline-first personal planning for schedules, tasks, spending and savings. Your planner records are stored locally on this device.</p>
                 <p>No account, cloud sync or paid API is required for core planning features.</p>
               </div>
             ) : (
               <div className="mt-3 space-y-3 text-[12px] leading-relaxed text-ink-500">
                 <p>Use Settings to export a backup before reinstalling or moving devices. Allow notifications in Android Settings if reminders do not appear.</p>
-                <p>For a bug report or feature request, open the Dayora GitHub issue tracker.</p>
-                <a href="https://github.com/kage049754/Dayora/issues" target="_blank" rel="noreferrer" className="inline-flex min-h-[42px] items-center rounded-xl bg-brand-600 px-4 py-2 text-[11px] font-bold text-white">Open support page</a>
+                <p>For a bug report or feature request, open the DayFlow GitHub issue tracker.</p>
+                <a href="https://github.com/kage049754/DayFlow/issues" target="_blank" rel="noreferrer" className="inline-flex min-h-[42px] items-center rounded-xl bg-brand-600 px-4 py-2 text-[11px] font-bold text-white">Open support page</a>
               </div>
             )}
           </section>

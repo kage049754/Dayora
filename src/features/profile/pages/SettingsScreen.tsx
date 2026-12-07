@@ -5,7 +5,7 @@ import { BenjuAvatar } from '@/components/ui/BrandAssets';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup } from '@/database/backupService';
 import { requestLocalNotificationPermission, sendTestNotification } from '@/features/notifications/services/localNotificationService';
-import { syncDayoraWidget } from '@/features/widget/services/widgetService';
+import { syncDayFlowWidget } from '@/features/widget/services/widgetService';
 import { clearActivityLog, pruneActivityLog } from '@/database/repositories/activityLogRepository';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 
@@ -94,7 +94,7 @@ export default function SettingsScreen() {
     try {
       const delivered = await sendTestNotification();
       if (!delivered) {
-        showToast('Notification permission is required. Allow Dayora notifications in Android Settings.');
+        showToast('Notification permission is required. Allow DayFlow notifications in Android Settings.');
         return;
       }
       showToast('Test reminder scheduled. Check your notification shade.');
@@ -110,7 +110,7 @@ export default function SettingsScreen() {
     setWidgetBusy(true);
     try {
       const state = useDayflowStore.getState();
-      const updated = await syncDayoraWidget({
+      const updated = await syncDayFlowWidget({
         tasks: state.tasks,
         classSchedule: state.classSchedule,
         expenses: state.expenses,
@@ -118,11 +118,11 @@ export default function SettingsScreen() {
         rotationAnchorDate: state.rotationAnchorDate,
       });
       showToast(updated
-        ? 'Dayora home-screen widget data refreshed.'
+        ? 'DayFlow home-screen widget data refreshed.'
         : 'Widget refresh is available in the installed Android app.');
     } catch (error) {
       console.error('Widget refresh failed:', error);
-      showToast('Could not refresh the Dayora widget. Open the app and try again.');
+      showToast('Could not refresh the DayFlow widget. Open the app and try again.');
     } finally {
       setWidgetBusy(false);
     }
@@ -133,10 +133,10 @@ export default function SettingsScreen() {
     try {
       const backup = await createBackup();
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-      const filename = `dayora-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const filename = `dayflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
       const file = new File([blob], filename, { type: 'application/json' });
       if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-        await navigator.share({ title: 'Dayora backup', text: 'Your local Dayora data backup.', files: [file] });
+        await navigator.share({ title: 'DayFlow backup', text: 'Your local DayFlow data backup.', files: [file] });
       } else {
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
@@ -187,7 +187,7 @@ export default function SettingsScreen() {
     <div className="screen-content-natural relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#F8F7FC] px-5 pt-5 pb-[calc(112px+env(safe-area-inset-bottom))] no-scrollbar">
       <header className="mb-5">
         <h1 className="text-[20px] font-extrabold text-ink-900">Settings</h1>
-        <p className="mt-1 text-[11px] text-ink-500">Personalize Dayora on this device</p>
+        <p className="mt-1 text-[11px] text-ink-500">Personalize DayFlow on this device</p>
       </header>
 
       <section className="mb-5">
@@ -226,7 +226,7 @@ export default function SettingsScreen() {
             </button>
             <button type="button" onClick={() => fileInput.current?.click()} disabled={backupBusy || restoreBusy} className="flex min-h-[58px] w-full items-center gap-3 px-2.5 py-2.5 text-left disabled:opacity-50">
               <RotateCcw className="h-[18px] w-[18px] text-brand-600" />
-              <span className="flex-1"><span className="block text-[12px] font-semibold text-ink-900">Restore data</span><span className="mt-0.5 block text-[10px] text-ink-500">Replace local records from a Dayora backup</span></span>
+              <span className="flex-1"><span className="block text-[12px] font-semibold text-ink-900">Restore data</span><span className="mt-0.5 block text-[10px] text-ink-500">Replace local records from a DayFlow backup</span></span>
               <span className="text-[10px] font-bold text-brand-600">{restoreBusy ? 'Working…' : 'Import'}</span>
               <Upload className="h-4 w-4 text-ink-400" />
             </button>
@@ -259,7 +259,7 @@ export default function SettingsScreen() {
           </div>
         </div>
         <div className="mt-3 rounded-[14px] bg-[var(--app-soft-surface)] p-3 text-[10px] leading-relaxed text-ink-500">
-          Add it from Android: long-press an empty area on your home screen, open Widgets, find Dayora, then drag the widget onto your screen. It refreshes when your planner data changes.
+          Add it from Android: long-press an empty area on your home screen, open Widgets, find DayFlow, then drag the widget onto your screen. It refreshes when your planner data changes.
         </div>
         <button type="button" onClick={() => void refreshWidget()} disabled={widgetBusy} className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-[11px] font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-50">
           <RefreshCw className="h-4 w-4" /> {widgetBusy ? 'Refreshing…' : 'Refresh widget data'}
@@ -286,7 +286,7 @@ export default function SettingsScreen() {
       </section>
 
       <div className="rounded-[18px] border border-[#ECE8FA] bg-white/70 px-4 py-3 text-center">
-        <div className="flex items-center justify-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-ink-400" /><p className="text-[11px] font-semibold text-ink-700">Dayora · Offline personal planning</p></div>
+        <div className="flex items-center justify-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-ink-400" /><p className="text-[11px] font-semibold text-ink-700">DayFlow · Offline personal planning</p></div>
         <p className="mt-1 text-[10px] text-ink-500">Local-first · No account required</p>
       </div>
     </div>
