@@ -153,7 +153,7 @@ export default function ProfileScreen() {
               <div className="mt-3 space-y-3 text-[12px] leading-relaxed text-ink-500">
                 <p>Use Settings to export a backup before reinstalling or moving devices. Allow notifications in Android Settings if reminders do not appear.</p>
                 <p>For a bug report or feature request, open the DayFlow GitHub issue tracker.</p>
-                <a href="https://github.com/kage049754/DayFlow/issues" target="_blank" rel="noreferrer" className="inline-flex min-h-[42px] items-center rounded-xl bg-brand-600 px-4 py-2 text-[11px] font-bold text-white">Open support page</a>
+                <a href="https://github.com/kage049754/Dayora/issues" target="_blank" rel="noreferrer" className="inline-flex min-h-[42px] items-center rounded-xl bg-brand-600 px-4 py-2 text-[11px] font-bold text-white">Open support page</a>
               </div>
             )}
           </section>

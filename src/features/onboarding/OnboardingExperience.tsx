@@ -78,7 +78,7 @@ export default function OnboardingExperience() {
       <div className="max-h-[92dvh] w-full max-w-[430px] overflow-y-auto rounded-[28px] bg-[var(--surface-background)] shadow-2xl">
         <div className="bg-brand-700 px-6 pb-6 pt-7 text-white">
           <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15"><BookOpen className="h-6 w-6" /></div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">DAYORA · FIRST-TIME SETUP</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">DAYFLOW · FIRST-TIME SETUP</p>
           <h1 id="dayora-welcome-title" className="mt-2 text-[25px] font-extrabold leading-tight">{['Your day, organized.','Set up your profile.','Make DayFlow yours.','Choose your permissions.'][step]}</h1>
           <p className="mt-2 text-[12px] leading-relaxed text-white/80">{[
             'A personal planner built around your classes, tasks, events, and everyday plans.',
