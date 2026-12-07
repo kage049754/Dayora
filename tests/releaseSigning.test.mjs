@@ -20,7 +20,7 @@ test('manual release workflow uses repository secrets and verifies APK plus AAB 
   assert.match(workflow, /secrets\.DAYFLOW_RELEASE_STORE_PASSWORD/);
   assert.match(workflow, /secrets\.DAYFLOW_RELEASE_KEY_PASSWORD/);
   assert.match(workflow, /gradle assembleRelease bundleRelease/);
-  assert.match(workflow, /apksigner verify --verbose/);
+  assert.match(workflow, /apksigner["']?\\s+verify --verbose/);
   assert.match(workflow, /jarsigner -verify/);
   assert.doesNotMatch(workflow, /gh release create|softprops\/action-gh-release/);
 });

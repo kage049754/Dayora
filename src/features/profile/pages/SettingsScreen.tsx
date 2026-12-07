@@ -5,7 +5,7 @@ import { BenjuAvatar } from '@/components/ui/BrandAssets';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup } from '@/database/backupService';
 import { requestLocalNotificationPermission, sendTestNotification } from '@/features/notifications/services/localNotificationService';
-import { syncDayFlowWidget } from '@/features/widget/services/widgetService';
+import { syncDayoraWidget } from '@/features/widget/services/widgetService';
 import { clearActivityLog, pruneActivityLog } from '@/database/repositories/activityLogRepository';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 
@@ -110,7 +110,7 @@ export default function SettingsScreen() {
     setWidgetBusy(true);
     try {
       const state = useDayflowStore.getState();
-      const updated = await syncDayFlowWidget({
+      const updated = await syncDayoraWidget({
         tasks: state.tasks,
         classSchedule: state.classSchedule,
         expenses: state.expenses,
