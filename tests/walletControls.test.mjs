@@ -45,3 +45,11 @@ test('wallet provides separate Expense and Save actions like the reference desig
   assert.match(wallet, />Save<\/span>/);
   assert.match(wallet, /<PiggyBank className="h-7 w-7"/);
 });
+
+
+test('wallet Expense and Save buttons adapt to the selected accent color', () => {
+  assert.match(wallet, /showToast, theme \} = useDayflowStore\(\)/);
+  assert.match(wallet, /backgroundColor: theme\.primaryColor/);
+  assert.match(wallet, /borderColor: theme\.primaryColor, color: theme\.primaryColor/);
+  assert.match(wallet, /transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease'/);
+});
