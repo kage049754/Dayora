@@ -90,3 +90,12 @@ test('add and edit forms render in a floating blurred overlay above the active m
   assert.ok(modal.includes('fixed inset-0 z-[100]'));
   assert.ok(modal.includes('backdrop-blur-[8px]'));
 });
+
+
+const classSchedule = readFileSync(new URL('../src/features/schedule/pages/ClassScheduleScreen.tsx', import.meta.url), 'utf8');
+
+test('class add and edit forms use the same floating blurred overlay', () => {
+  assert.match(classSchedule, /createPortal\(/);
+  assert.ok(classSchedule.includes('backdrop-blur-[8px]'));
+  assert.ok(classSchedule.includes('bg-[#141122]/35'));
+});

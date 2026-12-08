@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { CalendarDays, ChevronLeft, MapPin, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useDayflowStore, type ClassScheduleItem } from '@/store/useDayflowStore';
@@ -222,9 +223,9 @@ export default function ClassScheduleScreen() {
         ))}
       </div>
 
-      {isFormOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#141122]/65 px-3 py-5 backdrop-blur-[3px]">
-          <div className="w-full max-w-[390px] rounded-[26px] bg-white p-5 shadow-[0_24px_70px_-20px_rgba(25,22,39,0.42)]">
+      {isFormOpen && createPortal((
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#141122]/35 px-3 py-5 backdrop-blur-[8px]" onClick={() => { if (!isSaving) closeForm(); }}>
+          <div className="w-full max-w-[390px] max-h-[calc(100dvh-40px)] overflow-y-auto rounded-[26px] bg-white p-5 shadow-[0_24px_70px_-20px_rgba(25,22,39,0.42)]" onClick={(event) => event.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand-600">Weekly class</p>
@@ -323,7 +324,7 @@ export default function ClassScheduleScreen() {
             </form>
           </div>
         </div>
-      )}
+      ), document.body)}
     </div>
   );
 }
