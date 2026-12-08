@@ -19,7 +19,7 @@ interface BackupFilePlugin {
 const BackupFile = registerPlugin<BackupFilePlugin>('BackupFile');
 
 type NavigationTab = 'home' | 'schedule' | 'tasks' | 'wallet';
-type SettingsTab = 'appearance' | 'data' | 'activity';
+type SettingsTab = 'appearance' | 'recovery' | 'classes' | 'activity';
 const DEFAULT_NAVIGATION_ORDER: NavigationTab[] = ['home', 'schedule', 'tasks', 'wallet'];
 
 export default function SettingsScreen() {
@@ -309,31 +309,27 @@ export default function SettingsScreen() {
 
   return (
     <div className="screen-content-natural relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-[var(--app-background)] px-5 pt-5 pb-[calc(112px+env(safe-area-inset-bottom))] no-scrollbar">
-      <header className="mb-4">
-        <h1 className="text-[22px] font-extrabold tracking-tight text-ink-900">Settings</h1>
-        <p className="mt-1 text-[11px] text-ink-500">Personalize and protect your DayFlow data</p>
+      <header className="mb-4 flex items-center gap-3">
+        <button type="button" onClick={() => navigate('/profile')} aria-label="Back to account" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-ink-700 hover:bg-[var(--app-soft-surface)]"><ChevronRight className="h-5 w-5 rotate-180" /></button>
+        <div><h1 className="text-[22px] font-extrabold tracking-tight text-ink-900">Settings</h1><p className="mt-1 text-[11px] text-ink-500">Choose a settings category</p></div>
       </header>
 
-      <nav aria-label="Settings sections" className="sticky top-0 z-10 mb-5 grid grid-cols-3 gap-1 rounded-[16px] border border-[var(--app-border)] bg-[var(--app-soft-surface)] p-1">
+      <nav aria-label="Settings categories" className="mb-5 grid grid-cols-2 gap-2">
         {([
-          { id: 'appearance', label: 'Appearance', icon: Palette },
-          { id: 'data', label: 'Data Protection', icon: ShieldCheck },
-          { id: 'activity', label: 'Activity', icon: Activity },
-        ] as const).map(({ id, label, icon: Icon }) => (
+          { id: 'appearance', label: 'Appearance', description: 'Theme, navigation and reminders', icon: Palette },
+          { id: 'recovery', label: 'Recovery & Security', description: 'Backup and restore your data', icon: ShieldCheck },
+          { id: 'classes', label: 'Class Settings', description: 'Weekly timetable display hours', icon: Smartphone },
+          { id: 'activity', label: 'Activity History', description: 'Review and manage activity records', icon: Activity },
+        ] as const).map(({ id, label, description, icon: Icon }) => (
           <button key={id} type="button" onClick={() => setActiveSettingsTab(id)} aria-pressed={activeSettingsTab === id}
-            className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-[12px] px-1 text-[9px] font-bold transition-colors ${activeSettingsTab === id ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-500'}`}>
-            <Icon className="h-4 w-4" />{label}
+            className={`flex min-h-[92px] items-start gap-3 rounded-[17px] border p-3 text-left transition-colors ${activeSettingsTab === id ? 'border-brand-300 bg-brand-50 text-brand-800 shadow-sm' : 'border-[var(--app-border)] bg-[var(--surface-background)] text-ink-700'}`}>
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700"><Icon className="h-4 w-4" /></span>
+            <span className="min-w-0"><span className="block text-[11px] font-extrabold leading-tight">{label}</span><span className="mt-1 block text-[9px] leading-relaxed text-ink-500">{description}</span></span>
           </button>
         ))}
       </nav>
 
-      <section className="mb-5">
-        <button onClick={() => navigate('/profile')} className="flex w-full items-center gap-3 rounded-[20px] border border-[#ECE8FA] bg-white p-3.5 text-left shadow-card transition-colors hover:border-brand-200">
-          <span className="rounded-full bg-brand-50 p-1 ring-1 ring-[#EAE4FC]"><BenjuAvatar className="h-11 w-11" /></span>
-          <span className="min-w-0 flex-1"><span className="block text-[13px] font-bold text-ink-900">{profileName}</span><span className="mt-1 block text-[11px] text-ink-500">Edit profile name</span></span>
-          <ChevronRight className="h-4 w-4 text-ink-400" />
-        </button>
-      </section>
+
 
       {activeSettingsTab === 'appearance' && <>
       <section className="mb-5">
@@ -387,30 +383,12 @@ export default function SettingsScreen() {
         </button>
       </section>
 
-      <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
-        <div className="mb-3">
-          <p className="text-[12px] font-bold text-ink-900">Weekly grid hours</p>
-          <p className="mt-1 text-[10px] leading-relaxed text-ink-500">Choose the hours shown in Schedule → Week grid. Changes save automatically.</p>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="min-w-0 text-[10px] font-semibold text-ink-700">Start
-            <select aria-label="Weekly grid start hour" value={gridStartHour} onChange={(event) => updateGridStartHour(Number(event.target.value))} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--app-border)] bg-[var(--surface-background)] px-3 text-[12px] text-ink-900">
-              {Array.from({ length: 24 }, (_, hour) => hour).filter((hour) => hour <= 22 && hour < gridEndHour).map((hour) => <option key={hour} value={hour}>{hour === 0 ? '12:00 AM' : hour < 12 ? hour + ':00 AM' : hour === 12 ? '12:00 PM' : (hour - 12) + ':00 PM'}</option>)}
-            </select>
-          </label>
-          <label className="min-w-0 text-[10px] font-semibold text-ink-700">End
-            <select aria-label="Weekly grid end hour" value={gridEndHour} onChange={(event) => updateGridEndHour(Number(event.target.value))} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--app-border)] bg-[var(--surface-background)] px-3 text-[12px] text-ink-900">
-              {Array.from({ length: 24 - gridStartHour }, (_, index) => gridStartHour + index + 1).map((hour) => <option key={hour} value={hour}>{hour === 24 ? '12:00 AM' : hour < 12 ? hour + ':00 AM' : hour === 12 ? '12:00 PM' : (hour - 12) + ':00 PM'}</option>)}
-            </select>
-          </label>
-        </div>
-        <p className="mt-2 text-[10px] font-medium text-ink-500">Current range: {gridStartHour === 0 ? '12 AM' : gridStartHour < 12 ? gridStartHour + ' AM' : gridStartHour === 12 ? '12 PM' : (gridStartHour - 12) + ' PM'}–{gridEndHour === 24 ? '12 AM' : gridEndHour < 12 ? gridEndHour + ' AM' : gridEndHour === 12 ? '12 PM' : (gridEndHour - 12) + ' PM'}</p>
-      </section>
+      
 
       </>}
-      {activeSettingsTab === 'data' && <>
+      {activeSettingsTab === 'recovery' && <>
       <section className="mb-5">
-        <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">Data protection</p>
+        <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">Recovery &amp; Security · Data Protection</p>
         <div className="overflow-hidden rounded-[20px] border border-[#ECE8FA] bg-white shadow-card">
           <div className="flex items-center gap-3 border-b border-[#F0EDF8] p-4">
             <span className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-brand-50 text-brand-600"><Database className="h-5 w-5" /></span>
@@ -435,6 +413,27 @@ export default function SettingsScreen() {
         <p className="mt-2 px-1 text-[10px] leading-relaxed text-ink-500">Version 2 backups include timetable photos, OCR scan history and monthly budgets. Legacy version 1 backups restore core records only and leave those newer records unchanged. Restore replaces the records covered by the selected backup.</p>
       </section>
 
+      </>}
+      {activeSettingsTab === 'classes' && <>
+      <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
+              <div className="mb-3">
+                <p className="text-[12px] font-bold text-ink-900">Weekly grid hours</p>
+                <p className="mt-1 text-[10px] leading-relaxed text-ink-500">Choose the hours shown in Schedule → Week grid. Changes save automatically.</p>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="min-w-0 text-[10px] font-semibold text-ink-700">Start
+                  <select aria-label="Weekly grid start hour" value={gridStartHour} onChange={(event) => updateGridStartHour(Number(event.target.value))} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--app-border)] bg-[var(--surface-background)] px-3 text-[12px] text-ink-900">
+                    {Array.from({ length: 24 }, (_, hour) => hour).filter((hour) => hour <= 22 && hour < gridEndHour).map((hour) => <option key={hour} value={hour}>{hour === 0 ? '12:00 AM' : hour < 12 ? hour + ':00 AM' : hour === 12 ? '12:00 PM' : (hour - 12) + ':00 PM'}</option>)}
+                  </select>
+                </label>
+                <label className="min-w-0 text-[10px] font-semibold text-ink-700">End
+                  <select aria-label="Weekly grid end hour" value={gridEndHour} onChange={(event) => updateGridEndHour(Number(event.target.value))} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--app-border)] bg-[var(--surface-background)] px-3 text-[12px] text-ink-900">
+                    {Array.from({ length: 24 - gridStartHour }, (_, index) => gridStartHour + index + 1).map((hour) => <option key={hour} value={hour}>{hour === 24 ? '12:00 AM' : hour < 12 ? hour + ':00 AM' : hour === 12 ? '12:00 PM' : (hour - 12) + ':00 PM'}</option>)}
+                  </select>
+                </label>
+              </div>
+              <p className="mt-2 text-[10px] font-medium text-ink-500">Current range: {gridStartHour === 0 ? '12 AM' : gridStartHour < 12 ? gridStartHour + ' AM' : gridStartHour === 12 ? '12 PM' : (gridStartHour - 12) + ' PM'}–{gridEndHour === 24 ? '12 AM' : gridEndHour < 12 ? gridEndHour + ' AM' : gridEndHour === 12 ? '12 PM' : (gridEndHour - 12) + ' PM'}</p>
+            </section>
       </>}
       {activeSettingsTab === 'activity' && <>
       <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
