@@ -1,5 +1,5 @@
-export const TIME_GRID_START_HOUR = 6;
-export const TIME_GRID_END_HOUR = 22;
+export const TIME_GRID_START_HOUR = 0;
+export const TIME_GRID_END_HOUR = 24;
 export const TIME_GRID_HOUR_HEIGHT = 52;
 export const TIME_GRID_HEIGHT = (TIME_GRID_END_HOUR - TIME_GRID_START_HOUR) * TIME_GRID_HOUR_HEIGHT;
 
