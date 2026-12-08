@@ -12,7 +12,7 @@ import { buildSpendingReportCsv } from '@/features/wallet/utils/spendingReport';
 import { getPreference } from '@/database/repositories/preferenceRepository';
 import { EXPENSE_CATEGORIES, calculateCategorySpending } from '@/features/wallet/utils/expenseCategories';
 
-const BUDGET_CATEGORIES: BudgetCategory[] = ['Overall', ...EXPENSE_CATEGORIES.map((category) => category.value)];
+const BUDGET_CATEGORIES: BudgetCategory[] = EXPENSE_CATEGORIES.map((category) => category.value);
 
 const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = Object.fromEntries(EXPENSE_CATEGORIES.map((category) => [category.value, { bg: `${category.color}22`, text: category.color }]));
 
@@ -314,7 +314,7 @@ export default function WalletScreen() {
         </button>
         {isSpendingBudgetExpanded && <div id="spending-budget-details" className="mt-3">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <p className="text-[10px] text-ink-500">Set an overall limit and optional category limits.</p>
+          <p className="text-[10px] text-ink-500">Set limits for each category. The overall limit is calculated automatically from all category limits.</p>
           <span className="shrink-0 text-right text-[9px] font-semibold text-ink-500">{budgetRange.label}</span>
         </div>
         <label className="mb-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-[12px] border border-[#E8E3F4] bg-[#F8F7FC] px-3">
@@ -357,12 +357,13 @@ export default function WalletScreen() {
           <summary className="cursor-pointer text-[10px] font-bold text-ink-700">Previous {budgetPeriod} budgets ({budgetHistoryPeriods.length})</summary>
           <div className="mt-2 space-y-2">
             {budgetHistoryPeriods.map((periodKey) => {
-              const overall = budgetHistory.find((item) => item.periodKey === periodKey && item.category === 'Overall');
               const range = getBudgetPeriodRangeForKey(budgetPeriod, periodKey);
+              const historicalLimits = budgetHistory.filter((item) => item.periodKey === periodKey && item.category !== 'Overall');
+              const combinedLimit = historicalLimits.reduce((sum, item) => sum + item.amount, 0);
               const spent = calculatePeriodBudgetSpent(expenses, range.startDate, range.endExclusive, 'Overall');
               return <div key={periodKey} className="flex items-center justify-between gap-2 border-t border-[#ECE8FA] pt-2 text-[10px]">
                 <span className="min-w-0 text-ink-500">{range.label}</span>
-                <span className="shrink-0 text-right font-semibold text-ink-700">{overall ? `Spent ${formatPesoFromCentavos(spent, true)} / ${formatPesoFromCentavos(overall.amount, true)}` : 'Category limits saved'}</span>
+                <span className="shrink-0 text-right font-semibold text-ink-700">{historicalLimits.length ? `Spent ${formatPesoFromCentavos(spent, true)} / ${formatPesoFromCentavos(combinedLimit, true)} combined` : 'Category limits saved'}</span>
               </div>;
             })}
           </div>
