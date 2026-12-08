@@ -34,10 +34,11 @@ export function BottomNavigation({ onTabChange, onAddNew }: BottomNavigationProp
   useEffect(() => {
     const checkKeyboard = () => {
       const active = document.activeElement;
+      // Android WebView may resize both innerHeight and visualViewport together,
+      // making a height-difference threshold unreliable. Focus is the dependable
+      // signal that the software keyboard should cover the bottom navigation.
       const isTextEntry = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || (active instanceof HTMLElement && active.isContentEditable);
-      const viewport = window.visualViewport;
-      const heightDifference = viewport ? window.innerHeight - viewport.height : 0;
-      setKeyboardOpen(Boolean(isTextEntry && heightDifference > 120));
+      setKeyboardOpen(Boolean(isTextEntry));
     };
     const viewport = window.visualViewport;
     const handleFocusOut = () => window.setTimeout(checkKeyboard, 80);
