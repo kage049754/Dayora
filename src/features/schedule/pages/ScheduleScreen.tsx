@@ -171,6 +171,14 @@ export default function ScheduleScreen() {
       })
     : weeklyColumns;
 
+  useEffect(() => {
+    if (viewMode !== 'week' || !isCurrentWeek) return;
+    const container = weeklyGridScrollRef.current;
+    if (!container || currentMinuteOfDay < visibleStartHour * 60 || currentMinuteOfDay > visibleEndHour * 60) return;
+    const target = Math.max(0, currentTimeGridTop - container.clientHeight * 0.35);
+    container.scrollTo({ top: target, behavior: 'smooth' });
+  }, [viewMode, isCurrentWeek, currentMinuteOfDay, currentTimeGridTop, visibleStartHour, visibleEndHour]);
+
   const goPrev = () =>
     setSelectedDate((prev) => {
       const d = parseLocalDateKey(prev);
