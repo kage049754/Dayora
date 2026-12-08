@@ -23,10 +23,12 @@ test('wallet period picker is a floating, readable Day Week Month menu', () => {
   assert.match(wallet, /closeOnOutsideClick/);
 });
 
-test('global add action is positioned above the bottom navigation, not in the header', () => {
+test('global add action is a raised center button in the bottom navigation', () => {
   assert.doesNotMatch(header, /aria-label="Add a new record"/);
-  assert.match(navigation, /fixed left-4 z-\[65\]/);
-  assert.match(navigation, /calc\(70px \+ env\(safe-area-inset-bottom\) \+ 12px\)/);
+  assert.match(navigation, /grid-cols-5/);
+  assert.match(navigation, /renderedTabs\.slice\(0, 2\)\.map\(renderTab\)/);
+  assert.match(navigation, /renderedTabs\.slice\(2\)\.map\(renderTab\)/);
+  assert.match(navigation, /-mt-5[^\n]*h-\[48px\][^\n]*w-\[48px\]/);
   assert.match(root, /onAddNew=\{\(\) =>/);
 });
 
