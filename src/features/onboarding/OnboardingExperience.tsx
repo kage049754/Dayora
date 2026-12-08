@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Bell, BookOpen, CalendarDays, Camera, Check, ChevronRight, ShieldCheck, Wallet, UserRound, Palette } from 'lucide-react';
 import { requestLocalNotificationPermission } from '@/features/notifications/services/localNotificationService';
 import { useDayflowStore } from '@/store/useDayflowStore';
+import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 
 const STORAGE_KEY = 'dayora:onboarding:v1';
 const palettes = [
@@ -18,20 +19,72 @@ export default function OnboardingExperience() {
   const applyTheme = useDayflowStore((state) => state.applyTheme);
   const setNotificationsEnabled = useDayflowStore((state) => state.setNotificationsEnabled);
   const showToast = useDayflowStore((state) => state.showToast);
-  const [visible, setVisible] = useState(() => {
-    try { return localStorage.getItem(STORAGE_KEY) !== 'complete'; } catch { return false; }
-  });
+  const expenses = useDayflowStore((state) => state.expenses);
+  const savingsGoals = useDayflowStore((state) => state.savingsGoals);
+  const tasks = useDayflowStore((state) => state.tasks);
+  const scheduleEvents = useDayflowStore((state) => state.scheduleEvents);
+  const classSchedule = useDayflowStore((state) => state.classSchedule);
+  const [visible, setVisible] = useState(false);
+  const [setupChecked, setSetupChecked] = useState(false);
   const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const checkFirstRun = async () => {
+      try {
+        const saved = await getPreference('onboarding_completed');
+        if (saved?.value === 'true') {
+          if (active) setSetupChecked(true);
+          return;
+        }
+
+        let legacyCompleted = false;
+        try { legacyCompleted = localStorage.getItem(STORAGE_KEY) === 'complete'; } catch { /* SQLite remains the source of truth */ }
+        const hasExistingUserData = Boolean(
+          profileName.trim() || expenses.length || savingsGoals.length || tasks.length ||
+          scheduleEvents.length || classSchedule.length
+        );
+        if (legacyCompleted || hasExistingUserData) {
+          await savePreference('onboarding_completed', 'true');
+          try { localStorage.setItem(STORAGE_KEY, 'complete'); } catch { /* ignore unavailable browser storage */ }
+          if (active) setSetupChecked(true);
+          return;
+        }
+
+        if (active) {
+          setVisible(true);
+          setSetupChecked(true);
+        }
+      } catch (error) {
+        console.error('Could not check first-run setup state:', error);
+        let legacyCompleted = false;
+        try { legacyCompleted = localStorage.getItem(STORAGE_KEY) === 'complete'; } catch { /* ignore unavailable browser storage */ }
+        if (active) {
+          setVisible(!legacyCompleted);
+          setSetupChecked(true);
+        }
+      }
+    };
+    void checkFirstRun();
+    return () => { active = false; };
+  }, [profileName, expenses, savingsGoals, tasks, scheduleEvents, classSchedule]);
   const [name, setName] = useState(profileName);
   const [accent, setAccent] = useState('#7854A8');
   const [permissionBusy, setPermissionBusy] = useState(false);
   const [notificationStatus, setNotificationStatus] = useState<'unknown' | 'granted' | 'denied'>('unknown');
   const [saving, setSaving] = useState(false);
 
-  if (!visible) return null;
+  if (!setupChecked || !visible) return null;
 
-  const finish = () => {
-    try { localStorage.setItem(STORAGE_KEY, 'complete'); } catch { /* finish for this session if storage is unavailable */ }
+  const finish = async () => {
+    try {
+      const saved = await savePreference('onboarding_completed', 'true');
+      if (!saved) throw new Error('The first-run completion flag was not saved.');
+    } catch (error) {
+      console.error('Could not persist first-run completion in SQLite:', error);
+      try { localStorage.setItem(STORAGE_KEY, 'complete'); } catch { /* retain the completed state for this session */ }
+    }
+    try { localStorage.setItem(STORAGE_KEY, 'complete'); } catch { /* SQLite is the durable completion record */ }
     setVisible(false);
   };
 
@@ -43,7 +96,7 @@ export default function OnboardingExperience() {
         if (!saved) return;
       }
       await applyTheme('light', accent);
-      finish();
+      await finish();
     } catch (error) {
       console.error('Initial DayFlow setup failed:', error);
       showToast('Could not save setup. Please try again in Settings.');
