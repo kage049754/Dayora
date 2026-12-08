@@ -1,6 +1,8 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { ClassScheduleItem, Expense, SavingsGoal, TaskItem } from '@/store/useDayflowStore';
-import { getMonthlyBudgets } from '@/database/repositories/monthlyBudgetRepository';
+import { getPeriodBudgets } from '@/database/repositories/periodBudgetRepository';
+import { getAllowanceSettings } from '@/database/repositories/allowanceRepository';
+import { calculatePeriodBudgetSpent, getBudgetPeriodRange, type BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
 import { buildDashboardSummary } from '@/features/dashboard/utils/dashboardSummary';
 import { formatPesoFromCentavos } from '@/utils/format';
 
@@ -29,7 +31,10 @@ export async function syncDayoraWidget(data: WidgetData): Promise<boolean> {
 
   const now = new Date();
   const month = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0')].join('-');
-  const budgets = await getMonthlyBudgets(month).catch(() => []);
+  const [budgets, allowance] = await Promise.all([
+    getPeriodBudgets('month', month).catch(() => []),
+    getAllowanceSettings().catch(() => null),
+  ]);
   const overallBudgetLimit = budgets.find((budget) => budget.category === 'Overall')?.amount ?? 0;
   const summary = buildDashboardSummary({
     now,
@@ -44,10 +49,20 @@ export async function syncDayoraWidget(data: WidgetData): Promise<boolean> {
   const headline = summary.nextClass
     ? 'Next: ' + summary.nextClass.startTime + ' · ' + summary.nextClass.title
     : summary.classesToday.length + ' classes today · ' + summary.dueToday + ' tasks due';
-  const finances = summary.budgetUsage.remaining === null
+  const budgetLine = summary.budgetUsage.remaining === null
     ? formatPesoFromCentavos(summary.monthSpent) + ' spent this month · No limit set'
     : formatPesoFromCentavos(summary.monthSpent) + ' spent · '
-      + formatPesoFromCentavos(Math.max(0, summary.budgetUsage.remaining)) + ' left';
+      + formatPesoFromCentavos(Math.max(0, summary.budgetUsage.remaining)) + ' budget left';
+  const allowancePeriodType: BudgetPeriodType | null = allowance
+    ? allowance.frequency === 'daily' ? 'day' : allowance.frequency === 'weekly' ? 'week' : 'month'
+    : null;
+  const allowanceRange = allowancePeriodType ? getBudgetPeriodRange(now, allowancePeriodType) : null;
+  const allowanceSpent = allowanceRange
+    ? calculatePeriodBudgetSpent(data.expenses, allowanceRange.startDate, allowanceRange.endExclusive, 'Overall')
+    : 0;
+  const finances = allowance
+    ? budgetLine + ' · Allowance left ' + formatPesoFromCentavos(allowance.amountCentavos - allowanceSpent)
+    : budgetLine;
   const savings = summary.savingsTarget > 0
     ? 'Savings ' + summary.savingsProgressPercent + '% · '
       + formatPesoFromCentavos(summary.savingsCurrent) + ' of '
