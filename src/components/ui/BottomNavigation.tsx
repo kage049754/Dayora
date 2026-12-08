@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CalendarDays, Home, ListTodo, Wallet } from 'lucide-react';
+import { getPreference } from '@/database/repositories/preferenceRepository';
 
 type Tab = 'home' | 'wallet' | 'tasks' | 'schedule';
 
@@ -14,12 +16,61 @@ const tabs: { id: Tab; label: string; icon: typeof Home; matches: (path: string)
   { id: 'wallet', label: 'Wallet', icon: Wallet, matches: (path) => path === '/wallet' },
 ];
 
+const DEFAULT_ORDER: Tab[] = ['home', 'schedule', 'tasks', 'wallet'];
+
+function normalizeOrder(value: unknown): Tab[] {
+  if (!Array.isArray(value)) return DEFAULT_ORDER;
+  const valid = value.filter((item): item is Tab => DEFAULT_ORDER.includes(item as Tab));
+  return [...new Set(valid), ...DEFAULT_ORDER.filter((item) => !valid.includes(item))];
+}
+
 export function BottomNavigation({ onTabChange }: BottomNavigationProps) {
   const location = useLocation();
+  const [order, setOrder] = useState<Tab[]>(DEFAULT_ORDER);
+  const [hidden, setHidden] = useState<Tab[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const [orderPreference, hiddenPreference] = await Promise.all([
+          getPreference('bottom_navigation_order'),
+          getPreference('bottom_navigation_hidden'),
+        ]);
+        if (!active) return;
+        if (orderPreference?.value) setOrder(normalizeOrder(JSON.parse(orderPreference.value)));
+        if (hiddenPreference?.value) {
+          const parsed: unknown = JSON.parse(hiddenPreference.value);
+          if (Array.isArray(parsed)) setHidden(parsed.filter((item): item is Tab => DEFAULT_ORDER.includes(item as Tab) && item !== 'home'));
+        }
+      } catch (error) {
+        console.warn('Could not load navigation preferences:', error);
+      }
+    };
+    const handleChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ order?: unknown; hidden?: unknown }>).detail;
+      if (detail?.order) setOrder(normalizeOrder(detail.order));
+      if (Array.isArray(detail?.hidden)) setHidden(detail.hidden.filter((item): item is Tab => DEFAULT_ORDER.includes(item as Tab) && item !== 'home'));
+    };
+    void load();
+    window.addEventListener('dayflow:navigation-preferences-changed', handleChange);
+    return () => {
+      active = false;
+      window.removeEventListener('dayflow:navigation-preferences-changed', handleChange);
+    };
+  }, []);
+
+  const visibleTabs = order.filter((tab) => tab === 'home' || !hidden.includes(tab));
+  const currentTab = tabs.find((tab) => tab.matches(location.pathname));
+  const renderedTabs = currentTab && !visibleTabs.includes(currentTab.id)
+    ? normalizeOrder([...visibleTabs, currentTab.id])
+    : visibleTabs;
+
   return (
     <nav aria-label="Primary navigation" className="fixed inset-x-0 bottom-0 z-[60] w-full select-none border-t border-[var(--app-border)] bg-[var(--surface-background)] pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(19,48,32,0.06)]">
-      <div className="mx-auto grid h-[70px] w-full max-w-xl grid-cols-4 items-center px-1.5">
-        {tabs.map(({ id, label, icon: Icon, matches }) => {
+      <div className="mx-auto grid h-[70px] w-full max-w-xl items-center px-1.5" style={{ gridTemplateColumns: `repeat(${renderedTabs.length}, minmax(0, 1fr))` }}>
+        {renderedTabs.map((id) => {
+          const { label, icon: Icon, matches } = tabs.find((tab) => tab.id === id)!;
           const active = matches(location.pathname);
           return (
             <button
