@@ -244,7 +244,7 @@ export default function SettingsScreen() {
         const saved = await BackupFile.save({ filename, content: json });
         const expectedBytes = new TextEncoder().encode(json).byteLength;
         if (!saved.uri || saved.size < expectedBytes) throw new Error('The backup file could not be verified after saving.');
-        showToast(`Backup saved to ${saved.path}. Use Restore data to select this JSON file.`);
+        showToast(`Backup saved: ${saved.path}. You can find it in the folder you selected.`);
       } else if (Capacitor.isNativePlatform()) {
         // A WebView download anchor does not reliably create a user-visible file
         // on Android. Write the backup through the native Filesystem plugin.
@@ -274,7 +274,7 @@ export default function SettingsScreen() {
       }
     } catch (error) {
       console.error('Backup export failed', error);
-      showToast('Could not create backup. Check storage permissions and try again.');
+      showToast(error instanceof Error ? error.message : 'Could not create backup. Check available storage and try again.');
     } finally {
       setBackupBusy(false);
     }
