@@ -97,7 +97,6 @@ export default function WalletScreen() {
   const visibleCategories = categories.filter((category) => category.amount > 0);
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
-  let offset = 0;
   const handleDelete = async (id: number) => {
     if (window.confirm('Delete this expense? This action cannot be undone.')) await deleteExpense(id);
   };
@@ -260,10 +259,9 @@ export default function WalletScreen() {
           <div className="relative w-[96px] h-[96px] sm:w-[116px] sm:h-[116px] shrink-0 flex items-center justify-center">
             <svg className="w-[96px] h-[96px] sm:w-[116px] sm:h-[116px] -rotate-90" viewBox="0 0 120 120">
               <circle cx="60" cy="60" r={radius} fill="transparent" stroke="rgba(255,255,255,0.24)" strokeWidth="22" />
-              {categories.map((category) => {
+              {categories.map((category, index) => {
                 const length = category.percentage / 100 * circumference;
-                const dashOffset = offset;
-                offset += length;
+                const dashOffset = categories.slice(0, index).reduce((sum, item) => sum + item.percentage / 100 * circumference, 0);
                 return category.percentage ? <circle key={category.label} role="button" tabIndex={0} aria-label={`${category.label}: ${category.percentage}%`} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setSelectedCategory(selectedCategory === category.label ? null : category.label); }} className="cursor-pointer" cx="60" cy="60" r={radius} fill="transparent" stroke={category.color} strokeWidth="22" strokeDasharray={`${length} ${circumference}`} strokeDashoffset={-dashOffset} /> : null;
               })}
             </svg>
