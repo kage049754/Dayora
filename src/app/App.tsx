@@ -161,7 +161,13 @@ const App: React.FC = () => {
     };
     refreshWidget();
     window.addEventListener('dayora:widget-refresh', refreshWidget);
-    return () => window.removeEventListener('dayora:widget-refresh', refreshWidget);
+    window.addEventListener('dayora:budget-changed', refreshWidget);
+    window.addEventListener('dayora:allowance-changed', refreshWidget);
+    return () => {
+      window.removeEventListener('dayora:widget-refresh', refreshWidget);
+      window.removeEventListener('dayora:budget-changed', refreshWidget);
+      window.removeEventListener('dayora:allowance-changed', refreshWidget);
+    };
   }, [databaseReady, tasks, classSchedule, expenses, savingsGoals, rotationAnchorDate]);
 
   return (
