@@ -5,7 +5,6 @@ import appLogo from '@/assets/logo/appLogo.png';
 import { useDayflowStore } from '@/store/useDayflowStore';
 
 interface ApplicationHeaderProps {
-  showOfflineStatus?: boolean;
   centerBranding?: boolean;
   onAddNew?: () => void;
 }
@@ -19,7 +18,7 @@ type SearchResult = {
   icon: typeof Wallet;
 };
 
-export function ApplicationHeader({ showOfflineStatus = false, centerBranding = false, onAddNew }: ApplicationHeaderProps) {
+export function ApplicationHeader({ centerBranding = false, onAddNew }: ApplicationHeaderProps) {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -79,11 +78,6 @@ export function ApplicationHeader({ showOfflineStatus = false, centerBranding = 
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {showOfflineStatus && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E7F8EE] px-2.5 py-1 text-[10px] font-bold text-[#16864B]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#18A058]" /> Offline
-            </span>
-          )}
           <button
             type="button"
             aria-label="Add a new record"
