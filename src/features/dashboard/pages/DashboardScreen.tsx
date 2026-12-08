@@ -29,16 +29,17 @@ export default function DashboardScreen() {
   const [periodBudgets, setPeriodBudgets] = useState<PeriodBudget[]>([]);
   const [allowanceSettings, setAllowanceSettings] = useState<{ amountCentavos: number; frequency: AllowanceFrequency } | null>(null);
   const [financialPeriod, setFinancialPeriod] = useState<BudgetPeriodType>('month');
-  const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
+  const budgetPeriodKey = getBudgetPeriodRange(now, financialPeriod).periodKey;
+
   useEffect(() => {
     let active = true;
     const refreshFinancialSettings = () => {
-      Promise.all([getPeriodBudgets(financialPeriod, getBudgetPeriodRange(now, financialPeriod).periodKey), getAllowanceSettings()]).then(([budgets, allowance]) => {
+      Promise.all([getPeriodBudgets(financialPeriod, budgetPeriodKey), getAllowanceSettings()]).then(([budgets, allowance]) => {
         if (!active) return;
         setPeriodBudgets(budgets);
         setAllowanceSettings(allowance);
@@ -54,7 +55,7 @@ export default function DashboardScreen() {
       window.removeEventListener('dayora:allowance-changed', refreshFinancialSettings);
       window.removeEventListener('focus', refreshFinancialSettings);
     };
-  }, [monthKey, financialPeriod, now.toDateString()]);
+  }, [budgetPeriodKey, financialPeriod]);
 
   const overallBudgetLimit = periodBudgets.filter((budget) => budget.category !== 'Overall').reduce((sum, budget) => sum + budget.amount, 0);
   const configuredAllowancePeriod: BudgetPeriodType | null = allowanceSettings
