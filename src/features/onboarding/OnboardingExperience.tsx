@@ -67,7 +67,7 @@ export default function OnboardingExperience() {
     };
     void checkFirstRun();
     return () => { active = false; };
-  }, []);
+  }, [profileName, expenses.length, savingsGoals.length, tasks.length, scheduleEvents.length, classSchedule.length]);
   const [name, setName] = useState(profileName);
   const [accent, setAccent] = useState('#7854A8');
   const [permissionBusy, setPermissionBusy] = useState(false);
