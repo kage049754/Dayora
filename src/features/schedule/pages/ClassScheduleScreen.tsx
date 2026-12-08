@@ -181,12 +181,6 @@ export default function ClassScheduleScreen() {
             <p className="mx-auto mt-1 max-w-[230px] text-[11px] leading-relaxed text-ink-500">
               Add an every-week, Week A, or Week B class for this day.
             </p>
-            <button
-              onClick={openNewClass}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-[12px] font-bold text-white hover:bg-brand-700"
-            >
-              <Plus className="h-4 w-4" /> Add class
-            </button>
           </div>
         ) : selectedClasses.map((item, index) => (
           <article key={item.id} className="overflow-hidden rounded-[20px] border border-[#ECE8FA] bg-white shadow-card">
