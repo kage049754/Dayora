@@ -66,7 +66,7 @@ const App: React.FC = () => {
     root.style.setProperty('--app-background', isDark ? '#191323' : '#F7F4FB');
     root.style.setProperty('--surface-background', isDark ? '#241B31' : '#FFFFFF');
     root.style.setProperty('--app-text', isDark ? '#F3EDF9' : '#30243D');
-    root.style.setProperty('--app-muted', isDark ? '#BBAFC9' : '#746A83');
+    root.style.setProperty('--app-muted', isDark ? '#C4B9D0' : '#62586F');
     root.style.setProperty('--app-border', isDark ? '#40334F' : '#E8E0EF');
     root.style.setProperty('--app-soft-surface', isDark ? '#302440' : '#F0EAF6');
     root.style.setProperty('--app-soft-border', isDark ? '#49395A' : '#E3D8ED');
