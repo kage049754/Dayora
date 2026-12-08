@@ -36,3 +36,12 @@ test('allowance and total expenses share one Money Overview card', () => {
   assert.match(wallet, /Allowance setup history/);
   assert.match(wallet, /Total Expenses/);
 });
+
+
+test('wallet provides separate Expense and Save actions like the reference design', () => {
+  assert.match(wallet, /onClick=\{\(\) => openModal\('expense'\)\}/);
+  assert.match(wallet, /onClick=\{\(\) => openModal\('savings'\)\}/);
+  assert.match(wallet, />Expense<\/span>/);
+  assert.match(wallet, />Save<\/span>/);
+  assert.match(wallet, /<PiggyBank className="h-7 w-7"/);
+});
