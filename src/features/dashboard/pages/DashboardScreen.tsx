@@ -38,7 +38,7 @@ export default function DashboardScreen() {
   useEffect(() => {
     let active = true;
     const refreshFinancialSettings = () => {
-      Promise.all([getPeriodBudgets(financialPeriod, getBudgetPeriodRange(now, financialPeriod).key), getAllowanceSettings()]).then(([budgets, allowance]) => {
+      Promise.all([getPeriodBudgets(financialPeriod, getBudgetPeriodRange(now, financialPeriod).periodKey), getAllowanceSettings()]).then(([budgets, allowance]) => {
         if (!active) return;
         setPeriodBudgets(budgets);
         setAllowanceSettings(allowance);
