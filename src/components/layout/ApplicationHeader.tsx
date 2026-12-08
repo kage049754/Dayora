@@ -90,7 +90,7 @@ export function ApplicationHeader({ centerBranding = false }: ApplicationHeaderP
             type="button"
             aria-label="Open settings"
             title="Settings"
-            onClick={() => navigate('/settings')}
+            onClick={() => navigate('/profile')}
             className="flex h-10 w-10 items-center justify-center rounded-full text-ink-700 transition-colors hover:bg-[var(--app-soft-surface)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-[#F4F1FE]"
           >
             <Settings2 size={19} aria-hidden="true" />
