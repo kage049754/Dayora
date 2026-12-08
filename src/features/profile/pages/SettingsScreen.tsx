@@ -319,7 +319,7 @@ export default function SettingsScreen() {
           { id: 'classes', label: 'Class Settings', description: 'Weekly timetable display hours', icon: Smartphone },
           { id: 'activity', label: 'Activity History', description: 'Review and manage activity records', icon: Activity },
         ] as const).map(({ id, label, description, icon: Icon }) => (
-          <button key={id} type="button" onClick={() => setActiveSettingsTab(id)} aria-pressed={activeSettingsTab === id}
+          <button key={id} type="button" aria-label={label} onClick={() => setActiveSettingsTab(id)} aria-pressed={activeSettingsTab === id}
             className={`flex min-h-[92px] items-start gap-3 rounded-[17px] border p-3 text-left transition-colors ${activeSettingsTab === id ? 'border-brand-300 bg-brand-50 text-brand-800 shadow-sm' : 'border-[var(--app-border)] bg-[var(--surface-background)] text-ink-700'}`}>
             <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700"><Icon className="h-4 w-4" /></span>
             <span className="min-w-0"><span className="block text-[11px] font-extrabold leading-tight">{label}</span><span className="mt-1 block text-[9px] leading-relaxed text-ink-500">{description}</span></span>
