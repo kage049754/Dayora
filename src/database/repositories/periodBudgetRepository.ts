@@ -12,7 +12,7 @@ export interface PeriodBudget {
 }
 
 const STORAGE_KEY = 'period_budgets_v1';
-const CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'Others'];
+const CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'School & Education', 'Bills & Utilities', 'Shopping', 'Health & Personal Care', 'Entertainment', 'Others'];
 
 function isValidPeriodKey(periodType: BudgetPeriodType, periodKey: string): boolean {
   if (periodType === 'month') return /^\d{4}-(0[1-9]|1[0-2])$/.test(periodKey);
