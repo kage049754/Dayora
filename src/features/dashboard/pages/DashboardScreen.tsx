@@ -138,6 +138,23 @@ export default function DashboardScreen() {
         </div>
       </section>
 
+      <button type="button" onClick={() => navigate('/wallet')} aria-label="Open Wallet and Savings expense breakdown" className="mb-4 block w-full rounded-[18px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3.5 text-left shadow-card transition-colors hover:border-brand-200">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <div><p className="text-[10px] font-bold text-[var(--app-muted)]">This month</p><h2 className="text-[13px] font-extrabold text-[var(--app-text)]">Total Expenses</h2></div>
+          <div className="text-right"><p className="text-[16px] font-extrabold tabular-nums text-[var(--app-text)]">{formatPesoFromCentavos(monthExpenseTotal, true)}</p><span className="text-[9px] font-semibold text-brand-700">View full report →</span></div>
+        </div>
+        <div className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-[var(--app-soft-surface)]" aria-label="Monthly expense category distribution">
+          {monthCategorySpending.filter((category) => category.amount > 0).map((category) => <span key={category.value} style={{ width: `${category.percentage}%`, backgroundColor: category.color }} />)}
+        </div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+          {monthCategorySpending.filter((category) => category.amount > 0).map((category) => <div key={category.value} className="flex min-w-0 items-center gap-1.5">
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: category.color, opacity: category.amount > 0 ? 1 : 0.35 }} />
+            <span className="min-w-0 flex-1 truncate text-[9px] font-semibold text-[var(--app-muted)]">{category.label}</span>
+            <span className="shrink-0 text-[9px] font-extrabold tabular-nums text-[var(--app-text)]">{category.percentage}%</span>
+          </div>)}
+        </div>
+      </button>
+
       <section className="mb-4 grid grid-cols-2 gap-2.5">
         <button onClick={() => navigate('/tasks')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
           <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Tasks due today</span>
@@ -165,23 +182,6 @@ export default function DashboardScreen() {
           <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{summary.savingsProgressPercent}% of savings target</span>
         </button>
       </section>
-
-      <button type="button" onClick={() => navigate('/wallet')} aria-label="Open Wallet and Savings expense breakdown" className="mb-4 block w-full rounded-[18px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3.5 text-left shadow-card transition-colors hover:border-brand-200">
-        <div className="mb-2.5 flex items-center justify-between gap-2">
-          <div><p className="text-[10px] font-bold text-[var(--app-muted)]">This month</p><h2 className="text-[13px] font-extrabold text-[var(--app-text)]">Total Expenses</h2></div>
-          <div className="text-right"><p className="text-[16px] font-extrabold tabular-nums text-[var(--app-text)]">{formatPesoFromCentavos(monthExpenseTotal, true)}</p><span className="text-[9px] font-semibold text-brand-700">View full report →</span></div>
-        </div>
-        <div className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-[var(--app-soft-surface)]" aria-label="Monthly expense category distribution">
-          {monthCategorySpending.filter((category) => category.amount > 0).map((category) => <span key={category.value} style={{ width: `${category.percentage}%`, backgroundColor: category.color }} />)}
-        </div>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-          {monthCategorySpending.filter((category) => category.amount > 0).map((category) => <div key={category.value} className="flex min-w-0 items-center gap-1.5">
-            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: category.color, opacity: category.amount > 0 ? 1 : 0.35 }} />
-            <span className="min-w-0 flex-1 truncate text-[9px] font-semibold text-[var(--app-muted)]">{category.label}</span>
-            <span className="shrink-0 text-[9px] font-extrabold tabular-nums text-[var(--app-text)]">{category.percentage}%</span>
-          </div>)}
-        </div>
-      </button>
 
       <section>
         <div className="mb-2 flex items-center justify-between">
