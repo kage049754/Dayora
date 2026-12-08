@@ -46,8 +46,10 @@ test('budget and allowance changes refresh the dashboard and native widget', asy
   ]);
   assert.match(budget, /dayora:budget-changed/);
   assert.match(allowance, /dayora:allowance-changed/);
-  assert.match(dashboard, /getPeriodBudgets\('month', monthKey\)/);
+  assert.match(dashboard, /getPeriodBudgets\(financialPeriod, getBudgetPeriodRange\(now, financialPeriod\)\.periodKey\)/);
   assert.match(dashboard, /getAllowanceSettings\(\)/);
+  assert.match(dashboard, /const overallBudgetLimit = periodBudgets\.filter\(\(budget\) => budget\.category !== 'Overall'\)\.reduce/);
+  assert.match(dashboard, /const combinedBudgetRemaining = overallBudgetLimit > 0 \? overallBudgetLimit - periodExpenseTotal : null/);
   assert.match(app, /dayora:budget-changed/);
   assert.match(app, /dayora:allowance-changed/);
   assert.match(widget, /getPeriodBudgets\('month', month\)/);
