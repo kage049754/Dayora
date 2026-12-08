@@ -175,7 +175,7 @@ export default function DashboardScreen() {
           {monthCategorySpending.filter((category) => category.amount > 0).map((category) => <span key={category.value} style={{ width: `${category.percentage}%`, backgroundColor: category.color }} />)}
         </div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-          {monthCategorySpending.map((category) => <div key={category.value} className="flex min-w-0 items-center gap-1.5">
+          {monthCategorySpending.filter((category) => category.amount > 0).map((category) => <div key={category.value} className="flex min-w-0 items-center gap-1.5">
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: category.color, opacity: category.amount > 0 ? 1 : 0.35 }} />
             <span className="min-w-0 flex-1 truncate text-[9px] font-semibold text-[var(--app-muted)]">{category.label}</span>
             <span className="shrink-0 text-[9px] font-extrabold tabular-nums text-[var(--app-text)]">{category.percentage}%</span>
