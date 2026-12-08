@@ -10,7 +10,9 @@ const styles = read('../src/styles/globals.css');
 
 test('Plum is the default and reset accent for DayFlow', () => {
   assert.match(store, /theme: \{ mode: 'light', primaryColor: '#7854A8', fontFamily: 'Plus Jakarta Sans' \}/);
-  const reset = store.slice(store.indexOf('resetTheme: async'), store.indexOf('showToast: (message'));
+  const resetStart = store.indexOf('resetTheme: async');
+  const resetEnd = store.indexOf('  showToast: (message: string) => {', resetStart);
+  const reset = store.slice(resetStart, resetEnd);
   assert.match(reset, /primaryColor: '#7854A8'/);
   assert.match(reset, /savePreference\('theme_color', '#7854A8'\)/);
   assert.match(onboarding, /useState\('#7854A8'\)/);
