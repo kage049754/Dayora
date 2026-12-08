@@ -38,7 +38,7 @@ test('theme font selections resolve to the same bundled family stack globally an
   assert.equal(getFontStackForTheme('Plus Jakarta Sans'), "'Plus Jakarta Sans Variable', 'Inter Variable', sans-serif");
   assert.equal(getFontStackForTheme('Inter'), "'Inter Variable', 'Plus Jakarta Sans Variable', sans-serif");
   assert.equal(getFontStackForTheme('System Font'), 'system-ui, sans-serif');
-  assert.match(theme, /fontFamily: getFontStackForTheme\\(font\\)/);
-  assert.match(theme, /fontFamily: getFontStackForTheme\\(theme\\.fontFamily\\)/);
+  assert.ok(theme.includes('fontFamily: getFontStackForTheme(font)'));
+  assert.ok(theme.includes('fontFamily: getFontStackForTheme(theme.fontFamily)'));
   assert.match(app, /getFontStackForTheme\(theme\.fontFamily\)/);
 });
