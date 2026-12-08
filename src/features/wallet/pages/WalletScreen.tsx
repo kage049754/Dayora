@@ -38,6 +38,7 @@ export default function WalletScreen() {
   const [budgetInputs, setBudgetInputs] = useState<Record<string, string>>({});
   const [savingBudget, setSavingBudget] = useState<string | null>(null);
   const [budgetPeriod, setBudgetPeriod] = useState<BudgetPeriodType>('month');
+  const [isSpendingBudgetExpanded, setIsSpendingBudgetExpanded] = useState(false);
   const [budgetHistory, setBudgetHistory] = useState<PeriodBudget[]>([]);
   const budgetMonth = monthKey(now);
   const budgetPeriodKey = getBudgetPeriodKey(now, budgetPeriod);
@@ -301,8 +302,19 @@ export default function WalletScreen() {
       </section>
 
       <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
-        <div className="mb-3 flex items-start justify-between gap-2">
-          <div><h2 className="text-[13px] font-bold text-ink-900">Spending budget</h2><p className="mt-1 text-[10px] text-ink-500">Set an overall limit and optional category limits.</p></div>
+        <button
+          type="button"
+          aria-expanded={isSpendingBudgetExpanded}
+          aria-controls="spending-budget-details"
+          onClick={() => setIsSpendingBudgetExpanded((expanded) => !expanded)}
+          className="flex min-h-10 w-full items-center justify-between gap-3 text-left"
+        >
+          <span className="text-[13px] font-bold text-ink-900">Spending budget</span>
+          <svg aria-hidden="true" className={`h-4 w-4 shrink-0 text-brand-700 transition-transform ${isSpendingBudgetExpanded ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd"/></svg>
+        </button>
+        {isSpendingBudgetExpanded && <div id="spending-budget-details" className="mt-3">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <p className="text-[10px] text-ink-500">Set an overall limit and optional category limits.</p>
           <span className="shrink-0 text-right text-[9px] font-semibold text-ink-500">{budgetRange.label}</span>
         </div>
         <label className="mb-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-[12px] border border-[#E8E3F4] bg-[#F8F7FC] px-3">
@@ -355,6 +367,7 @@ export default function WalletScreen() {
             })}
           </div>
         </details>}
+        </div>}
       </section>
 
       <section className="mb-2 flex justify-end">
