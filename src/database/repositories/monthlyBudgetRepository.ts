@@ -1,6 +1,6 @@
 import { executeQuery } from '../connection';
 
-export type BudgetCategory = 'Overall' | 'Food & Drinks' | 'Transport' | 'Others';
+export type BudgetCategory = 'Overall' | 'Food & Drinks' | 'Transport' | 'School & Education' | 'Bills & Utilities' | 'Shopping' | 'Health & Personal Care' | 'Entertainment' | 'Others';
 
 export interface MonthlyBudget {
   id: number;
@@ -12,7 +12,7 @@ export interface MonthlyBudget {
 }
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
-const CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'Others'];
+const CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'School & Education', 'Bills & Utilities', 'Shopping', 'Health & Personal Care', 'Entertainment', 'Others'];
 
 function announceWidgetRefresh(): void {
   if (typeof window !== 'undefined') {
