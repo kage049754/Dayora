@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CalendarDays, Clock, Images, TableProperties } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useDayflowStore } from '@/store/useDayflowStore';
@@ -34,7 +34,16 @@ export default function ScheduleScreen() {
     toggleTask,
   } = useDayflowStore();
 
-  const [today] = useState(() => new Date());
+  const [today, setToday] = useState(() => new Date());
+  useEffect(() => {
+    const refreshToday = () => setToday(new Date());
+    const timer = window.setInterval(refreshToday, 60_000);
+    window.addEventListener('focus', refreshToday);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refreshToday);
+    };
+  }, []);
   const todayStr = formatLocalDateKey(today);
 
   // Initialize selectedDate to today's local date (YYYY-MM-DD)
@@ -119,6 +128,21 @@ export default function ScheduleScreen() {
       items: [...dayClasses, ...dayEvents, ...timedTasks].sort((a, b) => a.startTime.localeCompare(b.startTime)),
     };
   });
+
+  // For the current week, put today first, followed by upcoming days. Days
+  // that have already passed wrap to the far right and are labelled Passed.
+  const todayWeekStart = getWeekStart(todayStr);
+  const isCurrentWeek = formatLocalDateKey(todayWeekStart) === formatLocalDateKey(weekStart);
+  const orderedWeeklyColumns = isCurrentWeek
+    ? [...weeklyColumns].sort((a, b) => {
+        const dayOffset = (value: string) => Math.round((parseLocalDateKey(value).getTime() - parseLocalDateKey(todayStr).getTime()) / 86_400_000);
+        const rank = (value: string) => {
+          const offset = dayOffset(value);
+          return offset >= 0 ? offset : 7 + offset;
+        };
+        return rank(a.full) - rank(b.full);
+      })
+    : weeklyColumns;
 
   const goPrev = () =>
     setSelectedDate((prev) => {
@@ -435,23 +459,23 @@ export default function ScheduleScreen() {
               <h2 className="text-[14px] font-extrabold text-[var(--color-text-primary)]">Weekly calendar</h2>
               <p className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">6:00 AM – 10:00 PM · Scroll horizontally to see all days</p>
             </div>
-            <span className="rounded-full bg-[var(--color-surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--color-text-secondary)]">{weeklyColumns.reduce((sum, day) => sum + day.items.length + day.tasks.length, 0)} items</span>
+            <span className="rounded-full bg-[var(--color-surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--color-text-secondary)]">{orderedWeeklyColumns.reduce((sum, day) => sum + day.items.length + day.tasks.length, 0)} items</span>
           </div>
           <div className="overflow-x-auto overscroll-x-contain">
             <div className="min-w-[720px]">
               <div className="grid grid-cols-[44px_repeat(7,minmax(88px,1fr))] gap-px">
                 <div className="flex items-end justify-center pb-2 text-[9px] font-semibold text-[var(--color-text-secondary)]">Day</div>
-                {weeklyColumns.map((day) => (
-                  <button key={day.full} type="button" onClick={() => setSelectedDate(day.full)} aria-pressed={selectedDate === day.full} aria-label={`Select ${day.full}`} className={`rounded-t-xl px-1 py-2 text-center ${selectedDate === day.full ? 'bg-[var(--color-surface-soft)]' : 'bg-[var(--color-surface-card)]'}`}>
-                    <span className="block text-[9px] font-semibold text-[var(--color-text-secondary)]">{day.day}</span>
-                    <span className="mt-0.5 block text-[13px] font-extrabold text-[var(--color-text-primary)]">{day.date}</span>
+                {orderedWeeklyColumns.map((day) => (
+                  <button key={day.full} type="button" onClick={() => setSelectedDate(day.full)} aria-pressed={selectedDate === day.full} aria-label={`Select ${day.full}${day.full < todayStr ? ', already passed' : day.full === todayStr ? ', today' : ''}`} className={`rounded-t-xl px-1 py-2 text-center ${selectedDate === day.full ? 'bg-[var(--color-surface-soft)]' : 'bg-[var(--color-surface-card)]'}`}>
+                    <span className={`block text-[9px] font-semibold ${day.full < todayStr ? 'text-[var(--color-text-secondary)] opacity-60' : 'text-[var(--color-text-secondary)]'}`}>{day.full === todayStr ? 'Today' : day.full < todayStr ? 'Passed' : day.day}</span>
+                    <span className={`mt-0.5 block text-[13px] font-extrabold ${day.full < todayStr ? 'text-[var(--color-text-secondary)] opacity-60' : 'text-[var(--color-text-primary)]'}`}>{day.date}</span>
                   </button>
                 ))}
               </div>
               <div className="grid grid-cols-[44px_repeat(7,minmax(88px,1fr))] gap-px border-y border-[var(--color-border-subtle)] bg-[var(--color-surface-soft)]">
                 <div className="flex items-center justify-center text-[9px] font-bold text-[var(--color-text-secondary)]">Due</div>
-                {weeklyColumns.map((day) => (
-                  <div key={day.full + '-tasks'} className="min-h-10 space-y-1 bg-[var(--color-surface-card)] p-1">
+                {orderedWeeklyColumns.map((day) => (
+                  <div key={day.full + '-tasks'} className={`min-h-10 space-y-1 bg-[var(--color-surface-card)] p-1 ${day.full < todayStr ? 'opacity-45' : ''}`}>
                     {day.tasks.length === 0 ? <span className="block py-1 text-center text-[9px] text-[var(--color-text-secondary)]">—</span> : day.tasks.map((task) => (
                       <button key={task.id} type="button" onClick={() => { setSelectedDate(day.full); openModal('task', task.id, 'task'); }} className="block w-full truncate rounded-md bg-[#FFF2D8] px-1.5 py-1 text-left text-[9px] font-semibold text-[#805500]" aria-label={`Open task ${task.title}, due ${day.full}`} title={task.title}>{task.title}</button>
                     ))}
@@ -464,8 +488,8 @@ export default function ScheduleScreen() {
                     <span key={hour} className="absolute right-1 -translate-y-1/2 text-[9px] font-medium tabular-nums text-[var(--color-text-secondary)]" style={{ top: (hour - TIME_GRID_START_HOUR) * TIME_GRID_HOUR_HEIGHT }}>{formatCalendarTime(`${String(hour).padStart(2, '0')}:00`).replace(':00', '')}</span>
                   ))}
                 </div>
-                {weeklyColumns.map((day) => (
-                  <div key={day.full + '-grid'} className="relative border-l border-[var(--color-border-subtle)]" style={{ height: TIME_GRID_HEIGHT, backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 51px, var(--color-border-subtle) 51px, var(--color-border-subtle) 52px)' }}>
+                {orderedWeeklyColumns.map((day) => (
+                  <div key={day.full + '-grid'} className={`relative border-l border-[var(--color-border-subtle)] ${day.full < todayStr ? 'opacity-45' : ''}`} style={{ height: TIME_GRID_HEIGHT, backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 51px, var(--color-border-subtle) 51px, var(--color-border-subtle) 52px)' }}>
                     {day.items.map((item) => {
                       const position = getTimeGridPosition(item.startTime, item.endTime);
                       if (!position) return null;
