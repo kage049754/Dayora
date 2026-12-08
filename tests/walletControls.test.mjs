@@ -87,6 +87,6 @@ test('wallet savings goals are tappable contribution cards with edit as the only
 
 test('add and edit forms render in a floating blurred overlay above the active module', () => {
   assert.match(modal, /createPortal\(/);
-  assert.match(modal, /fixed inset-0 z-\\[100\\]/);
-  assert.match(modal, /backdrop-blur-\\[8px\\]/);
+  assert.ok(modal.includes('fixed inset-0 z-[100]'));
+  assert.ok(modal.includes('backdrop-blur-[8px]'));
 });
