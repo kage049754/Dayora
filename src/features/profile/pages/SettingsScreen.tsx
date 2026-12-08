@@ -26,6 +26,8 @@ export default function SettingsScreen() {
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
   const [activeSettingsTab, setActiveSettingsTab] = useState<SettingsTab>('appearance');
+  const [gridStartHour, setGridStartHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-start'); const value = raw === null ? 7 : Number(raw); return Number.isInteger(value) && value >= 0 && value <= 22 ? value : 7; });
+  const [gridEndHour, setGridEndHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-end'); const value = raw === null ? 19 : Number(raw); return Number.isInteger(value) && value > gridStartHour && value <= 24 ? value : Math.min(24, gridStartHour + 12); });
   const [backupBusy, setBackupBusy] = useState(false);
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [notificationBusy, setNotificationBusy] = useState(false);
@@ -80,6 +82,18 @@ export default function SettingsScreen() {
     }).catch((error) => console.warn('Could not load navigation preferences:', error));
     return () => { active = false; };
   }, []);
+
+  const updateGridStartHour = (value: number) => {
+    const next = Math.min(22, Math.max(0, Math.min(value, gridEndHour - 1)));
+    setGridStartHour(next);
+    window.localStorage.setItem('dayflow-week-grid-start', String(next));
+  };
+
+  const updateGridEndHour = (value: number) => {
+    const next = Math.min(24, Math.max(gridStartHour + 1, value));
+    setGridEndHour(next);
+    window.localStorage.setItem('dayflow-week-grid-end', String(next));
+  };
 
   const navigationLabels: Record<NavigationTab, string> = {
     home: 'Home',
@@ -371,6 +385,26 @@ export default function SettingsScreen() {
             <ChevronRight className="h-4 w-4 text-ink-400" />
           </div>
         </button>
+      </section>
+
+      <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
+        <div className="mb-3">
+          <p className="text-[12px] font-bold text-ink-900">Weekly grid hours</p>
+          <p className="mt-1 text-[10px] leading-relaxed text-ink-500">Choose the hours shown in Schedule → Week grid. Changes save automatically.</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="min-w-0 text-[10px] font-semibold text-ink-700">Start
+            <select aria-label="Weekly grid start hour" value={gridStartHour} onChange={(event) => updateGridStartHour(Number(event.target.value))} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--app-border)] bg-[var(--surface-background)] px-3 text-[12px] text-ink-900">
+              {Array.from({ length: 24 }, (_, hour) => hour).filter((hour) => hour < gridEndHour).map((hour) => <option key={hour} value={hour}>{hour === 0 ? '12:00 AM' : hour < 12 ? hour + ':00 AM' : hour === 12 ? '12:00 PM' : (hour - 12) + ':00 PM'}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0 text-[10px] font-semibold text-ink-700">End
+            <select aria-label="Weekly grid end hour" value={gridEndHour} onChange={(event) => updateGridEndHour(Number(event.target.value))} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--app-border)] bg-[var(--surface-background)] px-3 text-[12px] text-ink-900">
+              {Array.from({ length: 24 - gridStartHour }, (_, index) => gridStartHour + index + 1).map((hour) => <option key={hour} value={hour}>{hour === 24 ? '12:00 AM' : hour < 12 ? hour + ':00 AM' : hour === 12 ? '12:00 PM' : (hour - 12) + ':00 PM'}</option>)}
+            </select>
+          </label>
+        </div>
+        <p className="mt-2 text-[10px] font-medium text-ink-500">Current range: {gridStartHour === 0 ? '12 AM' : gridStartHour < 12 ? gridStartHour + ' AM' : gridStartHour === 12 ? '12 PM' : (gridStartHour - 12) + ' PM'}–{gridEndHour === 24 ? '12 AM' : gridEndHour < 12 ? gridEndHour + ' AM' : gridEndHour === 12 ? '12 PM' : (gridEndHour - 12) + ' PM'}</p>
       </section>
 
       </>}

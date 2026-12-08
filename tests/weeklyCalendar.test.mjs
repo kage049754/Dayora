@@ -4,6 +4,7 @@ import {
   TIME_GRID_HEIGHT,
   getTimeGridPosition,
   formatCalendarTime,
+  formatGridHourRange,
 } from '../src/features/schedule/utils/weeklyCalendar.ts';
 
 test('positions a timed item at the correct hour and duration', () => {
@@ -52,4 +53,11 @@ test('defaults to a 7 AM–7 PM grid and clips items to custom hours', () => {
   });
   assert.equal(getTimeGridPosition('06:00', '07:00'), null);
   assert.equal(getTimeGridPosition('06:00', '08:00', 6, 19)?.height, 104);
+});
+
+test('formats each weekly grid row as a one-hour interval', () => {
+  assert.equal(formatGridHourRange(7), '7AM-8AM');
+  assert.equal(formatGridHourRange(11), '11AM-12PM');
+  assert.equal(formatGridHourRange(12), '12PM-1PM');
+  assert.equal(formatGridHourRange(23), '11PM-12AM');
 });

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { occursOnDate } from '@/utils/recurrence';
 import { classMatchesRotationWeek, getRotationWeekType } from '@/utils/rotation';
-import { formatCalendarTime, getTimeGridPosition, TIME_GRID_HOUR_HEIGHT } from '../utils/weeklyCalendar';
+import { formatCalendarTime, formatGridHourRange, getTimeGridPosition, TIME_GRID_HOUR_HEIGHT } from '../utils/weeklyCalendar';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -52,11 +52,10 @@ export default function ScheduleScreen() {
 
   const [today, setToday] = useState(() => new Date());
   const [gridStartHour, setGridStartHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-start'); const saved = raw === null ? 7 : Number(raw); return Number.isInteger(saved) && saved >= 0 && saved <= 22 ? saved : 7; });
-  const [gridEndHour, setGridEndHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-end'); const saved = raw === null ? 19 : Number(raw); return Number.isInteger(saved) && saved >= 1 && saved <= 24 ? saved : 19; });
-  const [showFullDay, setShowFullDay] = useState(false);
+  const [gridEndHour, setGridEndHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-end'); const saved = raw === null ? 19 : Number(raw); return Number.isInteger(saved) && saved > gridStartHour && saved <= 24 ? saved : Math.min(24, gridStartHour + 12); });
   const weeklyGridScrollRef = useRef<HTMLDivElement>(null);
-  const visibleStartHour = showFullDay ? 0 : gridStartHour;
-  const visibleEndHour = showFullDay ? 24 : Math.max(gridStartHour + 1, gridEndHour);
+  const visibleStartHour = gridStartHour;
+  const visibleEndHour = Math.max(gridStartHour + 1, gridEndHour);
   const gridHeight = (visibleEndHour - visibleStartHour) * TIME_GRID_HOUR_HEIGHT;
   const currentMinuteOfDay = today.getHours() * 60 + today.getMinutes();
   const currentTimeGridTop = ((currentMinuteOfDay - visibleStartHour * 60) / 60) * TIME_GRID_HOUR_HEIGHT;
@@ -506,22 +505,9 @@ export default function ScheduleScreen() {
             </div>
             <span className="rounded-full bg-[var(--color-surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--color-text-secondary)]">{orderedWeeklyColumns.reduce((sum, day) => sum + day.items.length + day.tasks.length, 0)} items</span>
           </div>
-          <div className="mb-3 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-[var(--color-text-secondary)]">
-            <label className="flex items-center gap-1.5">From
-              <select aria-label="Weekly grid start hour" value={gridStartHour} disabled={showFullDay} onChange={(event) => { const next = Number(event.target.value); setGridStartHour(next); if (gridEndHour <= next) setGridEndHour(Math.min(24, next + 1)); }} className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-soft)] px-2 py-1.5 text-[var(--color-text-primary)]">
-                {Array.from({ length: 24 }, (_, hour) => hour).filter((hour) => hour < gridEndHour).map((hour) => <option key={hour} value={hour}>{formatCalendarTime(`${String(hour).padStart(2, '0')}:00`)}</option>)}
-              </select>
-            </label>
-            <label className="flex items-center gap-1.5">To
-              <select aria-label="Weekly grid end hour" value={gridEndHour} disabled={showFullDay} onChange={(event) => setGridEndHour(Number(event.target.value))} className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-soft)] px-2 py-1.5 text-[var(--color-text-primary)]">
-                {Array.from({ length: 24 - gridStartHour }, (_, index) => gridStartHour + index + 1).map((hour) => <option key={hour} value={hour}>{hour === 24 ? '12:00 AM' : formatCalendarTime(`${String(hour).padStart(2, '0')}:00`)}</option>)}
-              </select>
-            </label>
-            <label className="ml-auto flex items-center gap-1.5"><input type="checkbox" checked={showFullDay} onChange={(event) => setShowFullDay(event.target.checked)} className="accent-[var(--color-primary)]" /> Full day</label>
-          </div>
           <div className="overflow-x-auto overscroll-x-contain">
-            <div className="min-w-[720px]">
-              <div className="grid grid-cols-[44px_repeat(7,minmax(88px,1fr))] gap-px">
+            <div className="min-w-[738px]">
+              <div className="grid grid-cols-[62px_repeat(7,minmax(88px,1fr))] gap-px">
                 <div className="flex items-end justify-center pb-2 text-[9px] font-semibold text-[var(--color-text-secondary)]">Day</div>
                 {orderedWeeklyColumns.map((day) => (
                   <button key={day.full} type="button" onClick={() => setSelectedDate(day.full)} aria-pressed={selectedDate === day.full} aria-label={`Select ${day.full}${day.full < todayStr ? ', already passed' : day.full === todayStr ? ', today' : ''}`} className={`rounded-t-xl px-1 py-2 text-center ${selectedDate === day.full ? 'bg-[var(--color-surface-soft)]' : 'bg-[var(--color-surface-card)]'}`}>
@@ -530,7 +516,7 @@ export default function ScheduleScreen() {
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-[44px_repeat(7,minmax(88px,1fr))] gap-px border-y border-[var(--color-border-subtle)] bg-[var(--color-surface-soft)]">
+              <div className="grid grid-cols-[62px_repeat(7,minmax(88px,1fr))] gap-px border-y border-[var(--color-border-subtle)] bg-[var(--color-surface-soft)]">
                 <div className="flex items-center justify-center text-[9px] font-bold text-[var(--color-text-secondary)]">Due</div>
                 {orderedWeeklyColumns.map((day) => (
                   <div key={day.full + '-tasks'} className={`min-h-10 space-y-1 bg-[var(--color-surface-card)] p-1 ${day.full < todayStr ? 'opacity-45' : ''}`}>
@@ -541,10 +527,10 @@ export default function ScheduleScreen() {
                 ))}
               </div>
               <div ref={weeklyGridScrollRef} className="max-h-[58vh] overflow-y-auto overscroll-y-contain">
-              <div className="grid grid-cols-[44px_repeat(7,minmax(88px,1fr))] gap-px">
+              <div className="grid grid-cols-[62px_repeat(7,minmax(88px,1fr))] gap-px">
                 <div className="relative" style={{ height: gridHeight }}>
                   {Array.from({ length: visibleEndHour - visibleStartHour }, (_, index) => visibleStartHour + index).map((hour) => (
-                    <span key={hour} className="absolute right-1 -translate-y-1/2 text-[9px] font-medium tabular-nums text-[var(--color-text-secondary)]" style={{ top: (hour - visibleStartHour) * TIME_GRID_HOUR_HEIGHT }}>{formatCalendarTime(`${String(hour).padStart(2, '0')}:00`).replace(':00', '')}</span>
+                    <span key={hour} className="absolute right-1 flex items-center justify-end whitespace-nowrap text-[8px] font-bold tabular-nums text-[var(--color-text-secondary)]" style={{ top: (hour - visibleStartHour) * TIME_GRID_HOUR_HEIGHT, height: TIME_GRID_HOUR_HEIGHT }}>{formatGridHourRange(hour)}</span>
                   ))}
                 </div>
                 {orderedWeeklyColumns.map((day) => (

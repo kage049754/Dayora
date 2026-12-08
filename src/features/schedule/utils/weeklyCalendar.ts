@@ -15,6 +15,14 @@ function formatMinutes(minutes: number): string {
   return `${hours % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${period}`;
 }
 
+export function formatGridHourRange(startHour: number): string {
+  const compact = (hour: number) => {
+    const normalized = hour % 24;
+    return `${normalized % 12 || 12}${normalized < 12 ? 'AM' : 'PM'}`;
+  };
+  return `${compact(startHour)}-${compact(startHour + 1)}`;
+}
+
 export interface TimeGridPosition {
   top: number;
   height: number;
