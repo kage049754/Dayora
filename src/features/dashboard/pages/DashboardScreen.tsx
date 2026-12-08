@@ -5,7 +5,7 @@ import { useDayflowStore, type ActivityType } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
 import { getPeriodBudgets, type PeriodBudget } from '@/database/repositories/periodBudgetRepository';
 import { getAllowanceSettings, type AllowanceFrequency } from '@/database/repositories/allowanceRepository';
-import { calculatePeriodBudgetSpent, getBudgetPeriodRange, type BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
+import { calculateAllowanceForPeriod, calculatePeriodBudgetSpent, getBudgetPeriodRange, type BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
 import { buildDashboardSummary } from '@/features/dashboard/utils/dashboardSummary';
 import { calculateCategorySpending } from '@/features/wallet/utils/expenseCategories';
 
@@ -28,6 +28,7 @@ export default function DashboardScreen() {
   const [now, setNow] = useState(() => new Date());
   const [periodBudgets, setPeriodBudgets] = useState<PeriodBudget[]>([]);
   const [allowanceSettings, setAllowanceSettings] = useState<{ amountCentavos: number; frequency: AllowanceFrequency } | null>(null);
+  const [financialPeriod, setFinancialPeriod] = useState<BudgetPeriodType>('month');
   const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
   useEffect(() => {
@@ -56,16 +57,19 @@ export default function DashboardScreen() {
   }, [monthKey]);
 
   const overallBudgetLimit = periodBudgets.find((budget) => budget.category === 'Overall')?.amount ?? 0;
-  const allowancePeriodType: BudgetPeriodType | null = allowanceSettings
+  const configuredAllowancePeriod: BudgetPeriodType | null = allowanceSettings
     ? allowanceSettings.frequency === 'daily' ? 'day' : allowanceSettings.frequency === 'weekly' ? 'week' : 'month'
     : null;
-  const allowanceRange = allowancePeriodType ? getBudgetPeriodRange(now, allowancePeriodType) : null;
-  const allowanceSpent = allowanceRange ? calculatePeriodBudgetSpent(expenses, allowanceRange.startDate, allowanceRange.endExclusive, 'Overall') : 0;
-  const allowanceRemaining = allowanceSettings ? allowanceSettings.amountCentavos - allowanceSpent : null;
+  const financialRange = getBudgetPeriodRange(now, financialPeriod);
+  const periodExpenses = expenses.filter((expense) => expense.date >= financialRange.startDate && expense.date < financialRange.endExclusive);
+  const periodCategorySpending = calculateCategorySpending(periodExpenses);
+  const periodExpenseTotal = periodExpenses.reduce((sum, expense) => sum + expense.amountCentavos, 0);
+  const allowanceForPeriod = allowanceSettings && configuredAllowancePeriod ? calculateAllowanceForPeriod(allowanceSettings.amountCentavos, configuredAllowancePeriod, financialPeriod, now) : null;
+  const allowanceSpent = calculatePeriodBudgetSpent(expenses, financialRange.startDate, financialRange.endExclusive, 'Overall');
+  const allowanceRemaining = allowanceForPeriod === null ? null : allowanceForPeriod - allowanceSpent;
+  const cycleFinancialPeriod = () => setFinancialPeriod((period) => period === 'day' ? 'week' : period === 'week' ? 'month' : 'day');
+  const periodLabel = financialPeriod === 'day' ? 'Day' : financialPeriod === 'week' ? 'Week' : 'Month';
   const summary = buildDashboardSummary({ now, classes: classSchedule, tasks, savingsGoals, expenses, rotationAnchorDate, overallBudgetLimit });
-  const monthExpenses = expenses.filter((expense) => expense.date.startsWith(monthKey + '-'));
-  const monthCategorySpending = calculateCategorySpending(monthExpenses);
-  const monthExpenseTotal = monthExpenses.reduce((sum, expense) => sum + expense.amountCentavos, 0);
   const pendingTasks = Math.max(0, tasks.length - completedTasks);
   const classCount = summary.classBlocks.length;
   const dateLabel = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -138,22 +142,25 @@ export default function DashboardScreen() {
         </div>
       </section>
 
-      <button type="button" onClick={() => navigate('/wallet')} aria-label="Open Wallet and Savings expense breakdown" className="mb-4 block w-full rounded-[18px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3.5 text-left shadow-card transition-colors hover:border-brand-200">
+      <section className="mb-4 rounded-[18px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3.5 shadow-card">
         <div className="mb-2.5 flex items-center justify-between gap-2">
-          <div><p className="text-[10px] font-bold text-[var(--app-muted)]">This month</p><h2 className="text-[13px] font-extrabold text-[var(--app-text)]">Total Expenses</h2></div>
-          <div className="text-right"><p className="text-[16px] font-extrabold tabular-nums text-[var(--app-text)]">{formatPesoFromCentavos(monthExpenseTotal, true)}</p><span className="text-[9px] font-semibold text-brand-700">View full report →</span></div>
+          <div><p className="text-[10px] font-bold text-[var(--app-muted)]">{financialRange.label}</p><h2 className="text-[13px] font-extrabold text-[var(--app-text)]">Total Expenses</h2></div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={cycleFinancialPeriod} aria-label={`Expense and allowance period: ${periodLabel}. Tap to switch period`} className="min-h-9 min-w-[72px] rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[10px] font-extrabold text-brand-700">{periodLabel}</button>
+            <div className="text-right"><p className="text-[16px] font-extrabold tabular-nums text-[var(--app-text)]">{formatPesoFromCentavos(periodExpenseTotal, true)}</p><button type="button" onClick={() => navigate('/wallet')} className="text-[9px] font-semibold text-brand-700">View full report →</button></div>
+          </div>
         </div>
-        <div className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-[var(--app-soft-surface)]" aria-label="Monthly expense category distribution">
-          {monthCategorySpending.filter((category) => category.amount > 0).map((category) => <span key={category.value} style={{ width: `${category.percentage}%`, backgroundColor: category.color }} />)}
+        <div className="mb-3 flex h-2.5 overflow-hidden rounded-full bg-[var(--app-soft-surface)]" aria-label={`${periodLabel} expense category distribution`}>
+          {periodCategorySpending.filter((category) => category.amount > 0).map((category) => <span key={category.value} style={{ width: `${category.percentage}%`, backgroundColor: category.color }} />)}
         </div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-          {monthCategorySpending.filter((category) => category.amount > 0).map((category) => <div key={category.value} className="flex min-w-0 items-center gap-1.5">
-            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: category.color, opacity: category.amount > 0 ? 1 : 0.35 }} />
+          {periodCategorySpending.filter((category) => category.amount > 0).map((category) => <div key={category.value} className="flex min-w-0 items-center gap-1.5">
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: category.color }} />
             <span className="min-w-0 flex-1 truncate text-[9px] font-semibold text-[var(--app-muted)]">{category.label}</span>
             <span className="shrink-0 text-[9px] font-extrabold tabular-nums text-[var(--app-text)]">{category.percentage}%</span>
           </div>)}
         </div>
-      </button>
+      </section>
 
       <section className="mb-4 grid grid-cols-2 gap-2.5">
         <button onClick={() => navigate('/tasks')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
@@ -171,11 +178,13 @@ export default function DashboardScreen() {
           <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${summary.budgetUsage.overBudget ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{summary.budgetUsage.remaining === null ? 'No limit' : formatPesoFromCentavos(Math.abs(summary.budgetUsage.remaining))}</span>
           <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{summary.budgetUsage.remaining === null ? 'Set a Wallet limit' : summary.budgetUsage.overBudget ? 'Over budget' : 'Remaining this month'}</span>
         </button>
-        <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
-          <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Allowance balance</span>
-          <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${allowanceRemaining !== null && allowanceRemaining < 0 ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{allowanceRemaining === null ? 'Not set' : formatPesoFromCentavos(allowanceRemaining)}</span>
-          <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{allowanceSettings ? `After ${allowanceSettings.frequency} spending` : 'Set in Wallet'}</span>
-        </button>
+        <div className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
+          <button type="button" onClick={cycleFinancialPeriod} className="flex w-full items-center justify-between gap-1 text-left"><span className="block text-[10px] font-semibold text-[var(--app-muted)]">Allowance balance</span><span className="rounded-lg bg-brand-50 px-2 py-1 text-[9px] font-extrabold text-brand-700">{periodLabel}</span></button>
+          <button type="button" onClick={() => navigate('/wallet')} className="mt-1 block w-full text-left">
+            <span className={`block truncate text-[17px] font-extrabold tabular-nums ${allowanceRemaining !== null && allowanceRemaining < 0 ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{allowanceRemaining === null ? 'Not set' : formatPesoFromCentavos(allowanceRemaining)}</span>
+            <span className="mt-0.5 block truncate text-[9px] text-[var(--app-muted)]">{allowanceSettings ? `Spent: ${formatPesoFromCentavos(allowanceSpent)} · Remaining balance` : 'Set in Wallet'}</span>
+          </button>
+        </div>
         <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
           <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Total saved</span>
           <span className="mt-1 block truncate text-[17px] font-extrabold tabular-nums text-[var(--app-text)]">{formatPesoFromCentavos(totalSavings)}</span>
