@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PiggyBank, Target, Edit, Trash2, PlusCircle } from 'lucide-react';
+import { PiggyBank, Target, Edit, Trash2 } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
 import { type BudgetCategory } from '@/database/repositories/monthlyBudgetRepository';
