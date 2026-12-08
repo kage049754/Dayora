@@ -24,5 +24,5 @@ test('icon-only buttons across primary screens expose an accessible name', () =>
       if (!visibleText && !hasAccessibleName) failures.push(path);
     }
   }
-  assert.deepEqual(failures, [], \`Icon-only buttons without accessible names: \${failures.join(', ')}\`);
+  assert.deepEqual(failures, [], 'Icon-only buttons without accessible names: ' + failures.join(', '));
 });
