@@ -301,6 +301,7 @@ export default function CenteredModal() {
                       <input
                         name="amount"
                         type="number"
+                        inputMode="decimal"
                         min="0.01"
                         step="0.01"
                         defaultValue={editExpense ? (editExpense.amountCentavos / 100).toString() : ''}
@@ -431,6 +432,7 @@ export default function CenteredModal() {
                     <input
                       name="target"
                       type="number"
+                      inputMode="decimal"
                       min="0.01"
                       step="0.01"
                       defaultValue={editGoal ? (editGoal.targetCentavos / 100).toString() : '5000'}
