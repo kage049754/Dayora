@@ -19,8 +19,8 @@ test('expense title is optional and blank titles receive a useful category fallb
 test('wallet period picker is a floating, readable Day Week Month menu', () => {
   assert.match(wallet, /role="menu" aria-label="Expense period options"/);
   assert.match(wallet, /wallet-summary-card relative overflow-visible/);
-  assert.match(wallet, /z-\\[60\\]/);
-  assert.match(wallet, /text-\\[#30243D\\]/);
+  assert.match(wallet, /z-\[60\]/);
+  assert.match(wallet, /text-\[#30243D\]/);
   assert.match(wallet, /No expenses in this period/);
   for (const label of ['Day', 'Week', 'Month']) assert.ok(wallet.includes(label));
   assert.match(wallet, /setExpensePeriodMenuOpen\(false\)/);
