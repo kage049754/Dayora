@@ -20,6 +20,8 @@ The Node built-in test runner is invoked through npm run test.
 - tests/atomicBatch.test.mjs: verifies SQLite batch begin/run/commit ordering, statement-failure rollback, begin failure handling and preservation of the original error if rollback fails.
 - tests/weeklyCalendar.test.mjs: time-grid positioning, range clipping, default event duration and 12-hour time formatting.
 - tests/accessibilityStyles.test.mjs: 44px labelled-control/form targets, visible keyboard focus and forced-colors fallback.
+- tests/themeContrast.test.mjs: calculates WCAG contrast ratios for light and dark secondary/tertiary text tokens.
+- tests/iconButtonAccessibility.test.mjs: scans primary screens for icon-only buttons missing accessible names.
 - tests/iconButtonAccessibility.test.mjs: primary screens are scanned for icon-only buttons missing an accessible name.
 - tests/localFonts.test.mjs: pinned Fontsource versions/integrity/licensing, local CSS imports, bundled font-family mappings and absence of remote Google Fonts requests.
 - tests/modalAccessibility.test.mjs: initial dialog focus, focus restoration, keyboard trap and Escape behavior while saving.

@@ -2,6 +2,13 @@
 
 Last updated: 2026-12-08
 
+## Accessibility baseline and Android backup export hardening (2026-12-08)
+- Light-theme secondary and tertiary text colors were changed to `#746A83`, which measures at least 4.66:1 against the app background `#F7F4FB` and 5.08:1 against white cards. Dark-theme muted text remains `#BBAFC9` against `#191323` (8.70:1).
+- Added automated contrast-ratio regression tests, plus a source scan for icon-only buttons without accessible names. Existing 44px labelled-control/form targets, keyboard focus outlines, forced-colors focus fallback and modal focus trapping remain covered.
+- CI run [#246](https://github.com/kage049754/Dayora/actions/runs/48024650198) web job passed 115 Node tests, 14 Python/SQLite tests, TypeScript typecheck, lint and production web build. Android APK build and emulator validation were still in progress at the time of this update.
+- TalkBack and physical-device accessibility review remain open; automated source checks do not substitute for screen-reader testing.
+- CI workflow now uploads the APK immediately after static verification, before emulator smoke testing, and emulator failures are no longer silently ignored. Workflow verification is pending in run [#247](https://github.com/kage049754/Dayora/actions/runs/48024962640).
+
 ## Android backup file visibility (2026-12-08)
 - Added a native Capacitor `BackupFile` plugin. Android 10+ now writes completed JSON backups to the shared `Documents/DayFlow` directory using MediaStore, publishes the file only after all UTF-8 bytes are written, and verifies the stored file size before reporting success.
 - Android 9 and earlier use the app-specific Documents directory as a compatibility fallback. Backup filenames include a timestamp to avoid same-day collisions.
