@@ -27,16 +27,16 @@ test('light theme secondary and tertiary text meet WCAG AA normal-text contrast'
 });
 
 test('runtime light and dark muted text tokens remain contrast-safe', () => {
-  assert.match(app, /isDark \? '#BBAFC9' : '#746A83'/);
-  assert.ok(contrast('#746A83', '#F7F4FB') >= 4.5);
-  assert.ok(contrast('#BBAFC9', '#191323') >= 4.5);
-  assert.match(css, /--app-muted:\s*#746A83/);
+  assert.match(app, /isDark \? '#C4B9D0' : '#62586F'/);
+  assert.ok(contrast('#62586F', '#F7F4FB') >= 4.5);
+  assert.ok(contrast('#C4B9D0', '#191323') >= 4.5);
+  assert.match(css, /--app-muted:\s*#62586F/);
 });
 
 test('theme text and surface fallback tokens use the accessible muted palette', () => {
-  assert.match(css, /--color-ink-500:\s*#746A83/);
-  assert.match(css, /--color-ink-400:\s*#746A83/);
-  assert.match(css, /--color-text-secondary:\s*#746A83/);
+  assert.match(css, /--color-ink-500:\s*#62586F/);
+  assert.match(css, /--color-ink-400:\s*#62586F/);
+  assert.match(css, /--color-text-secondary:\s*#62586F/);
 });
 
 
