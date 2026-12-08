@@ -38,7 +38,7 @@ export default function DashboardScreen() {
   useEffect(() => {
     let active = true;
     const refreshFinancialSettings = () => {
-      Promise.all([getPeriodBudgets('month', monthKey), getAllowanceSettings()]).then(([budgets, allowance]) => {
+      Promise.all([getPeriodBudgets(financialPeriod, getBudgetPeriodRange(now, financialPeriod).key), getAllowanceSettings()]).then(([budgets, allowance]) => {
         if (!active) return;
         setPeriodBudgets(budgets);
         setAllowanceSettings(allowance);
@@ -54,9 +54,9 @@ export default function DashboardScreen() {
       window.removeEventListener('dayora:allowance-changed', refreshFinancialSettings);
       window.removeEventListener('focus', refreshFinancialSettings);
     };
-  }, [monthKey]);
+  }, [monthKey, financialPeriod, now.toDateString()]);
 
-  const overallBudgetLimit = periodBudgets.find((budget) => budget.category === 'Overall')?.amount ?? 0;
+  const overallBudgetLimit = periodBudgets.filter((budget) => budget.category !== 'Overall').reduce((sum, budget) => sum + budget.amount, 0);
   const configuredAllowancePeriod: BudgetPeriodType | null = allowanceSettings
     ? allowanceSettings.frequency === 'daily' ? 'day' : allowanceSettings.frequency === 'weekly' ? 'week' : 'month'
     : null;
@@ -69,6 +69,8 @@ export default function DashboardScreen() {
   const allowanceRemaining = allowanceForPeriod === null ? null : allowanceForPeriod - allowanceSpent;
   const cycleFinancialPeriod = () => setFinancialPeriod((period) => period === 'day' ? 'week' : period === 'week' ? 'month' : 'day');
   const periodLabel = financialPeriod === 'day' ? 'Day' : financialPeriod === 'week' ? 'Week' : 'Month';
+  const periodBudgetSpent = periodExpenses.reduce((sum, expense) => sum + expense.amountCentavos, 0);
+  const combinedBudgetRemaining = overallBudgetLimit > 0 ? overallBudgetLimit - periodBudgetSpent : null;
   const summary = buildDashboardSummary({ now, classes: classSchedule, tasks, savingsGoals, expenses, rotationAnchorDate, overallBudgetLimit });
   const pendingTasks = Math.max(0, tasks.length - completedTasks);
   const classCount = summary.classBlocks.length;
@@ -174,9 +176,9 @@ export default function DashboardScreen() {
           <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">Open Wallet</span>
         </button>
         <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
-          <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Monthly budget left</span>
-          <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${summary.budgetUsage.overBudget ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{summary.budgetUsage.remaining === null ? 'No limit' : formatPesoFromCentavos(Math.abs(summary.budgetUsage.remaining))}</span>
-          <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{summary.budgetUsage.remaining === null ? 'Set a Wallet limit' : summary.budgetUsage.overBudget ? 'Over budget' : 'Remaining this month'}</span>
+          <span className="block text-[10px] font-semibold text-[var(--app-muted)]">{periodLabel} budget left</span>
+          <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${summary.budgetUsage.overBudget ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{combinedBudgetRemaining === null ? 'No limit' : formatPesoFromCentavos(Math.abs(combinedBudgetRemaining))}</span>
+          <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{combinedBudgetRemaining === null ? 'Set category limits in Wallet' : combinedBudgetRemaining < 0 ? 'Over budget' : `Remaining this ${financialPeriod}`}</span>
         </button>
         <div className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
           <button type="button" onClick={cycleFinancialPeriod} className="flex w-full items-center justify-between gap-1 text-left"><span className="block text-[10px] font-semibold text-[var(--app-muted)]">Allowance balance</span><span className="rounded-lg bg-brand-50 px-2 py-1 text-[9px] font-extrabold text-brand-700">{periodLabel}</span></button>
