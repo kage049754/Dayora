@@ -1,5 +1,17 @@
 # Implementation Status
 
+Last updated: 2026-12-09
+
+## Latest Home and Spending Budget UI build (2026-12-09)
+- Commit `491ab5a9608a81215b471258ea4e02d7042c0dce` moves Total Expenses directly below Today's Schedule on Home, keeping the schedule as the first dashboard section.
+- Commit `283d2851abc7a963ef806179a103683eb5030823` makes the entire Spending Budget section expandable/collapsible and collapsed by default. Expanding reveals the period selector, category budgets and Save All Budgets action.
+- CI run [#366](https://github.com/kage049754/Dayora/actions/runs/48113694306): web tests, Python/SQLite tests, typecheck, lint and production build passed. Android debug APK assembly and APK metadata, permission, ABI and signature verification passed; the verified APK artifact was uploaded.
+- APK artifact ID: `16191143176`; extracted APK SHA-256: `c567c2dd6e6ff40864d704d925cdf17373a0b761036377ba3e30a24afb15b5fb`. This is a debug APK, not a production-signed release.
+- Android 13 emulator smoke test failed before device registration: ADB repeatedly reported `emulator-5554` not found and the runner ended with `Timeout waiting for emulator to boot`. This is an emulator startup failure; it does not invalidate the successful APK build/static verification. No emulator app-launch result is claimed.
+- Physical-device interaction testing remains outstanding.
+
+# Implementation Status
+
 Last updated: 2026-12-08
 
 ## Latest Android backup verification build (2026-12-08)
