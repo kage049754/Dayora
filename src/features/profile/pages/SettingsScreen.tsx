@@ -31,6 +31,8 @@ export default function SettingsScreen() {
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [notificationBusy, setNotificationBusy] = useState(false);
   const [widgetBusy, setWidgetBusy] = useState(false);
+  const [confirmBeforeExit, setConfirmBeforeExit] = useState(true);
+  const [exitSettingBusy, setExitSettingBusy] = useState(false);
   const [activityRetention, setActivityRetention] = useState('500');
   const [activityBusy, setActivityBusy] = useState(false);
   const [navigationOrder, setNavigationOrder] = useState<NavigationTab[]>(DEFAULT_NAVIGATION_ORDER);
@@ -41,6 +43,25 @@ export default function SettingsScreen() {
   const loadFromDatabase = useDayflowStore((state) => state.loadFromDatabase);
   const notificationsEnabled = useDayflowStore((state) => state.notificationsEnabled);
   const setNotificationsEnabled = useDayflowStore((state) => state.setNotificationsEnabled);
+
+  useEffect(() => {
+    let active = true;
+    void getPreference('confirm_before_exit').then((preference) => {
+      if (active) setConfirmBeforeExit(preference?.value !== 'false');
+    }).catch((error) => console.warn('Could not load exit confirmation setting:', error));
+    return () => { active = false; };
+  }, []);
+
+  const updateExitConfirmation = async (enabled: boolean) => {
+    setExitSettingBusy(true);
+    try {
+      if (!await savePreference('confirm_before_exit', String(enabled))) throw new Error('Exit preference could not be saved.');
+      setConfirmBeforeExit(enabled);
+      showToast(enabled ? 'Exit confirmation enabled.' : 'Back button will close DayFlow without asking.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not update exit preference.');
+    } finally { setExitSettingBusy(false); }
+  };
 
   useEffect(() => {
     let active = true;
@@ -464,6 +485,18 @@ export default function SettingsScreen() {
         <button type="button" onClick={() => void refreshWidget()} disabled={widgetBusy} className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-[11px] font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-50">
           <RefreshCw className="h-4 w-4" /> {widgetBusy ? 'Refreshing…' : 'Refresh widget data'}
         </button>
+      </section>
+
+      <section className="mb-5 rounded-[18px] border border-[var(--app-border)] bg-[var(--surface-background)] px-4 py-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[12px] font-bold text-ink-900">Confirm before exiting</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-ink-500">Ask before closing DayFlow with the Android Back button. You can also disable the prompt from the exit dialog.</p>
+          </div>
+          <button type="button" role="switch" aria-checked={confirmBeforeExit} aria-label="Confirm before exiting DayFlow" disabled={exitSettingBusy} onClick={() => void updateExitConfirmation(!confirmBeforeExit)} className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${confirmBeforeExit ? 'bg-brand-600' : 'bg-[#D9D5E4]'}`}>
+            <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${confirmBeforeExit ? 'translate-x-6' : 'translate-x-1'}`} />
+          </button>
+        </div>
       </section>
 
       <section className="mb-5 rounded-[18px] border border-[#ECE8FA] bg-white px-4 py-3">
