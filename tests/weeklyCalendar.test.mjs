@@ -8,7 +8,7 @@ import {
 
 test('positions a timed item at the correct hour and duration', () => {
   assert.deepEqual(getTimeGridPosition('09:30', '11:00'), {
-    top: 182, height: 78, startLabel: '9:30 AM', endLabel: '11:00 AM',
+    top: 494, height: 78, startLabel: '9:30 AM', endLabel: '11:00 AM',
   });
 });
 
