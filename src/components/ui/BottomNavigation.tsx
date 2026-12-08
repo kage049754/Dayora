@@ -67,39 +67,39 @@ export function BottomNavigation({ onTabChange, onAddNew }: BottomNavigationProp
     ? normalizeOrder([...visibleTabs, currentTab.id])
     : visibleTabs;
 
+  const renderTab = (id: Tab) => {
+    const { label, icon: Icon, matches } = tabs.find((tab) => tab.id === id)!;
+    const active = matches(location.pathname);
+    return (
+      <button
+        key={id}
+        type="button"
+        onClick={() => onTabChange(id)}
+        aria-label={label}
+        aria-current={active ? 'page' : undefined}
+        className={`mx-auto flex min-h-[54px] min-w-0 w-full max-w-[76px] flex-col items-center justify-center gap-1 rounded-[17px] px-1 py-1 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 ${active ? 'bg-brand-50 text-brand-700 dark:bg-[#263C30] dark:text-[#BEE4CA]' : 'text-ink-500 hover:bg-[var(--app-soft-surface)] hover:text-ink-900'}`}
+      >
+        <Icon size={20} strokeWidth={active ? 2.5 : 1.9} aria-hidden="true" />
+        <span className="max-w-full truncate text-[10px] font-semibold leading-none">{label}</span>
+      </button>
+    );
+  };
+
   return (
-    <>
-    <button
-      type="button"
-      onClick={onAddNew}
-      aria-label="Add a new record"
-      title="Add new"
-      className="fixed left-4 z-[65] flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-[0_8px_22px_rgba(55,36,91,0.28)] transition-transform active:scale-95 hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
-      style={{ bottom: 'calc(70px + env(safe-area-inset-bottom) + 12px)' }}
-    >
-      <Plus size={22} strokeWidth={2.5} aria-hidden="true" />
-    </button>
     <nav aria-label="Primary navigation" className="fixed inset-x-0 bottom-0 z-[60] w-full select-none border-t border-[var(--app-border)] bg-[var(--surface-background)] pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(19,48,32,0.06)]">
-      <div className="mx-auto grid h-[70px] w-full max-w-xl items-center px-1.5" style={{ gridTemplateColumns: `repeat(${renderedTabs.length}, minmax(0, 1fr))` }}>
-        {renderedTabs.map((id) => {
-          const { label, icon: Icon, matches } = tabs.find((tab) => tab.id === id)!;
-          const active = matches(location.pathname);
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => onTabChange(id)}
-              aria-label={label}
-              aria-current={active ? 'page' : undefined}
-              className={`mx-auto flex min-h-[54px] min-w-0 w-full max-w-[76px] flex-col items-center justify-center gap-1 rounded-[17px] px-1 py-1 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 ${active ? 'bg-brand-50 text-brand-700 dark:bg-[#263C30] dark:text-[#BEE4CA]' : 'text-ink-500 hover:bg-[var(--app-soft-surface)] hover:text-ink-900'}`}
-            >
-              <Icon size={20} strokeWidth={active ? 2.5 : 1.9} aria-hidden="true" />
-              <span className="max-w-full truncate text-[10px] font-semibold leading-none">{label}</span>
-            </button>
-          );
-        })}
+      <div className="mx-auto grid h-[76px] w-full max-w-xl grid-cols-5 items-center px-1.5">
+        {renderedTabs.slice(0, 2).map(renderTab)}
+        <button
+          type="button"
+          onClick={onAddNew}
+          aria-label="Add a new record"
+          title="Add new"
+          className="relative z-[65] mx-auto -mt-5 flex h-[48px] w-[48px] items-center justify-center rounded-full border-[4px] border-[var(--surface-background)] bg-brand-600 text-white shadow-[0_7px_18px_rgba(55,36,91,0.25)] transition-transform hover:bg-brand-700 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+        >
+          <Plus size={21} strokeWidth={2.6} aria-hidden="true" />
+        </button>
+        {renderedTabs.slice(2).map(renderTab)}
       </div>
     </nav>
-    </>
   );
 }
