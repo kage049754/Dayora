@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { PiggyBank, Target, Edit, Trash2, ChevronLeft, PlusCircle } from 'lucide-react';
+import { PiggyBank, Target, Edit, ChevronLeft, PlusCircle } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
 
@@ -8,7 +8,6 @@ export default function SavingsScreen() {
   const {
     totalSavings,
     savingsGoals,
-    deleteSavingsGoal,
     openModal,
   } = useDayflowStore();
 
@@ -69,43 +68,52 @@ export default function SavingsScreen() {
           {savingsGoals.map((goal) => {
             const pct = Math.min(100, Math.round((goal.currentCentavos / goal.targetCentavos) * 100));
             return (
-              <div key={goal.id} className="bg-white rounded-[20px] border border-[#ECE8FA] p-4 shadow-card">
-                <div className="flex items-start justify-between gap-3 mb-2">
+              <div
+                key={goal.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => openModal('savings-contribution', goal.id, 'savings')}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openModal('savings-contribution', goal.id, 'savings');
+                  }
+                }}
+                aria-label={`Add money to ${goal.title} savings goal`}
+                className="bg-white rounded-[20px] border border-[#ECE8FA] p-4 shadow-card cursor-pointer transition-all active:scale-[0.99] hover:border-brand-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      openModal('savings', goal.id, 'savings');
+                    }}
+                    className="p-2 -ml-1 rounded-lg text-ink-500 hover:text-brand-600 hover:bg-brand-50/60 shrink-0"
+                    aria-label={`Edit ${goal.title} goal`}
+                  >
+                    <Edit className="w-4 h-4" />
+                  </button>
                   <div className="w-10 h-10 rounded-xl bg-[#F4F1FE] flex items-center justify-center shrink-0 text-brand-600">
                     <Target className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0 text-[15px] font-semibold text-ink-900 truncate">{goal.title}</div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openModal('savings', goal.id, 'savings');
-                      }}
-                      className="p-1.5 text-ink-500 hover:text-brand-600 rounded-lg hover:bg-brand-50/60"
-                      aria-label="Edit goal"
-                    >
-                      <Edit className="w-4 h-4" />
-                    </button>
-                    <button
-                    onClick={async (e) => {
-                      e.stopPropagation();
-                      if (window.confirm(`Delete the savings goal "${goal.title}"? This action cannot be undone.`)) {
-                        await deleteSavingsGoal(goal.id);
-                      }
-                    }}
-                      className="p-1.5 text-[#E11D48] hover:bg-[#FCE7EE] rounded-lg"
-                      aria-label="Delete goal"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
+                  <div className="text-[11px] font-bold text-brand-600 shrink-0">Add +</div>
                 </div>
-                <div className="flex items-baseline justify-between mb-3">
+                <div className="flex items-baseline justify-between mb-1">
                   <div>
                     <span className="text-[13px] font-semibold text-ink-900 tabular-nums">{formatPesoFromCentavos(goal.currentCentavos)}</span>
-                    <span className="text-[13px] text-ink-500 tabular-nums"> / {formatPesoFromCentavos(goal.targetCentavos)}</span>
+                    <span className="text-[13px] text-ink-500 tabular-nums"> saved of {formatPesoFromCentavos(goal.targetCentavos)}</span>
                   </div>
                   <span className="text-[14px] font-bold text-brand-600">{pct}%</span>
+                </div>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-[11px] text-ink-500 tabular-nums">
+                    {goal.currentCentavos >= goal.targetCentavos
+                      ? 'Goal reached'
+                      : `${formatPesoFromCentavos(goal.targetCentavos - goal.currentCentavos)} left to save`}
+                  </span>
+                  <span className="text-[10px] font-semibold text-ink-400">Tap to add savings</span>
                 </div>
                 <div className="h-2 bg-[#F4F1FE] rounded-full overflow-hidden">
                   <div className="h-full bg-brand-600 rounded-full transition-all duration-300" style={{ width: `${pct}%` }} />
