@@ -6,6 +6,7 @@ import { useDayflowStore } from '@/store/useDayflowStore';
 import { getFontStackForTheme } from '@/utils/fontStack';
 import router from './router';
 import { setRestoredCameraResult } from '@/features/schedule/services/cameraRecovery';
+import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 import { cleanupOrphanedTimetableImages } from '@/features/schedule/services/timetableImageStorage';
 import { cancelDayoraNotifications, syncDayoraNotifications } from '@/features/notifications/services/localNotificationService';
 import { syncDayoraWidget } from '@/features/widget/services/widgetService';
@@ -51,6 +52,8 @@ const App: React.FC = () => {
   const savingsGoals = useDayflowStore((state) => state.savingsGoals);
   const rotationAnchorDate = useDayflowStore((state) => state.rotationAnchorDate);
   const [databaseReady, setDatabaseReady] = useState(false);
+  const [exitPromptOpen, setExitPromptOpen] = useState(false);
+  const [skipExitPrompt, setSkipExitPrompt] = useState(false);
 
   useEffect(() => {
     if (brandPalettes[theme.primaryColor]) return;
@@ -80,6 +83,48 @@ const App: React.FC = () => {
     const fontStack = getFontStackForTheme(theme.fontFamily);
     root.style.setProperty('--font-sans', fontStack);
   }, [theme.mode, theme.primaryColor, theme.fontFamily]);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let active = true;
+    let exitConfirmationEnabled = true;
+    void getPreference('confirm_before_exit').then((preference) => {
+      exitConfirmationEnabled = preference?.value !== 'false';
+    }).catch((error) => console.warn('Could not load exit confirmation preference:', error));
+    const listener = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      if (!active) return;
+      const path = router.state.location.pathname;
+      const mainRoutes = ['/', '/wallet', '/tasks', '/schedule'];
+      if (!mainRoutes.includes(path)) {
+        if (canGoBack) router.navigate(-1);
+        else if (path === '/settings') router.navigate('/profile');
+        else router.navigate('/');
+        return;
+      }
+      if (!exitConfirmationEnabled) {
+        void CapacitorApp.exitApp();
+        return;
+      }
+      setSkipExitPrompt(false);
+      setExitPromptOpen(true);
+    });
+    return () => {
+      active = false;
+      void listener.then((handle) => handle.remove());
+    };
+  }, []);
+
+  const closeApplication = async () => {
+    if (skipExitPrompt) {
+      const saved = await savePreference('confirm_before_exit', 'false');
+      if (!saved) {
+        showToast('Could not save the exit preference. Please try again.');
+        return;
+      }
+    }
+    setExitPromptOpen(false);
+    await CapacitorApp.exitApp();
+  };
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
@@ -177,6 +222,22 @@ const App: React.FC = () => {
         <RouterProvider router={router} />
       </div>
       <Suspense fallback={null}><CenteredModal /></Suspense>
+      {exitPromptOpen && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/55 px-6" role="dialog" aria-modal="true" aria-labelledby="exit-app-title">
+          <div className="w-full max-w-[340px] rounded-[22px] bg-[var(--surface-background)] p-5 shadow-2xl">
+            <h2 id="exit-app-title" className="text-[16px] font-extrabold text-[var(--app-text)]">Close DayFlow?</h2>
+            <p className="mt-2 text-[12px] leading-relaxed text-[var(--app-muted)]">Are you sure you want to close the app?</p>
+            <label className="mt-4 flex min-h-10 items-center gap-2 text-[11px] text-[var(--app-text)]">
+              <input type="checkbox" checked={skipExitPrompt} onChange={(event) => setSkipExitPrompt(event.target.checked)} className="h-4 w-4 accent-[var(--color-primary)]" />
+              Don't ask me this question again
+            </label>
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={() => setExitPromptOpen(false)} className="min-h-11 flex-1 rounded-xl border border-[var(--app-border)] text-[12px] font-bold text-[var(--app-text)]">Cancel</button>
+              <button type="button" onClick={() => void closeApplication()} className="min-h-11 flex-1 rounded-xl bg-brand-600 text-[12px] font-bold text-white">Close app</button>
+            </div>
+          </div>
+        </div>
+      )}
       <OnboardingExperience ready={databaseReady} />
     </>
   );
