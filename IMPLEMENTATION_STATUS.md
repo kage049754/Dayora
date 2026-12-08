@@ -12,6 +12,15 @@ Last updated: 2026-12-08
 - APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/48001997081/artifacts/16142766037), artifact ID 16142766037, archive SHA-256 `8d1fd5310889d83f8b406aadbf63f2b39babb03a6c15cd88e7a578a6cd7b0076`, size 37,615,945 bytes.
 - This is a CI debug APK, not a production-signed release. No physical-device install/runtime test has been performed; widget, notifications, actual launch animation, profile migration on-device and TalkBack still require device verification.
 
+## One-time first-run setup persistence (2026-12-08)
+- Replaced the localStorage-only first-run gate with the durable SQLite application preference `onboarding_completed`.
+- The setup checks the completion preference only after the database-backed app state is loaded. A completed setup stays hidden during module navigation and subsequent launches.
+- Migrates the prior `dayora:onboarding:v1` localStorage completion flag into SQLite.
+- Existing profiles or existing planner records are treated as an already-used installation, preventing a surprise setup overlay on an established planner.
+- Finishing setup writes the completion preference before hiding the setup; localStorage remains as a compatibility fallback.
+- Added a regression test for the persisted completion flag, existing-data guard and absence of the old localStorage-only initialization gate.
+- CI validation for this change is pending in workflow run [#202](https://github.com/kage049754/Dayora/actions/runs/48005480183). Do not treat the change as build-verified until Android build and APK verification complete.
+
 ## Repository and safety
 - Dayora is an independent copy in kage049754/Dayora; upstream Shimizu019/Dayflow remains untouched.
 - Work is isolated on dayora/critical-high-improvements; main is unchanged.
