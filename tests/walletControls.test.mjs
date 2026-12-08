@@ -29,3 +29,10 @@ test('global add action is positioned above the bottom navigation, not in the he
   assert.match(navigation, /calc\(70px \+ env\(safe-area-inset-bottom\) \+ 12px\)/);
   assert.match(root, /onAddNew=\{\(\) =>/);
 });
+
+test('allowance and total expenses share one Money Overview card', () => {
+  assert.match(wallet, /wallet-summary-card[\s\S]*Allowance &amp; Balance/);
+  assert.match(wallet, /Your allowance, spending and remaining money\./);
+  assert.match(wallet, /Allowance setup history/);
+  assert.match(wallet, /Total Expenses/);
+});
