@@ -38,3 +38,15 @@ test('theme text and surface fallback tokens use the accessible muted palette', 
   assert.match(css, /--color-ink-400:\s*#746A83/);
   assert.match(css, /--color-text-secondary:\s*#746A83/);
 });
+
+
+const themeScreen = readFileSync(new URL('../src/features/theme/pages/ThemeScreen.tsx', import.meta.url), 'utf8');
+
+test('appearance color, font and mode selections apply immediately without an Apply step', () => {
+  assert.match(themeScreen, /const updateColor = \(color: string\) => void applyTheme\(theme\.mode, color, theme\.fontFamily\)/);
+  assert.match(themeScreen, /const updateFont = \(font: string\) => void applyTheme\(theme\.mode, theme\.primaryColor, font\)/);
+  assert.match(themeScreen, /onClick=\{\(\) => updateColor\(color\.value\)\}/);
+  assert.match(themeScreen, /onClick=\{\(\) => updateFont\(font\)\}/);
+  assert.doesNotMatch(themeScreen, />Apply<|>Cancel</);
+  assert.match(themeScreen, /changes apply immediately/);
+});
