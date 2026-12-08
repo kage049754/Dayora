@@ -1053,10 +1053,10 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   },
 
   resetTheme: async () => {
-    set({ theme: { mode: 'light', primaryColor: '#1B6B50', fontFamily: 'Plus Jakarta Sans' } });
+    set({ theme: { mode: 'light', primaryColor: '#7854A8', fontFamily: 'Plus Jakarta Sans' } });
     try {
       await savePreference('theme_mode', 'light');
-      await savePreference('theme_color', '#1B6B50');
+      await savePreference('theme_color', '#7854A8');
       await savePreference('font_family', 'Plus Jakarta Sans');
     } catch {
       // prefs are optional
