@@ -35,6 +35,7 @@ export interface SelectedTimetablePicture {
   webPath?: string;
   metadata?: MediaResult['metadata'];
   displayName?: string;
+  croppedDataUrl?: string;
 }
 
 function extensionFor(mimeType: string): string {
@@ -95,11 +96,17 @@ async function getImageMetadata(source: SelectedTimetablePicture) {
 }
 
 async function copyIntoPrivateStorage(source: SelectedTimetablePicture, mimeType: string): Promise<string> {
-  if (!source.uri) throw new Error('The selected image has no permanent source path. Please choose it again.');
+  if (!source.uri && !source.croppedDataUrl) throw new Error('The selected image has no permanent source path. Please choose it again.');
   const relativePath = `${IMAGE_DIRECTORY}/${createUuid()}.${extensionFor(mimeType)}`;
   await Filesystem.mkdir({ path: IMAGE_DIRECTORY, directory: Directory.Data, recursive: true }).catch(() => undefined);
   try {
-    await Filesystem.copy({ from: source.uri, to: relativePath, toDirectory: Directory.Data });
+    if (source.croppedDataUrl) {
+      const base64 = source.croppedDataUrl.split(',')[1];
+      if (!base64) throw new Error('The cropped image data is invalid.');
+      await Filesystem.writeFile({ path: relativePath, directory: Directory.Data, data: base64 });
+    } else {
+      await Filesystem.copy({ from: source.uri!, to: relativePath, toDirectory: Directory.Data });
+    }
     const file = await Filesystem.stat({ path: relativePath, directory: Directory.Data });
     if (!file.size) throw new Error('The copied image is empty.');
   } catch (cause) {
