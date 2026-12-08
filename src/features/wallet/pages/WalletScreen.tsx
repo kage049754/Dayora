@@ -27,7 +27,7 @@ const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = {
 
 export default function WalletScreen() {
   const navigate = useNavigate();
-  const { expenses, savingsGoals, totalSavings, walletPeriod, setWalletPeriod, deleteExpense, deleteSavingsGoal, openModal, showToast } = useDayflowStore();
+  const { expenses, savingsGoals, totalSavings, walletPeriod, setWalletPeriod, deleteExpense, deleteSavingsGoal, openModal, showToast, theme } = useDayflowStore();
   const [allowanceAmount, setAllowanceAmount] = useState('');
   const [allowanceFrequency, setAllowanceFrequency] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
   const [allowanceLoaded, setAllowanceLoaded] = useState(false);
@@ -421,11 +421,11 @@ export default function WalletScreen() {
       </section>
 
       <div className="sticky bottom-0 z-20 -mx-3 mt-4 grid grid-cols-2 gap-3 border-t border-[var(--app-border)] bg-[var(--app-background)]/95 px-3 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-sm">
-        <button type="button" onClick={() => openModal('expense')} className="flex min-h-[58px] items-center justify-center gap-3 rounded-full bg-brand-700 px-4 text-[15px] font-bold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+        <button type="button" onClick={() => openModal('expense')} style={{ backgroundColor: theme.primaryColor, color: '#FFFFFF', transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease' }} className="flex min-h-[58px] items-center justify-center gap-3 rounded-full px-4 text-[15px] font-bold shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
           <span aria-hidden="true" className="text-[32px] font-light leading-none">+</span>
           <span>Expense</span>
         </button>
-        <button type="button" onClick={() => openModal('savings')} className="flex min-h-[58px] items-center justify-center gap-3 rounded-full border-2 border-[var(--app-muted)] bg-transparent px-4 text-[15px] font-bold text-brand-700 transition-colors hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700">
+        <button type="button" onClick={() => openModal('savings')} style={{ borderColor: theme.primaryColor, color: theme.primaryColor, backgroundColor: 'transparent', transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease' }} className="flex min-h-[58px] items-center justify-center gap-3 rounded-full border-2 px-4 text-[15px] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
           <PiggyBank className="h-7 w-7" aria-hidden="true"/>
           <span>Save</span>
         </button>
