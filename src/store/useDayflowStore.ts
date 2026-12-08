@@ -9,7 +9,7 @@ import {
   getAllExpenses, createExpense, updateExpense, deleteExpense,
 } from '@/database/repositories/expenseRepository';
 import {
-  getAllSavingsGoals, createSavingsGoal, updateSavingsGoal, deleteSavingsGoal,
+  getAllSavingsGoals, createSavingsGoal, updateSavingsGoal, addSavingsGoalContribution, deleteSavingsGoal,
 } from '@/database/repositories/savingsGoalRepository';
 import {
   getAllTasks, createTask, updateTask, deleteTask, updateTaskCompletion,
@@ -29,7 +29,7 @@ import type { TimetableImage } from '@/database/models';
 export type Tab = 'home' | 'wallet' | 'savings' | 'tasks' | 'schedule' | 'profile';
 export type TaskFilter = 'All' | 'Pending' | 'Completed';
 export type WalletPeriod = 'This Month' | 'This Week' | 'All Time';
-export type ModalState = 'closed' | 'menu' | 'expense' | 'savings' | 'task' | 'event';
+export type ModalState = 'closed' | 'menu' | 'expense' | 'savings' | 'savings-contribution' | 'task' | 'event';
 export type ActivityType = 'expense' | 'savings' | 'task' | 'schedule';
 
 export interface Expense {
@@ -153,6 +153,7 @@ interface DayflowState {
 
   addSavingsGoal: (title: string, currentPesos: number, targetPesos: number) => Promise<boolean>;
   updateSavingsAmount: (id: number, currentPesos: number) => Promise<boolean>;
+  addSavingsContribution: (id: number, amountPesos: number) => Promise<boolean>;
   updateSavingsGoal: (id: number, updates: Partial<SavingsGoal>) => Promise<boolean>;
   deleteSavingsGoal: (id: number) => Promise<boolean>;
 
@@ -509,6 +510,43 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
     } catch (error) {
       console.error('Failed to add savings goal:', error);
       get().showToast('Unable to save savings goal. Please try again.');
+      return false;
+    }
+  },
+
+  addSavingsContribution: async (id, amountPesos) => {
+    if (!Number.isFinite(amountPesos) || amountPesos <= 0) {
+      get().showToast('Enter an amount greater than ₱0.');
+      return false;
+    }
+    try {
+      await get().loadFromDatabase();
+      const amountCentavos = Math.round(amountPesos * 100);
+      if (amountCentavos <= 0) {
+        get().showToast('Enter an amount greater than ₱0.');
+        return false;
+      }
+      const newCurrentCentavos = await addSavingsGoalContribution(id, amountCentavos);
+      if (newCurrentCentavos == null) throw new Error('Savings contribution did not update a goal');
+      const goal = get().savingsGoals.find((item) => item.id === id);
+      if (!goal) throw new Error('Savings goal is unavailable');
+      const addedPesos = amountCentavos / 100;
+      set((state) => ({
+        savingsGoals: state.savingsGoals.map((item) =>
+          item.id === id ? { ...item, currentCentavos: newCurrentCentavos } : item
+        ),
+        totalSavings: state.totalSavings + amountCentavos,
+        activityLog: [
+          makeLogEntry('savings', `Added to goal: ${goal.title}`, formatActivityAmount(addedPesos, 'saved')),
+          ...state.activityLog,
+        ].slice(0, 50),
+      }));
+      await get().logActivity('savings', `Added to goal: ${goal.title}`, `₱${addedPesos.toLocaleString('en-PH')} added`);
+      get().showToast(`₱${addedPesos.toLocaleString('en-PH')} added to ${goal.title}`);
+      return true;
+    } catch (error) {
+      console.error('Failed to add savings contribution:', error);
+      get().showToast('Unable to add to savings. Please try again.');
       return false;
     }
   },
