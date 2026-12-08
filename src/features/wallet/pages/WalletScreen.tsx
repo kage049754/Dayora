@@ -10,20 +10,13 @@ import { calculatePeriodBudgetSpent, getBudgetPeriodKey, getBudgetPeriodRange, g
 import { getAllowanceHistory, saveAllowanceSettings, type AllowanceHistoryEntry } from '@/database/repositories/allowanceRepository';
 import { buildSpendingReportCsv } from '@/features/wallet/utils/spendingReport';
 import { getPreference } from '@/database/repositories/preferenceRepository';
+import { EXPENSE_CATEGORIES, calculateCategorySpending } from '@/features/wallet/utils/expenseCategories';
 
-const BUDGET_CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'Others'];
+const BUDGET_CATEGORIES: BudgetCategory[] = ['Overall', ...EXPENSE_CATEGORIES.map((category) => category.value)];
 
-const CATEGORY_COLORS: Record<string, string> = {
-  'Food & Drinks': '#F0B15A',
-  Transport: '#56B9B5',
-  Others: 'var(--color-primary)',
-};
+const CATEGORY_COLORS: Record<string, string> = Object.fromEntries(EXPENSE_CATEGORIES.map((category) => [category.value, category.color]));
 
-const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = {
-  'Food & Drinks': { bg: '#FFF1DF', text: '#9B5D12' },
-  Transport: { bg: '#DDF3F1', text: '#146E69' },
-  Others: { bg: 'var(--app-soft-surface)', text: 'var(--color-primary)' },
-};
+const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = Object.fromEntries(EXPENSE_CATEGORIES.map((category) => [category.value, { bg: `${category.color}22`, text: category.color }]));
 
 export default function WalletScreen() {
   const navigate = useNavigate();
@@ -101,14 +94,7 @@ export default function WalletScreen() {
     return true;
   }).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
   const total = filteredExpenses.reduce((sum, expense) => sum + expense.amountCentavos, 0);
-  const labels = ['Food & Drinks', 'Transport', 'Others'];
-  const rawCategories = labels.map((label) => {
-    const amount = filteredExpenses.filter((expense) => expense.category === label).reduce((sum, expense) => sum + expense.amountCentavos, 0);
-    const exactPct = total ? amount / total * 100 : 0;
-    return { label, amount, pct: Math.floor(exactPct), remainder: exactPct % 1, color: CATEGORY_COLORS[label] };
-  });
-  const remainingPct = total ? 100 - rawCategories.reduce((sum, category) => sum + category.pct, 0) : 0;
-  const categories = rawCategories.map((category) => ({ ...category, pct: category.pct + (rawCategories.slice().sort((a, b) => b.remainder - a.remainder).slice(0, remainingPct).some((item) => item.label === category.label) ? 1 : 0) }));
+  const categories = calculateCategorySpending(filteredExpenses);
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
@@ -262,16 +248,16 @@ export default function WalletScreen() {
             <svg className="w-[96px] h-[96px] sm:w-[116px] sm:h-[116px] -rotate-90" viewBox="0 0 120 120">
               <circle cx="60" cy="60" r={radius} fill="transparent" stroke="rgba(255,255,255,0.24)" strokeWidth="22" />
               {categories.map((category) => {
-                const length = category.pct / 100 * circumference;
+                const length = category.percentage / 100 * circumference;
                 const dashOffset = offset;
                 offset += length;
-                return category.pct ? <circle key={category.label} role="button" tabIndex={0} aria-label={`${category.label}: ${category.pct}%`} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setSelectedCategory(selectedCategory === category.label ? null : category.label); }} className="cursor-pointer" cx="60" cy="60" r={radius} fill="transparent" stroke={category.color} strokeWidth="22" strokeDasharray={`${length} ${circumference}`} strokeDashoffset={-dashOffset} /> : null;
+                return category.percentage ? <circle key={category.label} role="button" tabIndex={0} aria-label={`${category.label}: ${category.percentage}%`} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setSelectedCategory(selectedCategory === category.label ? null : category.label); }} className="cursor-pointer" cx="60" cy="60" r={radius} fill="transparent" stroke={category.color} strokeWidth="22" strokeDasharray={`${length} ${circumference}`} strokeDashoffset={-dashOffset} /> : null;
               })}
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span className="text-[9px] text-white/75">{selectedCategory ?? 'Total'}</span><span className="text-[11px] font-bold text-white tabular-nums">{formatPesoFromCentavos(selectedCategory ? categories.find((item) => item.label === selectedCategory)?.amount ?? 0 : total, true)}</span>{selectedCategory && <span className="text-[9px] font-semibold text-white/75">{categories.find((item) => item.label === selectedCategory)?.pct ?? 0}%</span>}</div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span className="text-[9px] text-white/75">{selectedCategory ?? 'Total'}</span><span className="text-[11px] font-bold text-white tabular-nums">{formatPesoFromCentavos(selectedCategory ? categories.find((item) => item.label === selectedCategory)?.amount ?? 0 : total, true)}</span>{selectedCategory && <span className="text-[9px] font-semibold text-white/75">{categories.find((item) => item.label === selectedCategory)?.percentage ?? 0}%</span>}</div>
           </div>
           <div className="space-y-3 pr-1">
-            {categories.map((category) => <button type="button" key={category.label} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} className={`flex items-center gap-2 text-left rounded-md ${selectedCategory === category.label ? 'bg-white/15' : ''}`}><span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: category.color }}/><span className="flex items-center justify-between gap-2 sm:gap-3 min-w-0 w-[128px]"><span className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight truncate">{category.label}</span><span className="text-[10px] sm:text-[11px] font-bold text-white tabular-nums">{category.pct}%</span></span></button>)}
+            {categories.map((category) => <button type="button" key={category.label} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} className={`flex items-center gap-2 text-left rounded-md ${selectedCategory === category.label ? 'bg-white/15' : ''}`}><span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: category.color }}/><span className="flex items-center justify-between gap-2 sm:gap-3 min-w-0 w-[128px]"><span className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight truncate">{category.label}</span><span className="text-[10px] sm:text-[11px] font-bold text-white tabular-nums">{category.percentage}%</span></span></button>)}
           </div>
         </div>
       <div className="relative z-[1] mt-4 rounded-[16px] border border-white/70 bg-white p-3 shadow-sm">
