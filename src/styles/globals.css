@@ -15,7 +15,7 @@
   --app-background: #F8F7FC;
   --surface-background: #FFFFFF;
   --app-text: #191627;
-  --app-muted: #746A83;
+  --app-muted: #62586F;
   --app-border: #ECE8FA;
   --app-soft-surface: #F4F1FE;
   --app-soft-border: #EAE4FC;
@@ -33,13 +33,13 @@
 
   --color-ink-900: #191627;
   --color-ink-700: #3C3752;
-  --color-ink-500: #746A83;
-  --color-ink-400: #746A83;
+  --color-ink-500: #62586F;
+  --color-ink-400: #62586F;
 
   --color-border-subtle: #ECE8FA;
   --color-surface-card: #FFFFFF;
   --color-text-primary: #191627;
-  --color-text-secondary: #746A83;
+  --color-text-secondary: #62586F;
   --color-surface-soft: #F4F1FE;
   --color-primary: #6D42EF;
 
@@ -536,7 +536,7 @@ html.dark, html.dark body {
   --app-background: #191323;
   --surface-background: #241B31;
   --app-text: #F3EDF9;
-  --app-muted: #BBAFC9;
+  --app-muted: #C4B9D0;
   --app-border: #40334F;
   --app-soft-surface: #302440;
   --app-soft-border: #49395A;
