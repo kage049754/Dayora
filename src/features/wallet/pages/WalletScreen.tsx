@@ -76,8 +76,8 @@ export default function WalletScreen() {
   }, [budgetPeriod, budgetPeriodKey, showToast]);
 
   const monthOptions = useMemo(() => Array.from({ length: 13 }, (_, i) => {
-    const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    return { value: monthKey(date), label: i === 0 ? 'This Month' : date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) };
+    const date = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    return { value: monthKey(date), label: date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) };
   }), [now]);
   const filteredExpenses = expenses.filter((expense) => {
     const date = new Date(`${expense.date}T00:00:00`);
@@ -220,7 +220,7 @@ export default function WalletScreen() {
           <span className="sr-only">Filter wallet period</span>
           <select value={selectedRange} onChange={(event) => changeRange(event.target.value)} className="max-w-[105px] appearance-none bg-transparent text-brand-600 outline-none" aria-label="Filter wallet period">
             {monthOptions.map((month) => <option key={month.value} value={month.value}>{month.label}</option>)}
-            <option value="Today">Today</option><option value="This Week">This Week</option><option value="All Time">All Time</option>
+            <option value="Today">Day</option><option value="This Week">Week</option>
           </select>
           <svg className="w-3 h-3 pointer-events-none" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd"/></svg>
         </label>
