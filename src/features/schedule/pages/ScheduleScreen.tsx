@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CalendarDays, Clock, Images, TableProperties } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { occursOnDate } from '@/utils/recurrence';
 import { classMatchesRotationWeek, getRotationWeekType } from '@/utils/rotation';
-import { formatCalendarTime, getTimeGridPosition, TIME_GRID_END_HOUR, TIME_GRID_HEIGHT, TIME_GRID_HOUR_HEIGHT, TIME_GRID_START_HOUR } from '../utils/weeklyCalendar';
+import { formatCalendarTime, getTimeGridPosition, TIME_GRID_HOUR_HEIGHT } from '../utils/weeklyCalendar';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -51,6 +51,15 @@ export default function ScheduleScreen() {
   }, [loadFromDatabase]);
 
   const [today, setToday] = useState(() => new Date());
+  const [gridStartHour, setGridStartHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-start'); const saved = raw === null ? 7 : Number(raw); return Number.isInteger(saved) && saved >= 0 && saved <= 22 ? saved : 7; });
+  const [gridEndHour, setGridEndHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-end'); const saved = raw === null ? 19 : Number(raw); return Number.isInteger(saved) && saved >= 1 && saved <= 24 ? saved : 19; });
+  const [showFullDay, setShowFullDay] = useState(false);
+  const weeklyGridScrollRef = useRef<HTMLDivElement>(null);
+  const visibleStartHour = showFullDay ? 0 : gridStartHour;
+  const visibleEndHour = showFullDay ? 24 : Math.max(gridStartHour + 1, gridEndHour);
+  const gridHeight = (visibleEndHour - visibleStartHour) * TIME_GRID_HOUR_HEIGHT;
+  const currentMinuteOfDay = today.getHours() * 60 + today.getMinutes();
+  const currentTimeGridTop = ((currentMinuteOfDay - visibleStartHour * 60) / 60) * TIME_GRID_HOUR_HEIGHT;
   useEffect(() => {
     const refreshToday = () => setToday(new Date());
     const timer = window.setInterval(refreshToday, 60_000);
@@ -61,6 +70,8 @@ export default function ScheduleScreen() {
     };
   }, []);
   const todayStr = formatLocalDateKey(today);
+  useEffect(() => { window.localStorage.setItem('dayflow-week-grid-start', String(gridStartHour)); }, [gridStartHour]);
+  useEffect(() => { window.localStorage.setItem('dayflow-week-grid-end', String(gridEndHour)); }, [gridEndHour]);
 
   // Initialize selectedDate to today's local date (YYYY-MM-DD)
   const [selectedDate, setSelectedDate] = useState(todayStr);
@@ -175,6 +186,12 @@ export default function ScheduleScreen() {
     });
 
   const goToday = () => setSelectedDate(todayStr);
+  useEffect(() => {
+    if (viewMode !== 'week' || !isCurrentWeek) return;
+    const container = weeklyGridScrollRef.current;
+    if (!container || currentMinuteOfDay < visibleStartHour * 60 || currentMinuteOfDay > visibleEndHour * 60) return;
+    container.scrollTo({ top: Math.max(0, currentTimeGridTop - container.clientHeight * 0.35), behavior: 'smooth' });
+  }, [viewMode, isCurrentWeek, today, currentMinuteOfDay, currentTimeGridTop, visibleStartHour, visibleEndHour]);
 
   const handleDelete = async (id: number) => {
     if (!window.confirm('Delete this schedule event? This action cannot be undone.')) return;
@@ -200,6 +217,10 @@ export default function ScheduleScreen() {
 
   return (
     <div className="flex-1 overflow-y-auto no-scrollbar relative flex flex-col px-5 pt-[calc(env(safe-area-inset-top)_+_32px)] pb-[calc(96px+env(safe-area-inset-bottom))]">
+      <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-[var(--color-text-secondary)]">
+        <span>{new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).format(today)}</span>
+        <time className="tabular-nums text-[var(--color-text-primary)]">{new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(today)}</time>
+      </div>
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-[#ECE7FD] text-[#6D42EF] dark:text-[#7E57F5] flex items-center justify-center">
