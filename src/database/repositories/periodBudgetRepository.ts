@@ -92,6 +92,10 @@ export async function savePeriodBudget(
   if (periodType === 'month') await saveMonthlyBudget(periodKey, category, amount);
   const saved = await savePreference(STORAGE_KEY, JSON.stringify(remaining));
   if (!saved) throw new Error('Budget history could not be saved.');
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('dayora:budget-changed'));
+    window.dispatchEvent(new Event('dayora:widget-refresh'));
+  }
 }
 
 export async function getPeriodBudgetHistory(periodType: BudgetPeriodType): Promise<PeriodBudget[]> {
