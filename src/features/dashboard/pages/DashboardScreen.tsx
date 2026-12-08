@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Clock3, MapPin } from 'lucide-react';
 import { useDayflowStore, type ActivityType } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
-import { getMonthlyBudgets, type MonthlyBudget } from '@/database/repositories/monthlyBudgetRepository';
+import { getPeriodBudgets, type PeriodBudget } from '@/database/repositories/periodBudgetRepository';
+import { getAllowanceSettings, type AllowanceFrequency } from '@/database/repositories/allowanceRepository';
+import { calculatePeriodBudgetSpent, getBudgetPeriodRange, type BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
 import { buildDashboardSummary } from '@/features/dashboard/utils/dashboardSummary';
 
 const activityRoutes: Record<ActivityType, string> = {
@@ -23,7 +25,8 @@ export default function DashboardScreen() {
   const navigate = useNavigate();
   const { expenses, tasks, savingsGoals, activityLog, totalSavings, completedTasks, classSchedule, rotationAnchorDate } = useDayflowStore();
   const [now, setNow] = useState(() => new Date());
-  const [monthlyBudgets, setMonthlyBudgets] = useState<MonthlyBudget[]>([]);
+  const [periodBudgets, setPeriodBudgets] = useState<PeriodBudget[]>([]);
+  const [allowanceSettings, setAllowanceSettings] = useState<{ amountCentavos: number; frequency: AllowanceFrequency } | null>(null);
   const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
   useEffect(() => {
@@ -32,11 +35,32 @@ export default function DashboardScreen() {
   }, []);
   useEffect(() => {
     let active = true;
-    getMonthlyBudgets(monthKey).then((rows) => { if (active) setMonthlyBudgets(rows); }).catch((error) => console.error('Dashboard monthly budget load failed:', error));
-    return () => { active = false; };
+    const refreshFinancialSettings = () => {
+      Promise.all([getPeriodBudgets('month', monthKey), getAllowanceSettings()]).then(([budgets, allowance]) => {
+        if (!active) return;
+        setPeriodBudgets(budgets);
+        setAllowanceSettings(allowance);
+      }).catch((error) => console.error('Dashboard financial settings refresh failed:', error));
+    };
+    refreshFinancialSettings();
+    window.addEventListener('dayora:budget-changed', refreshFinancialSettings);
+    window.addEventListener('dayora:allowance-changed', refreshFinancialSettings);
+    window.addEventListener('focus', refreshFinancialSettings);
+    return () => {
+      active = false;
+      window.removeEventListener('dayora:budget-changed', refreshFinancialSettings);
+      window.removeEventListener('dayora:allowance-changed', refreshFinancialSettings);
+      window.removeEventListener('focus', refreshFinancialSettings);
+    };
   }, [monthKey]);
 
-  const overallBudgetLimit = monthlyBudgets.find((budget) => budget.category === 'Overall')?.amount ?? 0;
+  const overallBudgetLimit = periodBudgets.find((budget) => budget.category === 'Overall')?.amount ?? 0;
+  const allowancePeriodType: BudgetPeriodType | null = allowanceSettings
+    ? allowanceSettings.frequency === 'daily' ? 'day' : allowanceSettings.frequency === 'weekly' ? 'week' : 'month'
+    : null;
+  const allowanceRange = allowancePeriodType ? getBudgetPeriodRange(now, allowancePeriodType) : null;
+  const allowanceSpent = allowanceRange ? calculatePeriodBudgetSpent(expenses, allowanceRange.startDate, allowanceRange.endExclusive, 'Overall') : 0;
+  const allowanceRemaining = allowanceSettings ? allowanceSettings.amountCentavos - allowanceSpent : null;
   const summary = buildDashboardSummary({ now, classes: classSchedule, tasks, savingsGoals, expenses, rotationAnchorDate, overallBudgetLimit });
   const pendingTasks = Math.max(0, tasks.length - completedTasks);
   const classCount = summary.classBlocks.length;
@@ -125,6 +149,11 @@ export default function DashboardScreen() {
           <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Monthly budget left</span>
           <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${summary.budgetUsage.overBudget ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{summary.budgetUsage.remaining === null ? 'No limit' : formatPesoFromCentavos(Math.abs(summary.budgetUsage.remaining))}</span>
           <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{summary.budgetUsage.remaining === null ? 'Set a Wallet limit' : summary.budgetUsage.overBudget ? 'Over budget' : 'Remaining this month'}</span>
+        </button>
+        <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
+          <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Allowance balance</span>
+          <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${allowanceRemaining !== null && allowanceRemaining < 0 ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{allowanceRemaining === null ? 'Not set' : formatPesoFromCentavos(allowanceRemaining)}</span>
+          <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{allowanceSettings ? `After ${allowanceSettings.frequency} spending` : 'Set in Wallet'}</span>
         </button>
         <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
           <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Total saved</span>
