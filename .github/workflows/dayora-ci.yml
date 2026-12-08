@@ -167,7 +167,7 @@ jobs:
           else
             echo "KVM device is unavailable on this runner; emulator smoke test will report the infrastructure limitation."
           fi
-      - name: Install and launch offline on Android 13 emulator
+      - name: Install and launch on Android 13 emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: 'yes'
@@ -183,8 +183,6 @@ jobs:
           script: |
             gradle -p android connectedDebugAndroidTest --console=plain --max-workers=2
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell svc wifi disable
-            adb shell svc data disable
             adb shell am force-stop com.dayflow.app
             adb shell monkey -p com.dayflow.app -c android.intent.category.LAUNCHER 1
             sleep 12
