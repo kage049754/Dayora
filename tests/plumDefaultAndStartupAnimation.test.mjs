@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const store = read('../src/store/useDayflowStore.ts');
+const onboarding = read('../src/features/onboarding/OnboardingExperience.tsx');
+const app = read('../src/app/App.tsx');
+const styles = read('../src/styles/globals.css');
+
+test('Plum is the default and reset accent for DayFlow', () => {
+  assert.match(store, /theme: \{ mode: 'light', primaryColor: '#7854A8', fontFamily: 'Plus Jakarta Sans' \}/);
+  const reset = store.slice(store.indexOf('resetTheme: async'), store.indexOf('showToast: (message'));
+  assert.match(reset, /primaryColor: '#7854A8'/);
+  assert.match(reset, /savePreference\('theme_color', '#7854A8'\)/);
+  assert.match(onboarding, /useState\('#7854A8'\)/);
+});
+
+test('app launch has a short entrance animation and honors reduced motion', () => {
+  assert.match(app, /className="app-startup-enter/);
+  assert.match(styles, /\.app-startup-enter\s*\{[^}]*animation: appStartupEnter 360ms/s);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.app-startup-enter\s*\{\s*animation: none;/);
+});
