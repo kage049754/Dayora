@@ -14,6 +14,7 @@ Requirements: Node.js 22+, npm and Python 3.
 The Node built-in test runner is invoked through npm run test.
 
 - tests/backupValidation.test.mjs: legacy v1 compatibility, v2 media validation, missing tables/media, unknown columns, invalid paths, checksum and MIME mismatches, unsupported versions.
+- tests/backupSchemaCoverage.test.mjs: compares the real SQLite schema with backup allowlists and verifies preferences, activity history, budgets, timetable media and all-table export coverage.
 - tests/backupFileWriter.test.mjs: verified UTF-8 backup file writes, missing URI, truncated output and filesystem stat failures.
 - tests/backupFilePlugin.test.mjs: native Android plugin registration, shared Documents/DayFlow MediaStore destination, write/publish ordering, persisted byte-size verification, partial-file cleanup and Settings integration.
 - tests/restoreMediaTransaction.test.mjs: verifies media is staged before database replacement, old files are deleted only after commit, staged files are cleaned after failure, and duplicate media identifiers are rejected.
