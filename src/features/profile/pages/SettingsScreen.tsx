@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
 import { useNavigate } from 'react-router-dom';
 import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw, ArrowUp, ArrowDown, Eye, EyeOff, LayoutGrid } from 'lucide-react';
 import { BenjuAvatar } from '@/components/ui/BrandAssets';
@@ -212,22 +214,43 @@ export default function SettingsScreen() {
     setBackupBusy(true);
     try {
       const backup = await createBackup();
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const json = JSON.stringify(backup, null, 2);
       const filename = `dayflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      const file = new File([blob], filename, { type: 'application/json' });
-      if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-        await navigator.share({ title: 'DayFlow backup', text: 'Your local DayFlow data backup.', files: [file] });
+      if (Capacitor.isNativePlatform()) {
+        // A WebView download anchor does not reliably create a user-visible file
+        // on Android. Write the backup through the native Filesystem plugin.
+        const saved = await Filesystem.writeFile({
+          path: `DayFlow/${filename}`,
+          data: json,
+          directory: Directory.Documents,
+          encoding: 'utf8',
+          recursive: true,
+        });
+        const verified = await Filesystem.stat({
+          path: `DayFlow/${filename}`,
+          directory: Directory.Documents,
+        });
+        if (!saved.uri || Number(verified.size) < json.length) {
+          throw new Error('The backup file could not be verified in Documents/DayFlow.');
+        }
+        showToast(`Backup file saved: Documents/DayFlow/${filename}. Use Restore data to select it.`);
       } else {
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = filename;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        URL.revokeObjectURL(url);
+        const blob = new Blob([json], { type: 'application/json' });
+        const file = new File([blob], filename, { type: 'application/json' });
+        if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'DayFlow backup', text: 'Your local DayFlow data backup.', files: [file] });
+        } else {
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = filename;
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        showToast('Backup file generated. Save the JSON file somewhere safe.');
       }
-      showToast('Backup created, including timetable photos and OCR history. Keep the JSON file somewhere safe.');
     } catch (error) {
       console.error('Backup export failed', error);
       showToast('Could not create backup. Check storage permissions and try again.');
