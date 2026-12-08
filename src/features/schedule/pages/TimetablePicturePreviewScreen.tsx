@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, ChevronLeft, FileImage, Info, LoaderCircle, Pencil } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
+import ImageCropper from '@/components/ui/ImageCropper';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { replaceTimetablePicture, saveTimetablePicture, type SelectedTimetablePicture } from '../services/timetableImageStorage';
 
@@ -20,6 +21,7 @@ export default function TimetablePicturePreviewScreen() {
   const [name, setName] = useState(media?.displayName ?? 'Timetable picture');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [cropOpen, setCropOpen] = useState(false);
   const savingRef = useRef(false);
   const savedRecordIdRef = useRef<number | null>(null);
 
@@ -74,6 +76,8 @@ export default function TimetablePicturePreviewScreen() {
       <div className="mt-3 flex min-h-[220px] max-h-[42dvh] items-center justify-center overflow-hidden rounded-[22px] bg-[#E6E1EE] dark:bg-[#292538]">
         {media.webPath ? <img src={media.webPath} alt="Selected timetable" className="max-h-[42dvh] w-full object-contain" /> : <FileImage className="h-16 w-16 text-[#8B849E]" />}
       </div>
+      <button type="button" onClick={() => setCropOpen(true)} className="mt-3 w-full rounded-xl border border-[#D5C9FA] bg-white py-3 text-[12px] font-bold text-[#6D42EF] dark:bg-[#1D1A29]">Crop / Adjust Picture</button>
+      {cropOpen && media.webPath && <ImageCropper imageUrl={media.webPath} aspectRatio={4 / 3} title="Crop timetable picture" onCancel={() => setCropOpen(false)} onComplete={(cropped) => { const updated = { ...media, uri: undefined, webPath: cropped, croppedDataUrl: cropped, metadata: { ...media.metadata, format: 'jpeg', resolution: '1024x768', size: undefined } }; navigate(location.pathname, { replace: true, state: { media: updated, replaceId } }); setCropOpen(false); }} />}
       <section className="mt-4 rounded-[22px] bg-white p-5 shadow-sm dark:bg-[#1D1A29]">
         <h2 className="text-[15px] font-extrabold text-ink-900 dark:text-[#F4F1FE]">Picture details</h2>
         <label className="mt-4 block text-[11px] font-semibold text-ink-500 dark:text-[#B7B1C9]">Picture name</label>
