@@ -13,7 +13,7 @@ const palettes = [
   { name: 'Plum', color: '#7854A8' },
 ];
 
-export default function OnboardingExperience() {
+export default function OnboardingExperience({ ready }: { ready: boolean }) {
   const profileName = useDayflowStore((state) => state.profileName);
   const setProfileName = useDayflowStore((state) => state.setProfileName);
   const applyTheme = useDayflowStore((state) => state.applyTheme);
@@ -29,6 +29,7 @@ export default function OnboardingExperience() {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
+    if (!ready) return;
     let active = true;
     const checkFirstRun = async () => {
       try {
@@ -67,7 +68,7 @@ export default function OnboardingExperience() {
     };
     void checkFirstRun();
     return () => { active = false; };
-  }, [profileName, expenses.length, savingsGoals.length, tasks.length, scheduleEvents.length, classSchedule.length]);
+  }, [ready, profileName, expenses.length, savingsGoals.length, tasks.length, scheduleEvents.length, classSchedule.length]);
   const [name, setName] = useState(profileName);
   const [accent, setAccent] = useState('#7854A8');
   const [permissionBusy, setPermissionBusy] = useState(false);
