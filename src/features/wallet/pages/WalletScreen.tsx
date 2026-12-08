@@ -75,7 +75,7 @@ export default function WalletScreen() {
     return () => { active = false; };
   }, [budgetPeriod, budgetPeriodKey, showToast]);
 
-  const monthOptions = useMemo(() => Array.from({ length: 2 }, (_, i) => {
+  const monthOptions = useMemo(() => Array.from({ length: 1 }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth() + i, 1);
     return { value: monthKey(date), label: date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) };
   }), [now]);
