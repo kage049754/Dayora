@@ -3,7 +3,6 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { useNavigate } from 'react-router-dom';
 import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw, ArrowUp, ArrowDown, Eye, EyeOff, LayoutGrid, Activity } from 'lucide-react';
-import { BenjuAvatar } from '@/components/ui/BrandAssets';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup } from '@/database/backupService';
 import { writeAndVerifyBackupFile } from '@/database/backupFileWriter';
@@ -38,7 +37,6 @@ export default function SettingsScreen() {
   const [hiddenNavigationTabs, setHiddenNavigationTabs] = useState<NavigationTab[]>([]);
   const [navigationBusy, setNavigationBusy] = useState(false);
   const theme = useDayflowStore((state) => state.theme);
-  const profileName = useDayflowStore((state) => state.profileName);
   const showToast = useDayflowStore((state) => state.showToast);
   const loadFromDatabase = useDayflowStore((state) => state.loadFromDatabase);
   const notificationsEnabled = useDayflowStore((state) => state.notificationsEnabled);
