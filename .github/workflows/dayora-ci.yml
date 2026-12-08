@@ -181,7 +181,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
-            set -euo pipefail
+            bash -euo pipefail <<'BASH'
             gradle -p android connectedDebugAndroidTest --console=plain --max-workers=2
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell svc wifi disable
@@ -197,6 +197,7 @@ jobs:
             adb shell screencap -p /sdcard/dayflow-startup.png
             adb pull /sdcard/dayflow-startup.png "$RUNNER_TEMP/dayflow-emulator-startup.png"
             adb logcat -d -t 5000 > "$RUNNER_TEMP/dayflow-emulator-logcat.txt"
+            BASH
       - name: Upload Android emulator smoke evidence
         if: always()
         uses: actions/upload-artifact@v4
