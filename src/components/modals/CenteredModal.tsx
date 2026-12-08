@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDayflowStore } from '@/store/useDayflowStore';
-import { validateAmount } from '@/utils/format';
+import { formatPesoFromCentavos, validateAmount } from '@/utils/format';
 
 function getLocalDateInputValue(): string {
   const date = new Date();
@@ -23,7 +23,6 @@ export default function CenteredModal() {
     addSavingsGoal,
     addSavingsContribution,
     updateSavingsGoal,
-    deleteSavingsGoal,
     // Tasks
     addTask,
     updateTask,
@@ -146,10 +145,10 @@ export default function CenteredModal() {
             <button
               disabled={isSubmitting}
               onClick={() => {
-                if (!isMenu) {
-                  openModal('menu');
-                } else {
+                if (modalState === 'savings-contribution' || isMenu) {
                   closeModal();
+                } else {
+                  openModal('menu');
                 }
               }}
               className="justify-self-start rounded-lg px-1 py-1 text-[11px] font-semibold text-ink-500 hover:text-brand-600 hover:bg-brand-50 transition-colors"
