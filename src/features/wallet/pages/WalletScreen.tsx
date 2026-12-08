@@ -310,11 +310,9 @@ export default function WalletScreen() {
             {categories.map((category) => <button type="button" key={category.label} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} className={`flex items-center gap-2 text-left rounded-md ${selectedCategory === category.label ? 'bg-white/15' : ''}`}><span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: category.color }}/><span className="flex items-center justify-between gap-2 sm:gap-3 min-w-0 w-[128px]"><span className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight truncate">{category.label}</span><span className="text-[10px] sm:text-[11px] font-bold text-white tabular-nums">{category.pct}%</span></span></button>)}
           </div>
         </div>
-      </section>
-
-      <section className="mb-4 rounded-[20px] border border-[var(--app-border)] bg-[var(--surface-background)] p-4 shadow-card">
+      <div className="relative z-[1] mt-4 rounded-[16px] border border-white/70 bg-white p-3 shadow-sm">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <div><h2 className="text-[13px] font-bold text-[var(--app-text)]">Allowance</h2><p className="mt-0.5 text-[10px] text-[var(--app-muted)]">Set the amount you receive per period.</p></div>
+          <div><h2 className="text-[13px] font-bold text-[var(--app-text)]">Allowance &amp; Balance</h2><p className="mt-0.5 text-[10px] text-[var(--app-muted)]">Your allowance, spending and remaining money.</p></div>
           <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[9px] font-bold text-brand-700">Offline</span>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
@@ -332,6 +330,7 @@ export default function WalletScreen() {
             </div>)}
           </div>
         </details>}
+      </div>
       </section>
 
       <section className="mb-5 rounded-[20px] border border-[var(--app-border)] bg-[var(--surface-background)] p-4 shadow-card">
