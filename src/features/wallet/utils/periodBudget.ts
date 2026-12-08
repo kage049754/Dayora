@@ -59,6 +59,10 @@ export function getBudgetPeriodRangeForKey(periodType: BudgetPeriodType, periodK
   return { periodType, periodKey, startDate, endExclusive, label };
 }
 
+export function getBudgetPeriodKey(date: Date, periodType: BudgetPeriodType): string {
+  return getBudgetPeriodRange(date, periodType).periodKey;
+}
+
 export function getBudgetPeriodRange(date: Date, periodType: BudgetPeriodType): BudgetPeriodRange {
   const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   if (periodType === 'week') start.setDate(start.getDate() - start.getDay());

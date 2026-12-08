@@ -1,4 +1,4 @@
-import { executeQuery, transaction } from '../connection';
+import { transaction } from '../connection';
 import { getPreference } from './preferenceRepository';
 
 export type AllowanceFrequency = 'daily' | 'weekly' | 'monthly';

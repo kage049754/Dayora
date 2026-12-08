@@ -9,7 +9,7 @@ import { calculateBudgetUsage } from '@/features/wallet/utils/budgetCalculations
 import { calculatePeriodBudgetSpent, getBudgetPeriodKey, getBudgetPeriodRange, getBudgetPeriodRangeForKey, type BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
 import { getAllowanceHistory, saveAllowanceSettings, type AllowanceHistoryEntry } from '@/database/repositories/allowanceRepository';
 import { buildSpendingReportCsv } from '@/features/wallet/utils/spendingReport';
-import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
+import { getPreference } from '@/database/repositories/preferenceRepository';
 
 const BUDGET_CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'Others'];
 
@@ -130,7 +130,8 @@ export default function WalletScreen() {
     budgetRange.endExclusive,
     category,
   );
-  const allowanceRange = getBudgetPeriodRange(now, allowanceFrequency);
+  const allowancePeriodType: BudgetPeriodType = allowanceFrequency === 'daily' ? 'day' : allowanceFrequency === 'weekly' ? 'week' : 'month';
+  const allowanceRange = getBudgetPeriodRange(now, allowancePeriodType);
   const allowanceWindow = (() => {
     const spent = calculatePeriodBudgetSpent(expenses, allowanceRange.startDate, allowanceRange.endExclusive, 'Overall');
     return { spent, balance: Math.round(Number(allowanceAmount || 0) * 100) - spent };
