@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PiggyBank, Target, Edit } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
@@ -43,8 +43,6 @@ export default function WalletScreen() {
   const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
   const [selectedRange, setSelectedRange] = useState(() => walletPeriod === 'This Month' ? monthKey(now) : walletPeriod);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [expensePeriodMenuOpen, setExpensePeriodMenuOpen] = useState(false);
-  const expensePeriodMenuRef = useRef<HTMLDivElement | null>(null);
   const [savedBudgets, setSavedBudgets] = useState<PeriodBudget[]>([]);
   const [budgetInputs, setBudgetInputs] = useState<Record<string, string>>({});
   const [savingBudget, setSavingBudget] = useState<string | null>(null);
@@ -86,22 +84,6 @@ export default function WalletScreen() {
     return () => { active = false; };
   }, [budgetPeriod, budgetPeriodKey, showToast]);
 
-  useEffect(() => {
-    if (!expensePeriodMenuOpen) return;
-    const closeOnOutsideClick = (event: PointerEvent) => {
-      if (!expensePeriodMenuRef.current?.contains(event.target as Node)) setExpensePeriodMenuOpen(false);
-    };
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setExpensePeriodMenuOpen(false);
-    };
-    document.addEventListener('pointerdown', closeOnOutsideClick);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOnOutsideClick);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [expensePeriodMenuOpen]);
-
   const monthOptions = useMemo(() => Array.from({ length: 13 }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
     return { value: monthKey(date), label: i === 0 ? 'This Month' : date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) };
@@ -138,10 +120,11 @@ export default function WalletScreen() {
     setSelectedCategory(null);
     setWalletPeriod(value === 'This Week' || value === 'All Time' ? value : 'This Month');
   };
-  const selectExpensePeriod = (period: 'day' | 'week' | 'month') => {
-    changeRange(period === 'day' ? 'Today' : period === 'week' ? 'This Week' : monthKey(now));
-  };
   const activeExpensePeriod = selectedRange === 'Today' ? 'day' : selectedRange === 'This Week' ? 'week' : 'month';
+  const cycleExpensePeriod = () => {
+    const nextPeriod: BudgetPeriodType = activeExpensePeriod === 'day' ? 'week' : activeExpensePeriod === 'week' ? 'month' : 'day';
+    changeRange(nextPeriod === 'day' ? 'Today' : nextPeriod === 'week' ? 'This Week' : monthKey(now));
+  };
   const spentForBudgetCategory = (category: BudgetCategory) => calculatePeriodBudgetSpent(
     expenses,
     budgetRange.startDate,
@@ -262,35 +245,16 @@ export default function WalletScreen() {
       <section className="wallet-summary-card relative overflow-visible rounded-[20px] border border-white/20 p-4 mb-4 text-white ">
         <div className="relative z-[1] flex items-start justify-between gap-2 border-b border-white/20 pb-3 mb-3">
           <div className="min-w-0"><div className="text-[11px] font-medium text-white/75">Total Expenses</div><div className="text-[23px] leading-tight font-extrabold tracking-tight text-white tabular-nums mt-1">{formatPesoFromCentavos(total, true)}</div></div>
-          <div ref={expensePeriodMenuRef} className="relative shrink-0">
+          <div className="relative shrink-0">
             <button
               type="button"
-              onClick={() => setExpensePeriodMenuOpen((open) => !open)}
-              aria-haspopup="menu"
-              aria-expanded={expensePeriodMenuOpen}
-              aria-label="Choose expense period"
-              className="flex min-h-9 items-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 text-[10px] font-extrabold text-white shadow-sm hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              onClick={cycleExpensePeriod}
+              aria-label={`Expense period: ${activeExpensePeriod}. Tap to switch to ${activeExpensePeriod === 'day' ? 'week' : activeExpensePeriod === 'week' ? 'month' : 'day'}`}
+              className="flex min-h-10 min-w-[76px] items-center justify-center rounded-xl border border-white/35 px-3 py-2 text-[11px] font-extrabold shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              style={{ backgroundColor: 'rgba(255,255,255,0.18)', color: '#FFFFFF' }}
             >
               {activeExpensePeriod === 'day' ? 'Day' : activeExpensePeriod === 'week' ? 'Week' : 'Month'}
-              <svg className={`h-3 w-3 transition-transform ${expensePeriodMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd"/></svg>
             </button>
-            {expensePeriodMenuOpen && (
-              <div role="menu" aria-label="Expense period options" className="absolute right-0 top-full z-[60] mt-2 w-32 overflow-hidden rounded-xl border border-[#D8D0E3] bg-white p-1.5 text-[#30243D] shadow-[0_12px_32px_rgba(20,17,34,0.24)]">
-                {(['day', 'week', 'month'] as const).map((period) => (
-                  <button
-                    key={period}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={activeExpensePeriod === period}
-                    onClick={() => { selectExpensePeriod(period); setExpensePeriodMenuOpen(false); }}
-                    className={`flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-left text-[12px] font-bold transition-colors ${activeExpensePeriod === period ? 'bg-[#E9F3EC] text-[#164B35]' : 'text-[#30243D] hover:bg-[#F4F1F6]'}`}
-                  >
-                    {period === 'day' ? 'Day' : period === 'week' ? 'Week' : 'Month'}
-                    {activeExpensePeriod === period && <span aria-hidden="true" className="text-[#164B35]">✓</span>}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         </div>
         <div className="relative z-[1] flex items-center justify-between px-1 py-0.5">
