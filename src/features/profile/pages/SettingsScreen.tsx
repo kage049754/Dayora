@@ -63,7 +63,7 @@ export default function SettingsScreen() {
       if (hiddenPreference?.value) {
         try {
           const parsed: unknown = JSON.parse(hiddenPreference.value);
-          if (Array.isArray(parsed)) setHiddenNavigationTabs(parsed.filter((item): item is NavigationTab => defaultNavigationOrder.includes(item as NavigationTab) && item !== 'home'));
+          if (Array.isArray(parsed)) setHiddenNavigationTabs(parsed.filter((item): item is NavigationTab => DEFAULT_NAVIGATION_ORDER.includes(item as NavigationTab) && item !== 'home'));
         } catch { /* Keep all tabs visible when stored preferences are invalid. */ }
       }
     }).catch((error) => console.warn('Could not load navigation preferences:', error));
