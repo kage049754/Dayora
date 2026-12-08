@@ -63,7 +63,7 @@ export default function ImageCropper({ imageUrl, aspectRatio = 1, title, onCance
           <h2 className="text-[16px] font-extrabold text-ink-900">{title}</h2>
           <button type="button" onClick={onCancel} aria-label="Cancel crop" className="rounded-full p-2 text-ink-500"><X className="h-5 w-5"/></button>
         </div>
-        <div ref={frameRef} className="mx-auto w-full max-w-[340px] overflow-hidden rounded-xl bg-black touch-none" style={{ aspectRatio: String(aspectRatio) }}
+        <div ref={frameRef} className="relative mx-auto w-full max-w-[340px] overflow-hidden rounded-xl bg-black touch-none" style={{ aspectRatio: String(aspectRatio) }}
           onPointerDown={(event) => { dragRef.current = { x: event.clientX, y: event.clientY, left: offset.x, top: offset.y }; event.currentTarget.setPointerCapture(event.pointerId); }}
           onPointerMove={(event) => { if (!dragRef.current) return; setOffset({ x: clamp(dragRef.current.left + event.clientX - dragRef.current.x, maxX), y: clamp(dragRef.current.top + event.clientY - dragRef.current.y, maxY) }); }}
           onPointerUp={() => { dragRef.current = null; }}>
