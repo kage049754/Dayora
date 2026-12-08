@@ -23,6 +23,7 @@ export default function CenteredModal() {
     addSavingsGoal,
     addSavingsContribution,
     updateSavingsGoal,
+    deleteSavingsGoal,
     // Tasks
     addTask,
     updateTask,
@@ -457,6 +458,19 @@ export default function CenteredModal() {
                   >
                     {isSubmitting ? 'Saving…' : isEditMode ? 'Save Changes' : 'Create Goal'}
                   </button>
+                  {isEditMode && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const deleted = await runSave(() => deleteSavingsGoal(editId!));
+                        if (deleted) closeModal();
+                      }}
+                      disabled={isSubmitting}
+                      className="w-full py-3 rounded-2xl bg-[#FCE7EE] text-[#E11D48] font-bold text-sm mt-1"
+                    >
+                      Delete Goal
+                    </button>
+                  )}
                 </form>
               </div>
             )}
