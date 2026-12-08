@@ -35,3 +35,12 @@ test('first-run setup is mounted immediately and shown after core database readi
   assert.match(app, /setDatabaseReady\(true\);[\s\S]*cleanupOrphanedTimetableImages/);
   assert.match(onboarding, /if \(!ready\) return;/);
 });
+
+
+test('Android back-button exit behavior follows live Settings changes', () => {
+  assert.match(app, /dayflow:exit-confirmation-changed/);
+  assert.match(app, /hasLiveExitPreferenceUpdate/);
+  assert.match(app, /removeEventListener\('dayflow:exit-confirmation-changed'/);
+  assert.match(settings, /dispatchEvent\(new CustomEvent\('dayflow:exit-confirmation-changed'/);
+  assert.match(settings, /savePreference\('confirm_before_exit', String\(enabled\)\)/);
+});
