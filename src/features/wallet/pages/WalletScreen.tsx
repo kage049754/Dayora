@@ -14,8 +14,6 @@ import { EXPENSE_CATEGORIES, calculateCategorySpending } from '@/features/wallet
 
 const BUDGET_CATEGORIES: BudgetCategory[] = ['Overall', ...EXPENSE_CATEGORIES.map((category) => category.value)];
 
-const CATEGORY_COLORS: Record<string, string> = Object.fromEntries(EXPENSE_CATEGORIES.map((category) => [category.value, category.color]));
-
 const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = Object.fromEntries(EXPENSE_CATEGORIES.map((category) => [category.value, { bg: `${category.color}22`, text: category.color }]));
 
 export default function WalletScreen() {
