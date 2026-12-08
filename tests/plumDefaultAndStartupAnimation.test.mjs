@@ -23,3 +23,11 @@ test('app launch has a short entrance animation and honors reduced motion', () =
   assert.match(styles, /\.app-startup-enter\s*\{[^}]*animation: appStartupEnter 360ms/s);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.app-startup-enter\s*\{\s*animation: none;/);
 });
+
+test('profile name is blank by default and legacy sample names are not shown', () => {
+  assert.match(store, /profileName: '',/);
+  assert.match(store, /profileNamePreference\?\.value === 'Benju Guzman' \|\| profileNamePreference\?\.value === 'Guzman Benjo' \? ''/);
+  assert.match(onboarding, /useState\(profileName\)/);
+  const profile = read('../src/features/profile/pages/ProfileScreen.tsx');
+  assert.match(profile, /profileName \|\| 'Name not set'/);
+});

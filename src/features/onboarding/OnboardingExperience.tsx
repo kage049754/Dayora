@@ -22,7 +22,7 @@ export default function OnboardingExperience() {
     try { return localStorage.getItem(STORAGE_KEY) !== 'complete'; } catch { return false; }
   });
   const [step, setStep] = useState(0);
-  const [name, setName] = useState(profileName === 'Benju Guzman' ? '' : profileName);
+  const [name, setName] = useState(profileName);
   const [accent, setAccent] = useState('#7854A8');
   const [permissionBusy, setPermissionBusy] = useState(false);
   const [notificationStatus, setNotificationStatus] = useState<'unknown' | 'granted' | 'denied'>('unknown');

@@ -91,7 +91,7 @@ export default function ProfileScreen() {
             </form>
           ) : (
             <div className="flex items-center gap-2">
-              <h1 className="text-[17px] font-extrabold leading-tight text-ink-900">{profileName}</h1>
+              <h1 className="text-[17px] font-extrabold leading-tight text-ink-900">{profileName || 'Name not set'}</h1>
               <button
                 onClick={() => { setNameDraft(profileName); setIsEditingName(true); }}
                 className="rounded-lg p-1.5 text-brand-600 hover:bg-brand-50"

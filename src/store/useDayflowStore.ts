@@ -199,7 +199,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   timetableImages: [],
   activityLog: [],
   theme: { mode: 'light', primaryColor: '#7854A8', fontFamily: 'Plus Jakarta Sans' },
-  profileName: 'Benju Guzman',
+  profileName: '',
   notificationsEnabled: false,
 
   currentScreen: 'home',
@@ -343,7 +343,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
           classSchedule: classItems,
           rotationAnchorDate,
           activityLog: activityItems,
-          profileName: profileNamePreference?.value ?? get().profileName,
+          profileName: profileNamePreference?.value === 'Benju Guzman' || profileNamePreference?.value === 'Guzman Benjo' ? '' : profileNamePreference?.value ?? get().profileName,
           notificationsEnabled: notificationsPreference?.value === 'true',
           totalExpenses,
           totalSavings,
