@@ -915,6 +915,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
 
     try {
       await get().loadFromDatabase();
+      const state = get();
       const cl=state.classSchedule.filter(c=>c.dayOfWeek===dayOfWeek&&(weekType==='every'||c.weekType==='every'||c.weekType===weekType)).map(c=>({id:c.id,title:c.title,startTime:c.startTime,endTime:c.endTime,kind:'class' as const}));
       const ev=state.scheduleEvents.filter(e=>{const d=new Date(Number(e.date.slice(0,4)),Number(e.date.slice(5,7))-1,Number(e.date.slice(8,10)));return d.getDay()===dayOfWeek&&classMatchesRotationWeek(weekType,getRotationWeekType(d,state.rotationAnchorDate));}).map(e=>({id:e.id,title:e.title,startTime:e.time,endTime:e.endTime,kind:'event' as const}));
       const conflict=findScheduleConflict({startTime,endTime},[...cl,...ev]);
