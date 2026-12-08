@@ -29,7 +29,13 @@ export default function WalletScreen() {
   const [allowanceFrequency, setAllowanceFrequency] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
   const [allowanceLoaded, setAllowanceLoaded] = useState(false);
   const [savingAllowance, setSavingAllowance] = useState(false);
-  const [now] = useState(() => new Date());
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const refreshPeriod = () => setNow(new Date());
+    const timer = window.setInterval(refreshPeriod, 60_000);
+    window.addEventListener('focus', refreshPeriod);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', refreshPeriod); };
+  }, []);
   const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
   const [selectedRange, setSelectedRange] = useState(() => walletPeriod === 'This Month' ? monthKey(now) : walletPeriod);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -72,6 +78,7 @@ export default function WalletScreen() {
   }), [now]);
   const filteredExpenses = expenses.filter((expense) => {
     const date = new Date(`${expense.date}T00:00:00`);
+    if (selectedRange === 'Today') return date.toDateString() === now.toDateString();
     if (selectedRange.startsWith('month:')) return monthKey(date) === selectedRange.slice(6);
     if (/^\d{4}-\d{2}$/.test(selectedRange)) return monthKey(date) === selectedRange;
     if (selectedRange === 'This Week') {
@@ -99,9 +106,12 @@ export default function WalletScreen() {
   const changeRange = (value: string) => {
     setSelectedRange(value);
     setSelectedCategory(null);
-    if (value === 'This Week' || value === 'All Time') setWalletPeriod(value);
-    else setWalletPeriod('This Month');
+    setWalletPeriod(value === 'This Week' || value === 'All Time' ? value : 'This Month');
   };
+  const selectExpensePeriod = (period: 'day' | 'week' | 'month') => {
+    changeRange(period === 'day' ? 'Today' : period === 'week' ? 'This Week' : monthKey(now));
+  };
+  const activeExpensePeriod = selectedRange === 'Today' ? 'day' : selectedRange === 'This Week' ? 'week' : 'month';
   const spentForBudgetCategory = (category: BudgetCategory) => calculateBudgetSpent(expenses, budgetMonth, category);
   const allowanceWindow = (() => {
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -160,7 +170,7 @@ export default function WalletScreen() {
   };
 
   const exportReport = async () => {
-    const period = selectedRange === 'This Week' || selectedRange === 'All Time' ? selectedRange : budgetMonth;
+    const period = selectedRange === 'Today' || selectedRange === 'This Week' || selectedRange === 'All Time' ? selectedRange : budgetMonth;
     const csv = buildSpendingReportCsv({
       period, budgetMonth,
       expenses: filteredExpenses.map((expense) => ({ date: expense.date, title: expense.title, category: expense.category, amountCentavos: expense.amountCentavos })),
@@ -211,16 +221,18 @@ export default function WalletScreen() {
           <span className="sr-only">Filter wallet period</span>
           <select value={selectedRange} onChange={(event) => changeRange(event.target.value)} className="max-w-[105px] appearance-none bg-transparent text-brand-600 outline-none" aria-label="Filter wallet period">
             {monthOptions.map((month) => <option key={month.value} value={month.value}>{month.label}</option>)}
-            <option value="This Week">This Week</option><option value="All Time">All Time</option>
+            <option value="Today">Today</option><option value="This Week">This Week</option><option value="All Time">All Time</option>
           </select>
           <svg className="w-3 h-3 pointer-events-none" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd"/></svg>
         </label>
       </header>
 
       <section className="wallet-summary-card relative overflow-hidden rounded-[20px] border border-white/20 p-4 mb-4 text-white ">
-        <div className="relative z-[1] flex items-start justify-between border-b border-white/20 pb-3 mb-3">
-          <div><div className="text-[11px] font-medium text-white/75">Total Expenses</div><div className="text-[23px] leading-tight font-extrabold tracking-tight text-white tabular-nums mt-1">{formatPesoFromCentavos(total, true)}</div></div>
-          {total > 0 && <span className="px-2.5 py-1 rounded-lg bg-white/20 text-white/90 text-[9px] font-semibold">Tap category</span>}
+        <div className="relative z-[1] flex items-start justify-between gap-2 border-b border-white/20 pb-3 mb-3">
+          <div className="min-w-0"><div className="text-[11px] font-medium text-white/75">Total Expenses</div><div className="text-[23px] leading-tight font-extrabold tracking-tight text-white tabular-nums mt-1">{formatPesoFromCentavos(total, true)}</div></div>
+          <div className="flex shrink-0 items-center gap-1 rounded-xl bg-white/15 p-1" role="group" aria-label="Expense graph period">
+            {(['day', 'week', 'month'] as const).map((period) => <button key={period} type="button" onClick={() => selectExpensePeriod(period)} aria-pressed={activeExpensePeriod === period} className={`rounded-lg px-2 py-1.5 text-[9px] font-bold transition-colors ${activeExpensePeriod === period ? 'bg-white text-brand-700 shadow-sm' : 'text-white/85 hover:bg-white/10'}`}>{period === 'day' ? 'Daily' : period === 'week' ? 'Week' : 'Month'}</button>)}
+          </div>
         </div>
         <div className="relative z-[1] flex items-center justify-between px-1 py-0.5">
           <div className="relative w-[96px] h-[96px] sm:w-[116px] sm:h-[116px] shrink-0 flex items-center justify-center">
