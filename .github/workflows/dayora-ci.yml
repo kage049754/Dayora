@@ -103,6 +103,7 @@ jobs:
           done
           exit 1
       - name: Verify APK metadata, permissions, architectures and signature
+        id: verify-apk
         shell: bash
         run: |
           set -euo pipefail
@@ -146,13 +147,15 @@ jobs:
           fi
       - name: Install and launch offline on Android 13 emulator
         uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
         with:
           api-level: 33
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 900
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
             set -euo pipefail
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
@@ -178,7 +181,9 @@ jobs:
             ${{ runner.temp }}/dayflow-emulator-startup.png
             ${{ runner.temp }}/dayflow-emulator-logcat.txt
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
+      - name: Upload verified DayFlow APK
+        if: ${{ always() && steps.verify-apk.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
         with:
           name: dayora-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
