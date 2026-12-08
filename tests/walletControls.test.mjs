@@ -43,11 +43,11 @@ test('allowance and total expenses share one Money Overview card', () => {
 });
 
 
-test('wallet keeps expense and savings actions out of the content area', () => {
+test('wallet exposes savings goal creation while keeping expense creation in the global add action', () => {
   assert.doesNotMatch(wallet, /onClick=\{\(\) => openModal\('expense'\)\}/);
-  assert.doesNotMatch(wallet, /onClick=\{\(\) => openModal\('savings'\)\}/);
-  assert.doesNotMatch(wallet, />Expense<\/span>/);
-  assert.doesNotMatch(wallet, />Save<\/span>/);
+  assert.match(wallet, /onClick=\{\(\) => openModal\('savings'\)\}/);
+  assert.match(wallet, /aria-label="Add savings goal"/);
+  assert.match(wallet, />Add Goal<\/button>/);
   assert.match(wallet, /Savings goals/);
   assert.match(wallet, /Transactions/);
 });
