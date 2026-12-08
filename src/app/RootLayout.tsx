@@ -17,20 +17,18 @@ export default function RootLayout() {
   return (
     <div className="app-viewport-height flex min-h-0 w-full flex-col overflow-hidden bg-[#F8F7FC]">
       {showApplicationHeader && (
-        <ApplicationHeader
-          centerBranding={false}
-          onAddNew={() => {
-            if (location.pathname === '/wallet') openModal('expense');
-            else if (location.pathname === '/tasks') openModal('task');
-            else if (location.pathname === '/schedule') openModal('event');
-            else openModal('menu');
-          }}
-        />
+        <ApplicationHeader centerBranding={false} />
       )}
       <main className="relative flex min-h-0 w-full max-w-none flex-1 flex-col">
         <Outlet />
       </main>
       <BottomNavigation
+        onAddNew={() => {
+          if (location.pathname === '/wallet') openModal('expense');
+          else if (location.pathname === '/tasks') openModal('task');
+          else if (location.pathname === '/schedule') openModal('event');
+          else openModal('menu');
+        }}
         onTabChange={(tab) => {
           const pathMap: Record<string, string> = {
             home: '/',

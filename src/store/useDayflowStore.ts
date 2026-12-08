@@ -370,15 +370,16 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
 
   // Expenses
   addExpense: async (title, amountPesos, category, date) => {
-    if (!title.trim() || !validateAmount(amountPesos) || !['Food & Drinks', 'Transport', 'Others'].includes(category) || !date) {
+    if (!validateAmount(amountPesos) || !['Food & Drinks', 'Transport', 'Others'].includes(category) || !date) {
       get().showToast('Unable to save expense. Check your information and try again.');
       return false;
     }
     const amountCentavos = Math.round(amountPesos * 100);
+    const expenseTitle = title.trim() || category;
     try {
       await get().loadFromDatabase();
       const created = await createExpense({
-        title: title.trim(),
+        title: expenseTitle,
         amount: amountCentavos,
         category,
         date,
@@ -395,11 +396,11 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         expenses: [expense, ...state.expenses],
         totalExpenses: state.totalExpenses + amountCentavos,
         activityLog: [
-          makeLogEntry('expense', `Logged expense: ${title.trim()}`, formatActivityAmount(amountPesos)),
+          makeLogEntry('expense', `Logged expense: ${expenseTitle}`, formatActivityAmount(amountPesos)),
           ...state.activityLog,
         ].slice(0, 50),
       }));
-      await get().logActivity('expense', `Logged expense: ${title.trim()}`, `₱${amountPesos.toLocaleString('en-PH')}`);
+      await get().logActivity('expense', `Logged expense: ${expenseTitle}`, `₱${amountPesos.toLocaleString('en-PH')}`);
       get().showToast('Expense saved successfully');
       return true;
     } catch (error) {
@@ -419,8 +420,10 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
     }
     try {
       await get().loadFromDatabase();
+      const nextCategory = updates.category ?? existing.category;
+      const nextTitle = updates.title === undefined ? existing.title : updates.title.trim() || nextCategory;
       const updated = await updateExpense(id, {
-        title: updates.title,
+        title: nextTitle,
         amount: updates.amountCentavos,
         category: updates.category,
         date: updates.date,
@@ -429,15 +432,15 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
       const newAmount = updates.amountCentavos ?? existing.amountCentavos;
       set((state) => ({
         expenses: state.expenses.map((e) =>
-          e.id === id ? { ...e, ...updates, amountCentavos: newAmount } : e
+          e.id === id ? { ...e, ...updates, title: nextTitle, amountCentavos: newAmount } : e
         ),
         totalExpenses: state.totalExpenses - existing.amountCentavos + newAmount,
         activityLog: [
-          makeLogEntry('expense', `Updated expense: ${updates.title ?? existing.title}`, 'Expense modified'),
+          makeLogEntry('expense', `Updated expense: ${nextTitle}`, 'Expense modified'),
           ...state.activityLog,
         ].slice(0, 50),
       }));
-      await get().logActivity('expense', `Updated expense: ${updates.title ?? existing.title}`, 'Expense modified');
+      await get().logActivity('expense', `Updated expense: ${nextTitle}`, 'Expense modified');
       get().showToast('Expense updated successfully');
       return true;
     } catch (error) {

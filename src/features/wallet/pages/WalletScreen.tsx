@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PiggyBank, Target, Edit, Trash2, PlusCircle } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
@@ -43,6 +43,8 @@ export default function WalletScreen() {
   const monthKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
   const [selectedRange, setSelectedRange] = useState(() => walletPeriod === 'This Month' ? monthKey(now) : walletPeriod);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [expensePeriodMenuOpen, setExpensePeriodMenuOpen] = useState(false);
+  const expensePeriodMenuRef = useRef<HTMLDivElement | null>(null);
   const [savedBudgets, setSavedBudgets] = useState<PeriodBudget[]>([]);
   const [budgetInputs, setBudgetInputs] = useState<Record<string, string>>({});
   const [savingBudget, setSavingBudget] = useState<string | null>(null);
@@ -83,6 +85,22 @@ export default function WalletScreen() {
     });
     return () => { active = false; };
   }, [budgetPeriod, budgetPeriodKey, showToast]);
+
+  useEffect(() => {
+    if (!expensePeriodMenuOpen) return;
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!expensePeriodMenuRef.current?.contains(event.target as Node)) setExpensePeriodMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpensePeriodMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', closeOnOutsideClick);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsideClick);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [expensePeriodMenuOpen]);
 
   const monthOptions = useMemo(() => Array.from({ length: 13 }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -244,8 +262,35 @@ export default function WalletScreen() {
       <section className="wallet-summary-card relative overflow-hidden rounded-[20px] border border-white/20 p-4 mb-4 text-white ">
         <div className="relative z-[1] flex items-start justify-between gap-2 border-b border-white/20 pb-3 mb-3">
           <div className="min-w-0"><div className="text-[11px] font-medium text-white/75">Total Expenses</div><div className="text-[23px] leading-tight font-extrabold tracking-tight text-white tabular-nums mt-1">{formatPesoFromCentavos(total, true)}</div></div>
-          <div className="flex shrink-0 items-center gap-1 rounded-xl bg-white/15 p-1" role="group" aria-label="Expense graph period">
-            {(['day', 'week', 'month'] as const).map((period) => <button key={period} type="button" onClick={() => selectExpensePeriod(period)} aria-pressed={activeExpensePeriod === period} className={`rounded-lg px-2 py-1.5 text-[9px] font-bold transition-colors ${activeExpensePeriod === period ? 'bg-white text-brand-700 shadow-sm' : 'text-white/85 hover:bg-white/10'}`}>{period === 'day' ? 'Daily' : period === 'week' ? 'Week' : 'Month'}</button>)}
+          <div ref={expensePeriodMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setExpensePeriodMenuOpen((open) => !open)}
+              aria-haspopup="menu"
+              aria-expanded={expensePeriodMenuOpen}
+              aria-label="Choose expense period"
+              className="flex min-h-9 items-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 text-[10px] font-extrabold text-white shadow-sm hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            >
+              {activeExpensePeriod === 'day' ? 'Day' : activeExpensePeriod === 'week' ? 'Week' : 'Month'}
+              <svg className={`h-3 w-3 transition-transform ${expensePeriodMenuOpen ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd"/></svg>
+            </button>
+            {expensePeriodMenuOpen && (
+              <div role="menu" aria-label="Expense period options" className="absolute right-0 top-full z-30 mt-2 w-32 overflow-hidden rounded-xl border border-[#E9E4F2] bg-white p-1.5 text-ink-900 shadow-[0_12px_32px_rgba(20,17,34,0.24)]">
+                {(['day', 'week', 'month'] as const).map((period) => (
+                  <button
+                    key={period}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={activeExpensePeriod === period}
+                    onClick={() => { selectExpensePeriod(period); setExpensePeriodMenuOpen(false); }}
+                    className={`flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-left text-[12px] font-bold transition-colors ${activeExpensePeriod === period ? 'bg-[#F0EAF8] text-brand-700' : 'text-[#40384B] hover:bg-[#F7F4FA]'}`}
+                  >
+                    {period === 'day' ? 'Day' : period === 'week' ? 'Week' : 'Month'}
+                    {activeExpensePeriod === period && <span aria-hidden="true" className="text-brand-700">✓</span>}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
         <div className="relative z-[1] flex items-center justify-between px-1 py-0.5">
@@ -358,14 +403,14 @@ export default function WalletScreen() {
         {filteredExpenses.length === 0 ? (
           <div className="bg-white rounded-[20px] border border-[#ECE8FA] p-6 text-center">
             <div className="w-12 h-12 rounded-full bg-[var(--app-soft-surface)] flex items-center justify-center mx-auto mb-3"><svg className="w-6 h-6 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 11h6m-3-6v6M12 3a9 9 0 100 18 9 9 0 000-18z" /></svg></div>
-            <h3 className="text-[15px] font-bold text-ink-900">No expenses yet</h3><p className="text-[13px] text-ink-500 mt-1">Tap the + button in the header to record your first expense.</p>
+            <h3 className="text-[15px] font-bold text-ink-900">No expenses yet</h3><p className="text-[13px] text-ink-500 mt-1">Use the + button above the bottom navigation to record your first expense.</p>
           </div>
         ) : (
           <div className="bg-white rounded-[18px] border border-[#ECE8FA] shadow-card divide-y divide-[#F0EDF8] px-3.5 py-1">
             {filteredExpenses.map((expense) => {
               const icon = CATEGORY_ICONS[expense.category] ?? CATEGORY_ICONS.Others;
               return <div key={expense.id} className="flex items-center justify-between gap-2 py-2.5">
-                <div className="flex-1 min-w-0"><div className="text-[11px] font-semibold text-ink-900 truncate">{expense.title}</div><div className="flex items-center gap-1.5 mt-1 min-w-0"><span className="rounded-md px-1.5 py-0.5 text-[8px] font-semibold whitespace-nowrap" style={{ backgroundColor: icon.bg, color: icon.text }}>{expense.category}</span><span className="text-[9px] text-ink-500 truncate">{formatExpenseDate(expense.date, expense.createdAt)}</span></div></div>
+                <div className="flex-1 min-w-0"><div className="text-[11px] font-semibold text-ink-900 truncate">{expense.title || expense.category}</div><div className="flex items-center gap-1.5 mt-1 min-w-0"><span className="rounded-md px-1.5 py-0.5 text-[8px] font-semibold whitespace-nowrap" style={{ backgroundColor: icon.bg, color: icon.text }}>{expense.category}</span><span className="text-[9px] text-ink-500 truncate">{formatExpenseDate(expense.date, expense.createdAt)}</span></div></div>
                 <div className="flex items-center gap-1 shrink-0"><span className="text-[10px] font-bold text-ink-900 tabular-nums mr-1">{formatPesoFromCentavos(expense.amountCentavos, true)}</span>
                   <button onClick={() => openModal('expense', expense.id, 'expense')} className="p-1.5 text-ink-400 hover:text-brand-600 rounded-lg" aria-label={`Edit ${expense.title}`}><svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                   <button onClick={() => handleDelete(expense.id)} className="p-1.5 text-ink-400 hover:text-rose-600 rounded-lg" aria-label={`Delete ${expense.title}`}><svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></button>

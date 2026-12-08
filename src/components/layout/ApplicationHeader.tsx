@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, Wallet, PiggyBank, ListTodo, CalendarDays, BookOpen, Plus, Settings2 } from 'lucide-react';
+import { Search, X, Wallet, PiggyBank, ListTodo, CalendarDays, BookOpen, Settings2 } from 'lucide-react';
 import appLogo from '@/assets/logo/appLogo.png';
 import { useDayflowStore } from '@/store/useDayflowStore';
 
 interface ApplicationHeaderProps {
   centerBranding?: boolean;
-  onAddNew?: () => void;
 }
 
 type SearchResult = {
@@ -78,15 +77,6 @@ export function ApplicationHeader({ centerBranding = false, onAddNew }: Applicat
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            aria-label="Add a new record"
-            title="Add new"
-            onClick={onAddNew}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-white shadow-sm transition-transform active:scale-95 hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
-          >
-            <Plus size={19} aria-hidden="true" />
-          </button>
           <button
             type="button"
             aria-label="Search DayFlow"

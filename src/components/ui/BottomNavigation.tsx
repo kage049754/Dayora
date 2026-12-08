@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { CalendarDays, Home, ListTodo, Wallet } from 'lucide-react';
+import { CalendarDays, Home, ListTodo, Plus, Wallet } from 'lucide-react';
 import { getPreference } from '@/database/repositories/preferenceRepository';
 
 type Tab = 'home' | 'wallet' | 'tasks' | 'schedule';
 
 interface BottomNavigationProps {
   onTabChange: (tab: Tab) => void;
+  onAddNew: () => void;
 }
 
 const tabs: { id: Tab; label: string; icon: typeof Home; matches: (path: string) => boolean }[] = [
@@ -24,7 +25,7 @@ function normalizeOrder(value: unknown): Tab[] {
   return [...new Set(valid), ...DEFAULT_ORDER.filter((item) => !valid.includes(item))];
 }
 
-export function BottomNavigation({ onTabChange }: BottomNavigationProps) {
+export function BottomNavigation({ onTabChange, onAddNew }: BottomNavigationProps) {
   const location = useLocation();
   const [order, setOrder] = useState<Tab[]>(DEFAULT_ORDER);
   const [hidden, setHidden] = useState<Tab[]>([]);
@@ -67,6 +68,17 @@ export function BottomNavigation({ onTabChange }: BottomNavigationProps) {
     : visibleTabs;
 
   return (
+    <>
+    <button
+      type="button"
+      onClick={onAddNew}
+      aria-label="Add a new record"
+      title="Add new"
+      className="fixed left-4 z-[65] flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white shadow-[0_8px_22px_rgba(55,36,91,0.28)] transition-transform active:scale-95 hover:bg-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+      style={{ bottom: 'calc(70px + env(safe-area-inset-bottom) + 12px)' }}
+    >
+      <Plus size={22} strokeWidth={2.5} aria-hidden="true" />
+    </button>
     <nav aria-label="Primary navigation" className="fixed inset-x-0 bottom-0 z-[60] w-full select-none border-t border-[var(--app-border)] bg-[var(--surface-background)] pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(19,48,32,0.06)]">
       <div className="mx-auto grid h-[70px] w-full max-w-xl items-center px-1.5" style={{ gridTemplateColumns: `repeat(${renderedTabs.length}, minmax(0, 1fr))` }}>
         {renderedTabs.map((id) => {
@@ -88,5 +100,6 @@ export function BottomNavigation({ onTabChange }: BottomNavigationProps) {
         })}
       </div>
     </nav>
+    </>
   );
 }

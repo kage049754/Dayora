@@ -269,7 +269,7 @@ export default function CenteredModal() {
                     const amount = Number((form.elements.namedItem('amount') as HTMLInputElement).value);
                     const category = (form.elements.namedItem('category') as HTMLSelectElement).value as 'Food & Drinks' | 'Transport' | 'Others';
                     const date = (form.elements.namedItem('date') as HTMLInputElement).value || todayDateValue;
-                    if (!title.trim() || !validateAmount(amount) || !date) {
+                    if (!validateAmount(amount) || !date) {
                       showToast('Unable to save expense. Check your information and try again.');
                       return;
                     }
@@ -281,7 +281,7 @@ export default function CenteredModal() {
                   className="space-y-3"
                 >
                   <div>
-                    <label className="block text-xs font-semibold text-ink-700 mb-1">Expense Title</label>
+                    <label className="block text-xs font-semibold text-ink-700 mb-1">Expense Title <span className="font-normal text-ink-400">(optional)</span></label>
                     <input
                       name="title"
                       type="text"
