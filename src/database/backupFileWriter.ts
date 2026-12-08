@@ -1,18 +1,20 @@
+import type { Directory } from '@capacitor/filesystem';
+
 export interface BackupFileStat {
   size: number;
 }
 
-export interface BackupFileWriter<TDirectory extends string> {
-  writeFile(options: { path: string; data: string; directory: TDirectory; recursive: true }): Promise<{ uri?: string }>;
-  stat(options: { path: string; directory: TDirectory }): Promise<BackupFileStat>;
+export interface BackupFileWriter {
+  writeFile(options: { path: string; data: string; directory: Directory; recursive: true }): Promise<{ uri?: string }>;
+  stat(options: { path: string; directory: Directory }): Promise<BackupFileStat>;
 }
 
-/** Writes a complete JSON backup and verifies the persisted byte count. */
-export async function writeAndVerifyBackupFile<TDirectory extends string>(options: {
-  writer: BackupFileWriter<TDirectory>;
+/** Writes a complete JSON backup and verifies the persisted UTF-8 byte count. */
+export async function writeAndVerifyBackupFile(options: {
+  writer: BackupFileWriter;
   path: string;
   data: string;
-  directory: TDirectory;
+  directory: Directory;
 }): Promise<string> {
   const { writer, path, data, directory } = options;
   const saved = await writer.writeFile({ path, data, directory, recursive: true });
