@@ -51,8 +51,8 @@ export default function ScheduleScreen() {
   }, [loadFromDatabase]);
 
   const [today, setToday] = useState(() => new Date());
-  const [gridStartHour, setGridStartHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-start'); const saved = raw === null ? 7 : Number(raw); return Number.isInteger(saved) && saved >= 0 && saved <= 22 ? saved : 7; });
-  const [gridEndHour, setGridEndHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-end'); const saved = raw === null ? 19 : Number(raw); return Number.isInteger(saved) && saved > gridStartHour && saved <= 24 ? saved : Math.min(24, gridStartHour + 12); });
+  const [gridStartHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-start'); const saved = raw === null ? 7 : Number(raw); return Number.isInteger(saved) && saved >= 0 && saved <= 22 ? saved : 7; });
+  const [gridEndHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-end'); const saved = raw === null ? 19 : Number(raw); return Number.isInteger(saved) && saved > gridStartHour && saved <= 24 ? saved : Math.min(24, gridStartHour + 12); });
   const weeklyGridScrollRef = useRef<HTMLDivElement>(null);
   const visibleStartHour = gridStartHour;
   const visibleEndHour = Math.max(gridStartHour + 1, gridEndHour);

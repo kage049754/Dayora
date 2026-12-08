@@ -395,7 +395,7 @@ export default function SettingsScreen() {
         <div className="grid grid-cols-2 gap-3">
           <label className="min-w-0 text-[10px] font-semibold text-ink-700">Start
             <select aria-label="Weekly grid start hour" value={gridStartHour} onChange={(event) => updateGridStartHour(Number(event.target.value))} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--app-border)] bg-[var(--surface-background)] px-3 text-[12px] text-ink-900">
-              {Array.from({ length: 24 }, (_, hour) => hour).filter((hour) => hour < gridEndHour).map((hour) => <option key={hour} value={hour}>{hour === 0 ? '12:00 AM' : hour < 12 ? hour + ':00 AM' : hour === 12 ? '12:00 PM' : (hour - 12) + ':00 PM'}</option>)}
+              {Array.from({ length: 24 }, (_, hour) => hour).filter((hour) => hour <= 22 && hour < gridEndHour).map((hour) => <option key={hour} value={hour}>{hour === 0 ? '12:00 AM' : hour < 12 ? hour + ':00 AM' : hour === 12 ? '12:00 PM' : (hour - 12) + ':00 PM'}</option>)}
             </select>
           </label>
           <label className="min-w-0 text-[10px] font-semibold text-ink-700">End
