@@ -198,7 +198,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   rotationAnchorDate: getDefaultRotationAnchorDate(),
   timetableImages: [],
   activityLog: [],
-  theme: { mode: 'light', primaryColor: '#1B6B50', fontFamily: 'Plus Jakarta Sans' },
+  theme: { mode: 'light', primaryColor: '#7854A8', fontFamily: 'Plus Jakarta Sans' },
   profileName: 'Benju Guzman',
   notificationsEnabled: false,
 
