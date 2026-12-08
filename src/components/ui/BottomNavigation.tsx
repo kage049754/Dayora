@@ -29,6 +29,32 @@ export function BottomNavigation({ onTabChange, onAddNew }: BottomNavigationProp
   const location = useLocation();
   const [order, setOrder] = useState<Tab[]>(DEFAULT_ORDER);
   const [hidden, setHidden] = useState<Tab[]>([]);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+
+  useEffect(() => {
+    const checkKeyboard = () => {
+      const active = document.activeElement;
+      const isTextEntry = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || (active instanceof HTMLElement && active.isContentEditable);
+      const viewport = window.visualViewport;
+      const heightDifference = viewport ? window.innerHeight - viewport.height : 0;
+      setKeyboardOpen(Boolean(isTextEntry && heightDifference > 120));
+    };
+    const viewport = window.visualViewport;
+    const handleFocusOut = () => window.setTimeout(checkKeyboard, 80);
+    window.addEventListener('resize', checkKeyboard);
+    window.addEventListener('focusin', checkKeyboard);
+    window.addEventListener('focusout', handleFocusOut);
+    viewport?.addEventListener('resize', checkKeyboard);
+    viewport?.addEventListener('scroll', checkKeyboard);
+    checkKeyboard();
+    return () => {
+      window.removeEventListener('resize', checkKeyboard);
+      window.removeEventListener('focusin', checkKeyboard);
+      window.removeEventListener('focusout', handleFocusOut);
+      viewport?.removeEventListener('resize', checkKeyboard);
+      viewport?.removeEventListener('scroll', checkKeyboard);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +110,8 @@ export function BottomNavigation({ onTabChange, onAddNew }: BottomNavigationProp
       </button>
     );
   };
+
+  if (keyboardOpen) return null;
 
   return (
     <nav aria-label="Primary navigation" className="fixed inset-x-0 bottom-0 z-[60] w-full select-none border-t border-[var(--app-border)] bg-[var(--surface-background)] pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(19,48,32,0.06)]">
