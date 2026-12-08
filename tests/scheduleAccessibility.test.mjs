@@ -19,4 +19,5 @@ test('agenda date strip and weekly grid expose dates and item context', () => {
   assert.match(schedule, /day\.full === todayStr \? 'Today' : day\.full < todayStr \? 'Passed'/);
   assert.match(schedule, /day\.full < todayStr \? 'opacity-45'/);
   assert.match(schedule, /aria-label=\{\x60Open \$\{item\.kind\} \$\{item\.title\}, \$\{day\.full\}/);
+  assert.match(schedule, /loadFromDatabase\(true\)/);
 });
