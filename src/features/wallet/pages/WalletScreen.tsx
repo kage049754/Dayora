@@ -27,7 +27,7 @@ const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = {
 
 export default function WalletScreen() {
   const navigate = useNavigate();
-  const { expenses, savingsGoals, totalSavings, walletPeriod, setWalletPeriod, deleteExpense, deleteSavingsGoal, openModal, showToast, theme } = useDayflowStore();
+  const { expenses, savingsGoals, totalSavings, walletPeriod, setWalletPeriod, deleteExpense, deleteSavingsGoal, openModal, showToast } = useDayflowStore();
   const [allowanceAmount, setAllowanceAmount] = useState('');
   const [allowanceFrequency, setAllowanceFrequency] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
   const [allowanceLoaded, setAllowanceLoaded] = useState(false);
@@ -334,9 +334,8 @@ export default function WalletScreen() {
       </section>
 
       <section className="mb-5 rounded-[20px] border border-[var(--app-border)] bg-[var(--surface-background)] p-4 shadow-card">
-        <div className="mb-3 flex items-center justify-between gap-2"><div><h2 className="text-[13px] font-bold text-[var(--app-text)]">Savings goals</h2><p className="mt-0.5 text-[10px] text-[var(--app-muted)]">Track targets and update saved amounts.</p></div><span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700">{formatPesoFromCentavos(totalSavings, true)} saved</span></div>
+        <div className="mb-3 flex items-center justify-between gap-2"><div className="min-w-0"><h2 className="text-[13px] font-bold text-[var(--app-text)]">Savings goals</h2><p className="mt-0.5 text-[10px] text-[var(--app-muted)]">Track targets and update saved amounts.</p><span className="mt-1 inline-block text-[10px] font-bold text-brand-700">{formatPesoFromCentavos(totalSavings, true)} saved</span></div><button type="button" onClick={() => openModal('savings')} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 text-[11px] font-bold text-brand-700"><PlusCircle className="h-4 w-4"/>Add savings</button></div>
         {savingsGoals.length === 0 ? <div className="rounded-[14px] bg-[var(--app-soft-surface)] p-4 text-center"><PiggyBank className="mx-auto mb-2 h-7 w-7 text-brand-600"/><p className="text-[12px] font-bold text-[var(--app-text)]">No savings goals yet</p><p className="mt-1 text-[10px] text-[var(--app-muted)]">Create a goal and track your progress here.</p></div> : <div className="space-y-2.5">{savingsGoals.map((goal) => { const pct = Math.min(100, Math.round(goal.currentCentavos / goal.targetCentavos * 100)); return <div key={goal.id} className="rounded-[14px] bg-[var(--app-soft-surface)] p-3"><div className="flex items-center gap-2"><Target className="h-4 w-4 shrink-0 text-brand-600"/><span className="min-w-0 flex-1 truncate text-[12px] font-bold text-[var(--app-text)]">{goal.title}</span><button type="button" onClick={() => openModal('savings', goal.id, 'savings')} aria-label={`Edit ${goal.title}`} className="rounded-lg p-1.5 text-[var(--app-muted)] hover:text-brand-600"><Edit className="h-3.5 w-3.5"/></button><button type="button" onClick={async () => { if (window.confirm(`Delete the savings goal "${goal.title}"?`)) await deleteSavingsGoal(goal.id); }} aria-label={`Delete ${goal.title}`} className="rounded-lg p-1.5 text-rose-600"><Trash2 className="h-3.5 w-3.5"/></button></div><div className="mt-2 flex items-center justify-between text-[10px]"><span className="font-semibold text-[var(--app-text)]">{formatPesoFromCentavos(goal.currentCentavos)} / {formatPesoFromCentavos(goal.targetCentavos)}</span><span className="font-bold text-brand-700">{pct}%</span></div><div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--app-border)]"><div className="h-full rounded-full bg-brand-600" style={{width:`${pct}%`}}/></div></div>; })}</div>}
-        <button type="button" onClick={() => openModal('savings')} className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-[12px] bg-brand-600 text-[11px] font-bold text-white"><PlusCircle className="h-4 w-4"/>Create savings goal</button>
       </section>
 
       <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
@@ -398,7 +397,7 @@ export default function WalletScreen() {
         <button type="button" onClick={() => void exportReport()} className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1.5 text-[10px] font-bold text-brand-700">Export CSV</button>
       </section>
       <section>
-        <div className="flex items-center justify-between mb-2"><h2 className="text-[13px] font-bold text-ink-900">Transactions</h2><span className="text-[10px] font-medium text-ink-500">{filteredExpenses.length} {filteredExpenses.length === 1 ? 'record' : 'records'}</span></div>
+        <div className="mb-2 flex items-center justify-between gap-2"><div><h2 className="text-[13px] font-bold text-ink-900">Transactions</h2><span className="text-[10px] font-medium text-ink-500">{filteredExpenses.length} {filteredExpenses.length === 1 ? 'record' : 'records'}</span></div><button type="button" onClick={() => openModal('expense')} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-[11px] font-bold text-white"><PlusCircle className="h-4 w-4"/>Add expense</button></div>
         {filteredExpenses.length === 0 ? (
           <div className="bg-white rounded-[20px] border border-[#ECE8FA] p-6 text-center">
             <div className="w-12 h-12 rounded-full bg-[var(--app-soft-surface)] flex items-center justify-center mx-auto mb-3"><svg className="w-6 h-6 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M9 11h6m-3-6v6M12 3a9 9 0 100 18 9 9 0 000-18z" /></svg></div>
@@ -420,16 +419,6 @@ export default function WalletScreen() {
         )}
       </section>
 
-      <div className="sticky bottom-0 z-20 -mx-3 mt-4 grid grid-cols-2 gap-3 border-t border-[var(--app-border)] bg-[var(--app-background)]/95 px-3 py-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-sm">
-        <button type="button" onClick={() => openModal('expense')} style={{ backgroundColor: theme.primaryColor, color: '#FFFFFF', transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease' }} className="flex min-h-[58px] items-center justify-center gap-3 rounded-full px-4 text-[15px] font-bold shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-          <span aria-hidden="true" className="text-[32px] font-light leading-none">+</span>
-          <span>Expense</span>
-        </button>
-        <button type="button" onClick={() => openModal('savings')} style={{ borderColor: theme.primaryColor, color: theme.primaryColor, backgroundColor: 'transparent', transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease' }} className="flex min-h-[58px] items-center justify-center gap-3 rounded-full border-2 px-4 text-[15px] font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-          <PiggyBank className="h-7 w-7" aria-hidden="true"/>
-          <span>Save</span>
-        </button>
-      </div>
     </div>
   );
 }
