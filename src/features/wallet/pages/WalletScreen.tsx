@@ -75,7 +75,7 @@ export default function WalletScreen() {
     return () => { active = false; };
   }, [budgetPeriod, budgetPeriodKey, showToast]);
 
-  const monthOptions = useMemo(() => Array.from({ length: 13 }, (_, i) => {
+  const monthOptions = useMemo(() => Array.from({ length: 2 }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth() + i, 1);
     return { value: monthKey(date), label: date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) };
   }), [now]);
@@ -93,6 +93,7 @@ export default function WalletScreen() {
   }).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
   const total = filteredExpenses.reduce((sum, expense) => sum + expense.amountCentavos, 0);
   const categories = calculateCategorySpending(filteredExpenses);
+  const visibleCategories = categories.filter((category) => category.amount > 0);
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
@@ -255,7 +256,7 @@ export default function WalletScreen() {
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span className="text-[9px] text-white/75">{selectedCategory ?? 'Total'}</span><span className="text-[11px] font-bold text-white tabular-nums">{formatPesoFromCentavos(selectedCategory ? categories.find((item) => item.label === selectedCategory)?.amount ?? 0 : total, true)}</span>{selectedCategory && <span className="text-[9px] font-semibold text-white/75">{categories.find((item) => item.label === selectedCategory)?.percentage ?? 0}%</span>}</div>
           </div>
           <div className="space-y-3 pr-1">
-            {categories.map((category) => <button type="button" key={category.label} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} className={`flex items-center gap-2 text-left rounded-md ${selectedCategory === category.label ? 'bg-white/15' : ''}`}><span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: category.color }}/><span className="flex items-center justify-between gap-2 sm:gap-3 min-w-0 w-[128px]"><span className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight truncate">{category.label}</span><span className="text-[10px] sm:text-[11px] font-bold text-white tabular-nums">{category.percentage}%</span></span></button>)}
+            {visibleCategories.map((category) => <button type="button" key={category.label} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} className={`flex items-center gap-2 text-left rounded-md ${selectedCategory === category.label ? 'bg-white/15' : ''}`}><span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: category.color }}/><span className="flex items-center justify-between gap-2 sm:gap-3 min-w-0 w-[128px]"><span className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight truncate">{category.label}</span><span className="text-[10px] sm:text-[11px] font-bold text-white tabular-nums">{category.percentage}%</span></span></button>)}
           </div>
         </div>
       <div className="relative z-[1] mt-4 rounded-[16px] border border-white/70 bg-white p-3 shadow-sm">
