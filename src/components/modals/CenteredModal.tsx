@@ -21,6 +21,7 @@ export default function CenteredModal() {
     deleteExpense,
     // Savings
     addSavingsGoal,
+    addSavingsContribution,
     updateSavingsGoal,
     deleteSavingsGoal,
     // Tasks
@@ -160,10 +161,12 @@ export default function CenteredModal() {
                 ? isEditMode
                   ? 'Edit Expense'
                   : 'Add Expense'
-                : modalState === 'savings'
-                  ? isEditMode
-                    ? 'Edit Goal'
-                    : 'Create Savings Goal'
+                : modalState === 'savings-contribution'
+                  ? 'Add to Savings'
+                  : modalState === 'savings'
+                    ? isEditMode
+                      ? 'Edit Goal'
+                      : 'Create Savings Goal'
                   : modalState === 'task'
                     ? isEditMode
                       ? 'Edit Task'
@@ -349,6 +352,51 @@ export default function CenteredModal() {
               </div>
             )}
 
+            {modalState === 'savings-contribution' && editGoal && (
+              <div className="space-y-4">
+                <div className="rounded-2xl bg-[#F4F1FE] p-4">
+                  <div className="text-[12px] font-semibold text-ink-500">{editGoal.title}</div>
+                  <div className="mt-1 text-[21px] font-extrabold text-ink-900 tabular-nums">{formatPesoFromCentavos(editGoal.currentCentavos)} <span className="text-[13px] font-semibold text-ink-500">saved</span></div>
+                  <div className="mt-1 text-[12px] text-ink-600">
+                    {editGoal.currentCentavos >= editGoal.targetCentavos
+                      ? 'Goal reached'
+                      : `${formatPesoFromCentavos(editGoal.targetCentavos - editGoal.currentCentavos)} remaining to reach your goal`}
+                  </div>
+                </div>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const form = e.currentTarget;
+                    const amount = Number((form.elements.namedItem('contribution') as HTMLInputElement).value);
+                    if (!Number.isFinite(amount) || amount <= 0) {
+                      showToast('Enter an amount greater than ₱0.');
+                      return;
+                    }
+                    const didSave = await runSave(() => addSavingsContribution(editGoal.id, amount));
+                    if (didSave) closeModal();
+                  }}
+                  className="space-y-3"
+                >
+                  <div>
+                    <label className="block text-xs font-semibold text-ink-700 mb-1">How much are you adding? (₱)</label>
+                    <input
+                      name="contribution"
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      inputMode="decimal"
+                      autoFocus
+                      placeholder="e.g. 200"
+                      className="w-full px-3.5 py-3 rounded-xl bg-[#F4F1FE] text-[17px] font-bold text-ink-900 outline-none"
+                    />
+                  </div>
+                  <button type="submit" disabled={isSubmitting} className="w-full py-3 rounded-2xl bg-brand-600 text-white font-bold text-sm shadow-hero">
+                    {isSubmitting ? 'Adding…' : 'Add to Savings'}
+                  </button>
+                </form>
+              </div>
+            )}
+
             {modalState === 'savings' && (
               <div className="space-y-3">
                 <form
@@ -410,19 +458,6 @@ export default function CenteredModal() {
                   >
                     {isSubmitting ? 'Saving…' : isEditMode ? 'Save Changes' : 'Create Goal'}
                   </button>
-                  {isEditMode && (
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const deleted = await runSave(() => deleteSavingsGoal(editId!));
-                        if (deleted) closeModal();
-                      }}
-                      disabled={isSubmitting}
-                      className="w-full py-3 rounded-2xl bg-[#FCE7EE] text-[#E11D48] font-bold text-sm mt-1"
-                    >
-                      Delete Goal
-                    </button>
-                  )}
                 </form>
               </div>
             )}
