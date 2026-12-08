@@ -60,6 +60,19 @@ export async function updateGoalCurrentAmount(id: number, amount: number): Promi
   return changes && changes > 0;
 };
 
+export async function addSavingsGoalContribution(id: number, amountCentavos: number): Promise<number | null> {
+  if (!Number.isSafeInteger(amountCentavos) || amountCentavos <= 0) {
+    throw new Error("Savings contribution must be a positive amount in centavos");
+  }
+  const result: any = await executeQuery({
+    query: "UPDATE savings_goals SET current_amount = current_amount + ?, updated_at = datetime('now') WHERE id = ?",
+    params: [amountCentavos, id],
+  });
+  if (!result?.changes || result.changes <= 0) return null;
+  const updated = await getSavingsGoalById(id);
+  return updated?.current_amount ?? null;
+}
+
 export async function deleteSavingsGoal(id: number): Promise<boolean> {
   const result: any = await executeQuery({
     query: "DELETE FROM savings_goals WHERE id = ?",
