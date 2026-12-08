@@ -26,6 +26,7 @@ import { findScheduleConflict } from '@/features/schedule/utils/scheduleConflict
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 import { getTimetableImages } from '@/database/repositories/timetableImageRepository';
 import type { TimetableImage } from '@/database/models';
+import { normalizeExpenseCategory, type ExpenseCategory } from '@/features/wallet/utils/expenseCategories';
 
 export type Tab = 'home' | 'wallet' | 'savings' | 'tasks' | 'schedule' | 'profile';
 export type TaskFilter = 'All' | 'Pending' | 'Completed';
@@ -37,7 +38,7 @@ export interface Expense {
   id: number;
   title: string;
   amountCentavos: number;
-  category: 'Food & Drinks' | 'Transport' | 'Others';
+  category: ExpenseCategory;
   date: string;
   createdAt: string;
 }
@@ -148,7 +149,7 @@ interface DayflowState {
   openModal: (state: ModalState, editId?: number, editType?: 'expense' | 'savings' | 'task' | 'schedule') => void;
   closeModal: () => void;
 
-  addExpense: (title: string, amountPesos: number, category: 'Food & Drinks' | 'Transport' | 'Others', date: string) => Promise<boolean>;
+  addExpense: (title: string, amountPesos: number, category: ExpenseCategory, date: string) => Promise<boolean>;
   updateExpense: (id: number, updates: Partial<Expense>) => Promise<boolean>;
   deleteExpense: (id: number) => Promise<boolean>;
 
@@ -269,7 +270,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
           id: e.id,
           title: e.title,
           amountCentavos: e.amount,
-          category: e.category as 'Food & Drinks' | 'Transport' | 'Others',
+          category: normalizeExpenseCategory(e.category),
           date: e.date,
           createdAt: e.created_at,
         }));
@@ -372,7 +373,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
 
   // Expenses
   addExpense: async (title, amountPesos, category, date) => {
-    if (!validateAmount(amountPesos) || !['Food & Drinks', 'Transport', 'Others'].includes(category) || !date) {
+    if (!validateAmount(amountPesos) || !['Food & Drinks', 'Transport', 'School & Education', 'Bills & Utilities', 'Shopping', 'Health & Personal Care', 'Entertainment', 'Others'].includes(category) || !date) {
       get().showToast('Unable to save expense. Check your information and try again.');
       return false;
     }
@@ -390,7 +391,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         id: created.id,
         title: created.title,
         amountCentavos: created.amount,
-        category: created.category as 'Food & Drinks' | 'Transport' | 'Others',
+        category: normalizeExpenseCategory(created.category),
         date: created.date,
         createdAt: created.created_at,
       };
