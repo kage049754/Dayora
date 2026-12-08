@@ -18,7 +18,6 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Remove seeded profile-name placeholders; preserve real saved names and normalize the legacy placeholder values to blank.
 - [ ] Verify widget placement, resize, launcher appearance, tap-to-open, notification delivery and visual layout on the physical Android device.
 - [x] Add baseline modal focus management, Tab/Shift+Tab trapping, Escape handling and focus restoration; add item-specific accessible names for schedule actions and selected onboarding palette state (CI run #165 passed).
-- [ ] Complete TalkBack review and interaction audit across modals, menus, forms, filters and validation states.
 
 ## Critical
 - [x] Isolate changes on a separate improvement branch.
@@ -47,7 +46,6 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Improve dashboard summaries for today's classes, due tasks, monthly spending and remaining budget. Overall/category budgets and remaining-budget calculations are implemented.
 
 ## Medium
-- [x] Add CSV spending-report export (Android share/download runtime still pending).
 - [x] Add local cross-module search/filtering for tasks, expenses, savings, events and classes.
 - [x] Add automated static accessibility baseline: 44px labelled-control/form targets, visible keyboard/forced-colors focus indicators, icon-only button accessible-name scan, and WCAG AA muted-text contrast regression checks (CI run #246 web job passed).
 - [ ] Complete TalkBack review and physical-device accessibility interaction audit across modals, menus, forms, filters and validation states.

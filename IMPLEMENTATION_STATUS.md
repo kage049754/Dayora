@@ -2,6 +2,12 @@
 
 Last updated: 2026-12-08
 
+## Latest Android backup verification build (2026-12-08)
+- CI run [#256](https://github.com/kage049754/Dayora/actions/runs/48027094846) passed 119 Node tests, 14 Python/SQLite tests, typecheck, lint and production web build.
+- The Android debug APK was built and passed package metadata, permission, ABI and signature verification. Artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/48027094846/artifacts/16152541891), SHA-256 `c71e2841fc513b1bafe8047b8d6927233663d78a814469e462e047e625bfd034`.
+- The Android 13 emulator step now runs `connectedDebugAndroidTest`, including `BackupFileStorageTest` that writes a real MediaStore document under `Documents/DayFlow`, reads it back and verifies its metadata. The combined instrumentation and offline-launch step was still running at this update; no success is claimed yet.
+- Remaining manual gates: physical-device backup/restore and rollback, TalkBack and widget/notification visual checks, force-stop/restart and airplane-mode validation, and owner-provided signing secrets for a production release.
+
 ## Backup coverage regression check (2026-12-08)
 - Added a schema-to-backup coverage test that reads the actual SQLite table declarations and verifies every application table appears in the versioned backup allowlists.
 - Explicitly checks application preferences, activity history, monthly budgets, timetable image metadata, OCR scan history and OCR entries, and verifies that backup export iterates all version-2 tables.
