@@ -2,7 +2,7 @@ export interface Expense {
   id: number;
   title: string;
   amount: number; // stored as centavos (integer)
-  category: "Food & Drinks" | "Transport" | "Others";
+  category: 'Food & Drinks' | 'Transport' | 'School & Education' | 'Bills & Utilities' | 'Shopping' | 'Health & Personal Care' | 'Entertainment' | 'Others';
   date: string; // YYYY-MM-DD
   created_at: string;
   updated_at: string;
