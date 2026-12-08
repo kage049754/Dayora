@@ -46,20 +46,24 @@ export async function getPeriodBudgets(periodType: BudgetPeriodType, periodKey: 
   if (!isValidPeriodKey(periodType, periodKey)) throw new Error('Invalid budget period.');
   const all = await readAllBudgets();
   const saved = all.filter((item) => item.periodType === periodType && item.periodKey === periodKey);
-  if (saved.length) return saved.sort((a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category));
 
-  // Read existing monthly budgets without changing or discarding legacy records.
+  // Merge any older monthly-only records category-by-category so saving one
+  // modern period limit cannot hide the other limits from an older install.
   if (periodType === 'month') {
     const legacy = await getMonthlyBudgets(periodKey);
-    return legacy.map((item) => ({
-      periodType: 'month',
-      periodKey,
-      category: item.category,
-      amount: item.amount,
-      updatedAt: item.updated_at,
-    }));
+    for (const item of legacy) {
+      if (!saved.some((existing) => existing.category === item.category)) {
+        saved.push({
+          periodType: 'month',
+          periodKey,
+          category: item.category,
+          amount: item.amount,
+          updatedAt: item.updated_at,
+        });
+      }
+    }
   }
-  return [];
+  return saved.sort((a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category));
 }
 
 export async function savePeriodBudget(
@@ -72,6 +76,14 @@ export async function savePeriodBudget(
     throw new Error('Enter a valid period and a budget greater than zero.');
   }
   const all = await readAllBudgets();
+  if (periodType === 'month') {
+    const legacy = await getMonthlyBudgets(periodKey);
+    for (const item of legacy) {
+      if (!all.some((existing) => existing.periodType === 'month' && existing.periodKey === periodKey && existing.category === item.category)) {
+        all.push({ periodType: 'month', periodKey, category: item.category, amount: item.amount, updatedAt: item.updated_at });
+      }
+    }
+  }
   const updatedAt = new Date().toISOString();
   const next: PeriodBudget = { periodType, periodKey, category, amount, updatedAt };
   const remaining = all.filter((item) => !(item.periodType === periodType && item.periodKey === periodKey && item.category === category));
