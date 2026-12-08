@@ -473,7 +473,7 @@ export default function ScheduleScreen() {
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[14px] font-extrabold text-[var(--color-text-primary)]">Weekly calendar</h2>
-              <p className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">6:00 AM – 10:00 PM · Scroll horizontally to see all days</p>
+              <p className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">12:00 AM – midnight · Scroll horizontally to see all days</p>
             </div>
             <span className="rounded-full bg-[var(--color-surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--color-text-secondary)]">{orderedWeeklyColumns.reduce((sum, day) => sum + day.items.length + day.tasks.length, 0)} items</span>
           </div>
