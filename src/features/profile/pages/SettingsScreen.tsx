@@ -223,7 +223,6 @@ export default function SettingsScreen() {
           path: `DayFlow/${filename}`,
           data: json,
           directory: Directory.Documents,
-          encoding: 'utf8',
           recursive: true,
         });
         const verified = await Filesystem.stat({
