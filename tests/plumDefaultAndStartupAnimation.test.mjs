@@ -31,3 +31,14 @@ test('profile name is blank by default and legacy sample names are not shown', (
   const profile = read('../src/features/profile/pages/ProfileScreen.tsx');
   assert.match(profile, /profileName \|\| 'Name not set'/);
 });
+
+test('first-run setup completion is persisted in SQLite and is not reopened by module navigation', () => {
+  assert.match(onboarding, /getPreference\('onboarding_completed'\)/);
+  assert.match(onboarding, /savePreference\('onboarding_completed', 'true'\)/);
+  assert.match(onboarding, /saved\?\.value === 'true'/);
+  assert.match(onboarding, /if \(!setupChecked \|\| !visible\) return null/);
+  assert.match(onboarding, /hasExistingUserData/);
+  assert.match(onboarding, /await finish\(\)/);
+  assert.match(app, /<OnboardingExperience \/>/);
+  assert.doesNotMatch(onboarding, /useState\(\(\) => \{\s*try \{ return localStorage\.getItem\(STORAGE_KEY\)/);
+});
