@@ -15,7 +15,7 @@
   --app-background: #F8F7FC;
   --surface-background: #FFFFFF;
   --app-text: #191627;
-  --app-muted: #7B768F;
+  --app-muted: #746A83;
   --app-border: #ECE8FA;
   --app-soft-surface: #F4F1FE;
   --app-soft-border: #EAE4FC;
@@ -33,13 +33,13 @@
 
   --color-ink-900: #191627;
   --color-ink-700: #3C3752;
-  --color-ink-500: #7B768F;
-  --color-ink-400: #9E99B0;
+  --color-ink-500: #746A83;
+  --color-ink-400: #746A83;
 
   --color-border-subtle: #ECE8FA;
   --color-surface-card: #FFFFFF;
   --color-text-primary: #191627;
-  --color-text-secondary: #7B768F;
+  --color-text-secondary: #746A83;
   --color-surface-soft: #F4F1FE;
   --color-primary: #6D42EF;
 
