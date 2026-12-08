@@ -94,7 +94,7 @@ export default function ProfileScreen() {
           </div>
           <div className="overflow-hidden rounded-[22px] border border-[var(--app-border)] bg-[var(--surface-background)] shadow-card divide-y divide-[var(--app-border)]">
             {menuItems.map((item) => (
-              <button key={item.label} type="button" onClick={item.action} className="flex min-h-[76px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--app-soft-surface)]">
+              <button key={item.label} type="button" aria-label={item.label} onClick={item.action} className="flex min-h-[76px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--app-soft-surface)]">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-brand-50 text-brand-700">{item.icon}</span>
                 <span className="min-w-0 flex-1"><span className="block text-[13px] font-bold text-ink-900">{item.label}</span><span className="mt-1 block text-[10px] text-ink-500">{item.detail}</span></span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-ink-400" />
