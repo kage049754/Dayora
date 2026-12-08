@@ -17,7 +17,7 @@ test('account landing shows exactly the four primary destinations', () => {
 test('profile supports selecting and persisting a gallery photo', () => {
   assert.match(profile, /type="file" accept="image\/\*"/);
   assert.match(profile, /photoInput\.current\?\.click\(\)/);
-  assert.match(profile, /savePreference\('profile_photo_data_url', compressed\)/);
+  assert.match(profile, /savePreference\('profile_photo_data_url', cropped\)/);
   assert.match(profile, /getPreference\('profile_photo_data_url'\)/);
   assert.match(profile, /Choose a profile picture from your phone gallery/);
 });
