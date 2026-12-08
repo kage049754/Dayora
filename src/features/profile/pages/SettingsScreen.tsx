@@ -6,6 +6,7 @@ import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, 
 import { BenjuAvatar } from '@/components/ui/BrandAssets';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup } from '@/database/backupService';
+import { writeAndVerifyBackupFile } from '@/database/backupFileWriter';
 import { requestLocalNotificationPermission, sendTestNotification } from '@/features/notifications/services/localNotificationService';
 import { syncDayoraWidget } from '@/features/widget/services/widgetService';
 import { clearActivityLog, pruneActivityLog } from '@/database/repositories/activityLogRepository';
@@ -219,20 +220,13 @@ export default function SettingsScreen() {
       if (Capacitor.isNativePlatform()) {
         // A WebView download anchor does not reliably create a user-visible file
         // on Android. Write the backup through the native Filesystem plugin.
-        const saved = await Filesystem.writeFile({
+        const savedPath = await writeAndVerifyBackupFile({
+          writer: Filesystem,
           path: `DayFlow/${filename}`,
           data: json,
           directory: Directory.Documents,
-          recursive: true,
         });
-        const verified = await Filesystem.stat({
-          path: `DayFlow/${filename}`,
-          directory: Directory.Documents,
-        });
-        if (!saved.uri || Number(verified.size) < json.length) {
-          throw new Error('The backup file could not be verified in Documents/DayFlow.');
-        }
-        showToast(`Backup file saved: Documents/DayFlow/${filename}. Use Restore data to select it.`);
+        showToast(`Backup file saved: Documents/${savedPath}. Use Restore data to select it.`);
       } else {
         const blob = new Blob([json], { type: 'application/json' });
         const file = new File([blob], filename, { type: 'application/json' });
