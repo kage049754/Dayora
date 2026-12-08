@@ -38,18 +38,18 @@ test('allowance and total expenses share one Money Overview card', () => {
 });
 
 
-test('wallet provides separate Expense and Save actions like the reference design', () => {
-  assert.match(wallet, /onClick=\{\(\) => openModal\('expense'\)\}/);
-  assert.match(wallet, /onClick=\{\(\) => openModal\('savings'\)\}/);
-  assert.match(wallet, />Expense<\/span>/);
-  assert.match(wallet, />Save<\/span>/);
-  assert.match(wallet, /<PiggyBank className="h-7 w-7"/);
+test('wallet keeps expense and savings actions out of the content area', () => {
+  assert.doesNotMatch(wallet, /onClick=\{\(\) => openModal\('expense'\)\}/);
+  assert.doesNotMatch(wallet, /onClick=\{\(\) => openModal\('savings'\)\}/);
+  assert.doesNotMatch(wallet, />Expense<\/span>/);
+  assert.doesNotMatch(wallet, />Save<\/span>/);
+  assert.match(wallet, /Savings goals/);
+  assert.match(wallet, /Transactions/);
 });
 
-
-test('wallet Expense and Save buttons adapt to the selected accent color', () => {
-  assert.match(wallet, /showToast, theme \} = useDayflowStore\(\)/);
-  assert.match(wallet, /backgroundColor: theme\.primaryColor/);
-  assert.match(wallet, /borderColor: theme\.primaryColor, color: theme\.primaryColor/);
-  assert.match(wallet, /transition: 'background-color 180ms ease, border-color 180ms ease, color 180ms ease'/);
+test('global add action is centered between the second and third navigation tabs', () => {
+  assert.match(navigation, /grid-cols-5/);
+  assert.match(navigation, /renderedTabs\.slice\(0, 2\)\.map\(renderTab\)/);
+  assert.match(navigation, /renderedTabs\.slice\(2\)\.map\(renderTab\)/);
+  assert.match(navigation, /-mt-5[^\n]*h-\[48px\][^\n]*w-\[48px\]/);
 });
