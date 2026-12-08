@@ -67,14 +67,22 @@ export default function OnboardingExperience() {
     };
     void checkFirstRun();
     return () => { active = false; };
-  }, [profileName, expenses, savingsGoals, tasks, scheduleEvents, classSchedule]);
+  }, []);
   const [name, setName] = useState(profileName);
   const [accent, setAccent] = useState('#7854A8');
   const [permissionBusy, setPermissionBusy] = useState(false);
   const [notificationStatus, setNotificationStatus] = useState<'unknown' | 'granted' | 'denied'>('unknown');
   const [saving, setSaving] = useState(false);
 
-  if (!setupChecked || !visible) return null;
+  if (!setupChecked) return (
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[var(--app-background)]" role="status" aria-label="Preparing DayFlow">
+      <div className="flex flex-col items-center gap-3 rounded-2xl px-6 py-5 text-center">
+        <BookOpen className="h-8 w-8 text-brand-600" />
+        <p className="text-sm font-semibold text-[var(--app-text)]">Preparing DayFlow…</p>
+      </div>
+    </div>
+  );
+  if (!visible) return null;
 
   const finish = async () => {
     try {
