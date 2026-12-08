@@ -25,6 +25,17 @@ allprojects {
         maven { url 'https://maven-central-eu.storage-download.googleapis.com/maven2/' }
         mavenCentral()
     }
+
+    // Cordova plugins can request legacy Kotlin JDK7/JDK8 stdlib versions.
+    // Align every Android module with the Kotlin Gradle plugin to prevent
+    // duplicate classes when Gradle builds the instrumentation test graph.
+    configurations.configureEach {
+        resolutionStrategy.force(
+            'org.jetbrains.kotlin:kotlin-stdlib:2.2.20',
+            'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.20',
+            'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.20'
+        )
+    }
 }
 
 task clean(type: Delete) {
