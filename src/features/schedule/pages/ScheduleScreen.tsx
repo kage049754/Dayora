@@ -498,16 +498,17 @@ export default function ScheduleScreen() {
                   </div>
                 ))}
               </div>
+              <div ref={weeklyGridScrollRef} className="max-h-[58vh] overflow-y-auto overscroll-y-contain">
               <div className="grid grid-cols-[44px_repeat(7,minmax(88px,1fr))] gap-px">
-                <div className="relative" style={{ height: TIME_GRID_HEIGHT }}>
-                  {Array.from({ length: TIME_GRID_END_HOUR - TIME_GRID_START_HOUR }, (_, index) => TIME_GRID_START_HOUR + index).map((hour) => (
-                    <span key={hour} className="absolute right-1 -translate-y-1/2 text-[9px] font-medium tabular-nums text-[var(--color-text-secondary)]" style={{ top: (hour - TIME_GRID_START_HOUR) * TIME_GRID_HOUR_HEIGHT }}>{formatCalendarTime(`${String(hour).padStart(2, '0')}:00`).replace(':00', '')}</span>
+                <div className="relative" style={{ height: gridHeight }}>
+                  {Array.from({ length: visibleEndHour - visibleStartHour }, (_, index) => visibleStartHour + index).map((hour) => (
+                    <span key={hour} className="absolute right-1 -translate-y-1/2 text-[9px] font-medium tabular-nums text-[var(--color-text-secondary)]" style={{ top: (hour - visibleStartHour) * TIME_GRID_HOUR_HEIGHT }}>{formatCalendarTime(`${String(hour).padStart(2, '0')}:00`).replace(':00', '')}</span>
                   ))}
                 </div>
                 {orderedWeeklyColumns.map((day) => (
-                  <div key={day.full + '-grid'} className={`relative border-l border-[var(--color-border-subtle)] ${day.full < todayStr ? 'opacity-45' : ''}`} style={{ height: TIME_GRID_HEIGHT, backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 51px, var(--color-border-subtle) 51px, var(--color-border-subtle) 52px)' }}>
+                  <div key={day.full + '-grid'} className={`relative border-l border-[var(--color-border-subtle)] ${day.full < todayStr ? 'opacity-45' : ''}`} style={{ height: gridHeight, backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 51px, var(--color-border-subtle) 51px, var(--color-border-subtle) 52px)' }}>
                     {day.items.map((item) => {
-                      const position = getTimeGridPosition(item.startTime, item.endTime);
+                      const position = getTimeGridPosition(item.startTime, item.endTime, visibleStartHour, visibleEndHour);
                       if (!position) return null;
                       const color = item.kind === 'class' ? 'border-[#B8D5C0] bg-[#EAF3EC] text-[#285A36]' : item.kind === 'event' ? 'border-[#D7C8F6] bg-[#F0EAFE] text-[#5B3D9A]' : 'border-[#EBD4A8] bg-[#FFF4DF] text-[#805500]';
                       return (
@@ -518,8 +519,15 @@ export default function ScheduleScreen() {
                         </button>
                       );
                     })}
+                    {day.full === todayStr && currentMinuteOfDay >= visibleStartHour * 60 && currentMinuteOfDay <= visibleEndHour * 60 && (
+                      <div aria-label="Current time" className="pointer-events-none absolute left-0 right-0 z-20 flex items-center" style={{ top: currentTimeGridTop }}>
+                        <span className="absolute -left-1 h-2 w-2 rounded-full bg-[#E5484D]" />
+                        <span className="h-[2px] w-full bg-[#E5484D]" />
+                      </div>
+                    )}
                   </div>
                 ))}
+              </div>
               </div>
             </div>
           </div>
