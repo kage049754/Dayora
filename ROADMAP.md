@@ -7,6 +7,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Expose Home, Schedule, Tasks and a unified Wallet module in primary navigation; add shared create, global search and Settings actions.
 - [x] Add the Dayora app mark in SVG, Android adaptive launcher resources and browser favicon.
 - [x] Add first-launch onboarding with app/offline explanation, optional local display-name profile setup (blank by default), appearance choice and optional contextual permission guidance.
+- [x] Persist first-run setup completion in SQLite so the setup is shown only once; migrate the prior local-storage completion flag and suppress onboarding for existing profiles/data.
 - [x] Make Home schedule-first and combine classes, events and due tasks in the selected seven-day agenda; keep Add Class available on occupied weekdays.
 - [x] Add a native Android home-screen widget showing the next class or today's class/task counts, monthly spend and budget remainder, and savings progress.
 - [x] Refresh the widget after planner state changes and monthly budget edits; make tapping it open Dayora.
