@@ -46,7 +46,6 @@ export default function CenteredModal() {
   const modalOpenerRef = useRef<HTMLElement | null>(null);
   const modalWasOpenRef = useRef(false);
   const isSubmittingRef = useRef(false);
-  isSubmittingRef.current = isSubmitting;
   const [todayDateValue] = useState(getLocalDateInputValue);
   const submitLock = useRef(false);
   const runSave = async (operation: () => Promise<boolean>) => {
@@ -60,6 +59,10 @@ export default function CenteredModal() {
       setIsSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    isSubmittingRef.current = isSubmitting;
+  }, [isSubmitting]);
 
   useEffect(() => {
     if (modalState !== 'closed') {
