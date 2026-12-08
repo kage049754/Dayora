@@ -88,8 +88,16 @@ const App: React.FC = () => {
     if (!Capacitor.isNativePlatform()) return;
     let active = true;
     let exitConfirmationEnabled = true;
+    let hasLiveExitPreferenceUpdate = false;
+    const handleExitPreferenceChange = (event: Event) => {
+      const enabled = (event as CustomEvent<{ enabled?: boolean }>).detail?.enabled;
+      if (typeof enabled !== 'boolean') return;
+      hasLiveExitPreferenceUpdate = true;
+      exitConfirmationEnabled = enabled;
+    };
+    window.addEventListener('dayflow:exit-confirmation-changed', handleExitPreferenceChange);
     void getPreference('confirm_before_exit').then((preference) => {
-      exitConfirmationEnabled = preference?.value !== 'false';
+      if (!hasLiveExitPreferenceUpdate) exitConfirmationEnabled = preference?.value !== 'false';
     }).catch((error) => console.warn('Could not load exit confirmation preference:', error));
     const listener = CapacitorApp.addListener('backButton', ({ canGoBack }) => {
       if (!active) return;
@@ -110,6 +118,7 @@ const App: React.FC = () => {
     });
     return () => {
       active = false;
+      window.removeEventListener('dayflow:exit-confirmation-changed', handleExitPreferenceChange);
       void listener.then((handle) => handle.remove());
     };
   }, []);
