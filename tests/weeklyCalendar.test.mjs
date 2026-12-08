@@ -14,14 +14,14 @@ test('positions a timed item at the correct hour and duration', () => {
 
 test('shows early morning classes in the full-day grid', () => {
   assert.deepEqual(getTimeGridPosition('05:30', '07:00'), {
-    top: 286, height: 52, startLabel: '5:30 AM', endLabel: '6:30 AM',
+    top: 286, height: 78, startLabel: '5:30 AM', endLabel: '7:00 AM',
   });
 });
 
 test('clips items only when they extend past midnight', () => {
   const item = getTimeGridPosition('21:00', '23:00');
   assert.equal(item?.top, 1092);
-  assert.equal(item?.height, 52);
+  assert.equal(item?.height, 104);
   assert.equal(item?.endLabel, '11:00 PM');
 });
 
