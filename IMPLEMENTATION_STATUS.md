@@ -2,6 +2,11 @@
 
 Last updated: 2026-12-08
 
+## Backup coverage regression check (2026-12-08)
+- Added a schema-to-backup coverage test that reads the actual SQLite table declarations and verifies every application table appears in the versioned backup allowlists.
+- Explicitly checks application preferences, activity history, monthly budgets, timetable image metadata, OCR scan history and OCR entries, and verifies that backup export iterates all version-2 tables.
+- CI run [#253](https://github.com/kage049754/Dayora/actions/runs/48026205887) web job passed 118 Node tests, 14 Python/SQLite tests, TypeScript typecheck, lint and production web build. Android APK assembly and emulator smoke verification were still running at the time of this update.
+
 ## Accessibility baseline and Android backup export hardening (2026-12-08)
 - Light-theme secondary and tertiary text colors were changed to `#746A83`, which measures at least 4.66:1 against the app background `#F7F4FB` and 5.08:1 against white cards. Dark-theme muted text remains `#BBAFC9` against `#191323` (8.70:1).
 - Added automated contrast-ratio regression tests, plus a source scan for icon-only buttons without accessible names. Existing 44px labelled-control/form targets, keyboard focus outlines, forced-colors focus fallback and modal focus trapping remain covered.

@@ -28,6 +28,7 @@ This roadmap applies to the independent Dayora repository. Upstream Dayflow is n
 - [x] Save Android 10+ backups into the shared `Documents/DayFlow` folder through MediaStore so the Android file picker can access the exported JSON; use an app-specific Documents fallback on Android 9 and earlier.
 - [ ] Verify backup export/restore on a physical Android device, including cancellation, large files and restore rollback.
 - [x] Add malformed-backup validation tests and migration/constraint tests.
+- [x] Add a regression check that the backup allowlists cover every application SQLite table, including preferences, activity history, budgets and timetable/OCR media (CI run #253 web job passed).
 - [x] Add deterministic failure-injection tests for media staging and atomic SQL batch commit/rollback orchestration; CI run #126 passed.
 - [x] Add SQLite/filesystem integration tests using the actual app table DDL, a temporary database and media directory; verify rollback, staged-file cleanup, commit, old-media cleanup and persistence after reopen (CI run #176 passed).
 - [ ] Add device-backed end-to-end restore/rollback tests using the real Capacitor Filesystem plugin and Android SQLite bridge.
