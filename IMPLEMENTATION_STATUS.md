@@ -2,6 +2,13 @@
 
 Last updated: 2026-12-08
 
+## Android backup file visibility (2026-12-08)
+- Added a native Capacitor `BackupFile` plugin. Android 10+ now writes completed JSON backups to the shared `Documents/DayFlow` directory using MediaStore, publishes the file only after all UTF-8 bytes are written, and verifies the stored file size before reporting success.
+- Android 9 and earlier use the app-specific Documents directory as a compatibility fallback. Backup filenames include a timestamp to avoid same-day collisions.
+- The existing Restore data action opens the Android JSON file picker; public Documents exports are accessible to that picker. No account, cloud service or broad storage permission is required.
+- Added source-level regression checks for native plugin registration, MediaStore destination, write/publish ordering, byte-size verification, partial-file cleanup and Settings integration.
+- Implementation commit: `679bae4af6ba6f8208442475e85796ea5c081008a`. CI verification is pending; emulator UI testing of the actual Backup and Restore actions and physical-device testing remain outstanding.
+
 ## Plum theme, startup animation and empty profile-name correction (2026-12-08)
 - Changed the default theme and reset-theme fallback to the original Plum accent (#7854A8); onboarding starts with Plum and app surface/accent tokens follow the Plum palette.
 - Added a brief 360 ms app-entry fade/rise animation with a reduced-motion override.
