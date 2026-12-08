@@ -12,7 +12,7 @@ function tableKeys(name) {
   const end = validation.indexOf('} as const;', start);
   assert.ok(end > start, 'Backup table allowlist ' + name + ' must be closed');
   const body = validation.slice(start, end);
-  return [...body.matchAll(/^\\s*([A-Za-z_][A-Za-z0-9_]*):/gm)].map((entry) => entry[1]);
+  return [...body.matchAll(/^\s*([A-Za-z_][A-Za-z0-9_]*):/gm)].map((entry) => entry[1]);
 }
 
 test('backup allowlists cover every application SQLite table', () => {
