@@ -494,9 +494,22 @@ export default function ScheduleScreen() {
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[14px] font-extrabold text-[var(--color-text-primary)]">Weekly calendar</h2>
-              <p className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">12:00 AM – midnight · Scroll horizontally to see all days</p>
+              <p className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">{formatCalendarTime(`${String(visibleStartHour).padStart(2, '0')}:00`)} – {visibleEndHour === 24 ? '12:00 AM' : formatCalendarTime(`${String(visibleEndHour).padStart(2, '0')}:00`)} · Scroll to see other days and hours</p>
             </div>
             <span className="rounded-full bg-[var(--color-surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--color-text-secondary)]">{orderedWeeklyColumns.reduce((sum, day) => sum + day.items.length + day.tasks.length, 0)} items</span>
+          </div>
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-[var(--color-text-secondary)]">
+            <label className="flex items-center gap-1.5">From
+              <select aria-label="Weekly grid start hour" value={gridStartHour} disabled={showFullDay} onChange={(event) => { const next = Number(event.target.value); setGridStartHour(next); if (gridEndHour <= next) setGridEndHour(Math.min(24, next + 1)); }} className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-soft)] px-2 py-1.5 text-[var(--color-text-primary)]">
+                {Array.from({ length: 24 }, (_, hour) => hour).filter((hour) => hour < gridEndHour).map((hour) => <option key={hour} value={hour}>{formatCalendarTime(`${String(hour).padStart(2, '0')}:00`)}</option>)}
+              </select>
+            </label>
+            <label className="flex items-center gap-1.5">To
+              <select aria-label="Weekly grid end hour" value={gridEndHour} disabled={showFullDay} onChange={(event) => setGridEndHour(Number(event.target.value))} className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-soft)] px-2 py-1.5 text-[var(--color-text-primary)]">
+                {Array.from({ length: 24 - gridStartHour }, (_, index) => gridStartHour + index + 1).map((hour) => <option key={hour} value={hour}>{hour === 24 ? '12:00 AM' : formatCalendarTime(`${String(hour).padStart(2, '0')}:00`)}</option>)}
+              </select>
+            </label>
+            <label className="ml-auto flex items-center gap-1.5"><input type="checkbox" checked={showFullDay} onChange={(event) => setShowFullDay(event.target.checked)} className="accent-[var(--color-primary)]" /> Full day</label>
           </div>
           <div className="overflow-x-auto overscroll-x-contain">
             <div className="min-w-[720px]">
