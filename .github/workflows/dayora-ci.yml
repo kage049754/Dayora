@@ -144,6 +144,40 @@ jobs:
             echo "Exact-alarm permission must not be included for inexact reminders."
             exit 1
           fi
+      - name: Install and launch offline on Android 13 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -camera-front none
+          script: |
+            set -euo pipefail
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell svc wifi disable
+            adb shell svc data disable
+            adb shell am force-stop com.dayflow.app
+            adb shell monkey -p com.dayflow.app -c android.intent.category.LAUNCHER 1
+            sleep 12
+            if ! adb shell pidof com.dayflow.app >/dev/null; then
+              adb logcat -d -t 5000 > "$RUNNER_TEMP/dayflow-emulator-logcat.txt"
+              cat "$RUNNER_TEMP/dayflow-emulator-logcat.txt"
+              exit 1
+            fi
+            adb shell screencap -p /sdcard/dayflow-startup.png
+            adb pull /sdcard/dayflow-startup.png "$RUNNER_TEMP/dayflow-emulator-startup.png"
+            adb logcat -d -t 5000 > "$RUNNER_TEMP/dayflow-emulator-logcat.txt"
+      - name: Upload Android emulator smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dayflow-android-13-emulator-smoke
+          path: |
+            ${{ runner.temp }}/dayflow-emulator-startup.png
+            ${{ runner.temp }}/dayflow-emulator-logcat.txt
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: dayora-debug-apk
