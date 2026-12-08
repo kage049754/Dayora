@@ -55,3 +55,22 @@ test('global add action is centered between the second and third navigation tabs
   assert.match(navigation, /renderedTabs\.slice\(2\)\.map\(renderTab\)/);
   assert.match(navigation, /-mt-5[^\n]*h-\[48px\][^\n]*w-\[48px\]/);
 });
+
+const savings = readFileSync(new URL('../src/features/savings/pages/SavingsScreen.tsx', import.meta.url), 'utf8');
+const savingsRepository = readFileSync(new URL('../src/database/repositories/savingsGoalRepository.ts', import.meta.url), 'utf8');
+
+test('savings goals open an add-contribution flow when tapped and show remaining progress', () => {
+  assert.match(savings, /onClick=\{\(\) => openModal\('savings-contribution', goal\.id, 'savings'\)\}/);
+  assert.match(savings, /Tap to add savings/);
+  assert.match(savings, /left to save/);
+  assert.match(savings, /openModal\('savings', goal\.id, 'savings'\)/);
+  assert.doesNotMatch(savings, /Trash2|Delete goal|deleteSavingsGoal/);
+});
+
+test('savings contributions are added to the stored balance instead of replacing it', () => {
+  assert.match(modal, /name="contribution"/);
+  assert.match(modal, /addSavingsContribution\(editGoal\.id, amount\)/);
+  assert.doesNotMatch(modal, /Delete Goal/);
+  assert.match(store, /addSavingsGoalContribution\(id, amountCentavos\)/);
+  assert.match(savingsRepository, /current_amount = current_amount \+ \?/);
+});
