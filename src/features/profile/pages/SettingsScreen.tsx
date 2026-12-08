@@ -9,6 +9,9 @@ import { syncDayoraWidget } from '@/features/widget/services/widgetService';
 import { clearActivityLog, pruneActivityLog } from '@/database/repositories/activityLogRepository';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 
+type NavigationTab = 'home' | 'schedule' | 'tasks' | 'wallet';
+const DEFAULT_NAVIGATION_ORDER: NavigationTab[] = ['home', 'schedule', 'tasks', 'wallet'];
+
 export default function SettingsScreen() {
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -18,9 +21,7 @@ export default function SettingsScreen() {
   const [widgetBusy, setWidgetBusy] = useState(false);
   const [activityRetention, setActivityRetention] = useState('500');
   const [activityBusy, setActivityBusy] = useState(false);
-  type NavigationTab = 'home' | 'schedule' | 'tasks' | 'wallet';
-  const defaultNavigationOrder: NavigationTab[] = ['home', 'schedule', 'tasks', 'wallet'];
-  const [navigationOrder, setNavigationOrder] = useState<NavigationTab[]>(defaultNavigationOrder);
+  const [navigationOrder, setNavigationOrder] = useState<NavigationTab[]>(DEFAULT_NAVIGATION_ORDER);
   const [hiddenNavigationTabs, setHiddenNavigationTabs] = useState<NavigationTab[]>([]);
   const [navigationBusy, setNavigationBusy] = useState(false);
   const theme = useDayflowStore((state) => state.theme);
@@ -54,8 +55,8 @@ export default function SettingsScreen() {
         try {
           const parsed: unknown = JSON.parse(orderPreference.value);
           if (Array.isArray(parsed)) {
-            const valid = parsed.filter((item): item is NavigationTab => defaultNavigationOrder.includes(item as NavigationTab));
-            setNavigationOrder([...new Set(valid), ...defaultNavigationOrder.filter((item) => !valid.includes(item))]);
+            const valid = parsed.filter((item): item is NavigationTab => DEFAULT_NAVIGATION_ORDER.includes(item as NavigationTab));
+            setNavigationOrder([...new Set(valid), ...DEFAULT_NAVIGATION_ORDER.filter((item) => !valid.includes(item))]);
           }
         } catch { /* Keep the default order when stored preferences are invalid. */ }
       }
@@ -108,14 +109,14 @@ export default function SettingsScreen() {
     const nextHidden = hiddenNavigationTabs.includes(tab)
       ? hiddenNavigationTabs.filter((item) => item !== tab)
       : [...hiddenNavigationTabs, tab];
-    if (defaultNavigationOrder.length - nextHidden.length < 2) {
+    if (DEFAULT_NAVIGATION_ORDER.length - nextHidden.length < 2) {
       showToast('Keep at least two navigation tabs visible.');
       return;
     }
     void saveNavigationPreferences(navigationOrder, nextHidden);
   };
 
-  const resetNavigation = () => void saveNavigationPreferences(defaultNavigationOrder, []);
+  const resetNavigation = () => void saveNavigationPreferences(DEFAULT_NAVIGATION_ORDER, []);
 
   const updateActivityRetention = async (value: string) => {
     if (![100, 250, 500, 1000].includes(Number(value))) return;
