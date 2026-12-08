@@ -3,15 +3,18 @@
 This roadmap applies to the independent Dayora repository. Upstream Dayflow is not modified. See IMPLEMENTATION_STATUS.md for verification evidence and remaining runtime-test boundaries.
 
 ## UI, notification and widget overhaul
-- [x] Establish the forest-green / warm-paper design system, shared cards and surfaces, responsive spacing, light/dark mode surfaces, focus styles, tap feedback and reduced-motion behavior.
+- [x] Establish the shared design system, cards and surfaces, responsive spacing, light/dark mode surfaces, focus styles, tap feedback and reduced-motion behavior; current default accent is original Plum (#7854A8).
 - [x] Expose Home, Schedule, Tasks and a unified Wallet module in primary navigation; add shared create, global search and Settings actions.
 - [x] Add the Dayora app mark in SVG, Android adaptive launcher resources and browser favicon.
-- [x] Add first-launch onboarding with app/offline explanation, local display-name profile setup, appearance choice and optional contextual permission guidance.
+- [x] Add first-launch onboarding with app/offline explanation, optional local display-name profile setup (blank by default), appearance choice and optional contextual permission guidance.
 - [x] Make Home schedule-first and combine classes, events and due tasks in the selected seven-day agenda; keep Add Class available on occupied weekdays.
 - [x] Add a native Android home-screen widget showing the next class or today's class/task counts, monthly spend and budget remainder, and savings progress.
 - [x] Refresh the widget after planner state changes and monthly budget edits; make tapping it open Dayora.
 - [x] Add a test reminder action to Settings; retain local task, event and class notifications and reboot rescheduling.
 - [x] Finish module-level theme polish: dynamic Wallet category colors, schedule timeline accents, timetable/OCR Dayora wording and consistent themed empty states.
+- [x] Set Plum (#7854A8) as the default and reset-theme accent; apply Plum to onboarding and app surfaces.
+- [x] Add a brief startup entrance animation with a reduced-motion override.
+- [x] Remove seeded profile-name placeholders; preserve real saved names and normalize the legacy placeholder values to blank.
 - [ ] Verify widget placement, resize, launcher appearance, tap-to-open, notification delivery and visual layout on the physical Android device.
 - [x] Add baseline modal focus management, Tab/Shift+Tab trapping, Escape handling and focus restoration; add item-specific accessible names for schedule actions and selected onboarding palette state (CI run #165 passed).
 - [ ] Complete TalkBack review and interaction audit across modals, menus, forms, filters and validation states.
