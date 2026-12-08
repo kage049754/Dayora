@@ -1,6 +1,16 @@
 # Implementation Status
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
+
+## Plum theme, startup animation and empty profile-name correction (2026-12-08)
+- Changed the default theme and reset-theme fallback to the original Plum accent (#7854A8); onboarding starts with Plum and app surface/accent tokens follow the Plum palette.
+- Added a brief 360 ms app-entry fade/rise animation with a reduced-motion override.
+- Removed the seeded “Benju Guzman” profile name. New installs start with an empty display name; the profile screen shows “Name not set” until the user enters one.
+- Legacy exact placeholder values “Benju Guzman” and “Guzman Benjo” are normalized to empty during preference loading; other saved names are preserved.
+- Added regression coverage. CI run [#197](https://github.com/kage049754/Dayora/actions/runs/48001997081), commit `ddbb53fb49fbe8d701b69c5de031c8f08d9d0dc8`, passed 91 Node tests, 14 Python/SQLite tests, typecheck, lint, production build, Android debug APK build, APK metadata/permission/ABI/signature verification and artifact upload.
+- Verified APK metadata: package `com.dayflow.app`, versionCode 9/versionName 1.0.8, Android label and launcher activity label `DayFlow`, adaptive launcher icon resource present, all four ABIs included, APK v2 signature valid.
+- APK artifact: [dayora-debug-apk](https://github.com/kage049754/Dayora/actions/runs/48001997081/artifacts/16142766037), artifact ID 16142766037, archive SHA-256 `8d1fd5310889d83f8b406aadbf63f2b39babb03a6c15cd88e7a578a6cd7b0076`, size 37,615,945 bytes.
+- This is a CI debug APK, not a production-signed release. No physical-device install/runtime test has been performed; widget, notifications, actual launch animation, profile migration on-device and TalkBack still require device verification.
 
 ## Repository and safety
 - Dayora is an independent copy in kage049754/Dayora; upstream Shimizu019/Dayflow remains untouched.
