@@ -132,7 +132,7 @@ export default function ProfileScreen() {
 
       <div className="pt-4">
         <div className="text-center text-[11px] font-medium text-ink-400 mt-4">
-          DayFlow v1.0.7
+          DayFlow v1.0.8
         </div>
       </div>
 
@@ -145,7 +145,7 @@ export default function ProfileScreen() {
             </div>
             {infoDialog === 'about' ? (
               <div className="mt-3 space-y-2 text-[12px] leading-relaxed text-ink-500">
-                <p className="font-bold text-ink-900">DayFlow · Version 1.0.7</p>
+                <p className="font-bold text-ink-900">DayFlow · Version 1.0.8</p>
                 <p>Offline-first personal planning for schedules, tasks, spending and savings. Your planner records are stored locally on this device.</p>
                 <p>No account, cloud sync or paid API is required for core planning features.</p>
               </div>
