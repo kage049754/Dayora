@@ -115,10 +115,11 @@ const App: React.FC = () => {
     const initDb = async () => {
       try {
         await loadFromDatabase();
-        if (Capacitor.isNativePlatform()) {
-          await cleanupOrphanedTimetableImages().catch((error) => console.warn('Timetable picture cleanup deferred', error));
-        }
+        // Show first-run setup as soon as core records are ready; non-critical image cleanup runs afterward.
         if (mounted) setDatabaseReady(true);
+        if (Capacitor.isNativePlatform()) {
+          void cleanupOrphanedTimetableImages().catch((error) => console.warn('Timetable picture cleanup deferred', error));
+        }
       } catch (error) {
         console.error('Initialization failed:', error);
         showToast('Database initialization failed. Please restart the application.');
@@ -176,7 +177,7 @@ const App: React.FC = () => {
         <RouterProvider router={router} />
       </div>
       <Suspense fallback={null}><CenteredModal /></Suspense>
-      {databaseReady && <OnboardingExperience />}
+      <OnboardingExperience ready={databaseReady} />
     </>
   );
 };
