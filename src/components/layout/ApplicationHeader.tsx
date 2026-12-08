@@ -17,7 +17,7 @@ type SearchResult = {
   icon: typeof Wallet;
 };
 
-export function ApplicationHeader({ centerBranding = false, onAddNew }: ApplicationHeaderProps) {
+export function ApplicationHeader({ centerBranding = false }: ApplicationHeaderProps) {
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
