@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDayflowStore } from '@/store/useDayflowStore';
+import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/wallet/utils/expenseCategories';
 import { formatPesoFromCentavos, validateAmount } from '@/utils/format';
 
 function getLocalDateInputValue(): string {
@@ -271,7 +272,7 @@ export default function CenteredModal() {
                     const form = e.currentTarget;
                     const title = (form.elements.namedItem('title') as HTMLInputElement).value;
                     const amount = Number((form.elements.namedItem('amount') as HTMLInputElement).value);
-                    const category = (form.elements.namedItem('category') as HTMLSelectElement).value as 'Food & Drinks' | 'Transport' | 'Others';
+                    const category = (form.elements.namedItem('category') as HTMLSelectElement).value as ExpenseCategory;
                     const date = (form.elements.namedItem('date') as HTMLInputElement).value || todayDateValue;
                     if (!validateAmount(amount) || !date) {
                       showToast('Unable to save expense. Check your information and try again.');
@@ -314,9 +315,7 @@ export default function CenteredModal() {
                         defaultValue={editExpense?.category ?? 'Food & Drinks'}
                         className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none"
                       >
-                        <option value="Food & Drinks">Food & Drinks</option>
-                        <option value="Transport">Transport</option>
-                        <option value="Others">Others</option>
+                        {EXPENSE_CATEGORIES.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
                       </select>
                     </div>
                   </div>
