@@ -36,7 +36,7 @@ test('first-run setup completion is persisted in SQLite and is not reopened by m
   assert.match(onboarding, /getPreference\('onboarding_completed'\)/);
   assert.match(onboarding, /savePreference\('onboarding_completed', 'true'\)/);
   assert.match(onboarding, /saved\?\.value === 'true'/);
-  assert.match(onboarding, /if \(!setupChecked \|\| !visible\) return null/);
+  assert.match(onboarding, /if \(!setupChecked\) return \(/);\n  assert.match(onboarding, /Preparing DayFlow/);\n  assert.match(onboarding, /if \(!visible\) return null/);
   assert.match(onboarding, /hasExistingUserData/);
   assert.match(onboarding, /await finish\(\)/);
   assert.match(app, /<OnboardingExperience \/>/);
