@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos, validateAmount } from '@/utils/format';
 
@@ -134,9 +135,9 @@ export default function CenteredModal() {
 
   const isMenu = modalState === 'menu';
 
-  return (
+  return createPortal((
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141122]/65 backdrop-blur-[3px] transition-opacity px-3"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#141122]/35 backdrop-blur-[8px] transition-opacity px-3 py-4"
       role="presentation"
       onClick={() => { if (!isSubmitting) closeModal(); }}
     >
@@ -663,5 +664,5 @@ export default function CenteredModal() {
         </div>
       </div>
     </div>
-  );
+  ), document.body);
 }

@@ -76,3 +76,17 @@ test('savings contributions are added to the stored balance instead of replacing
   assert.match(store, /addSavingsGoalContribution\(id, amountCentavos\)/);
   assert.match(savingsRepository, /current_amount = current_amount \+ \?/);
 });
+
+
+test('wallet savings goals are tappable contribution cards with edit as the only separate action', () => {
+  assert.match(wallet, /openModal\('savings-contribution', goal\.id, 'savings'\)/);
+  assert.match(wallet, /left to save/);
+  assert.match(wallet, /openModal\('savings', goal\.id, 'savings'\)/);
+  assert.doesNotMatch(wallet, /Trash2|deleteSavingsGoal/);
+});
+
+test('add and edit forms render in a floating blurred overlay above the active module', () => {
+  assert.match(modal, /createPortal\(/);
+  assert.match(modal, /fixed inset-0 z-\\[100\\]/);
+  assert.match(modal, /backdrop-blur-\\[8px\\]/);
+});
