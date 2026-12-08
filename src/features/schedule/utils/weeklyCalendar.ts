@@ -1,5 +1,5 @@
-export const TIME_GRID_START_HOUR = 0;
-export const TIME_GRID_END_HOUR = 24;
+export const TIME_GRID_START_HOUR = 7;
+export const TIME_GRID_END_HOUR = 19;
 export const TIME_GRID_HOUR_HEIGHT = 52;
 export const TIME_GRID_HEIGHT = (TIME_GRID_END_HOUR - TIME_GRID_START_HOUR) * TIME_GRID_HOUR_HEIGHT;
 
@@ -29,14 +29,14 @@ export function formatCalendarTime(value: string): string {
 }
 
 /** Returns a clipped position for a timed item in the 6 AM–10 PM weekly grid. */
-export function getTimeGridPosition(startTime: string, endTime?: string): TimeGridPosition | null {
+export function getTimeGridPosition(startTime: string, endTime?: string, startHour = TIME_GRID_START_HOUR, endHour = TIME_GRID_END_HOUR): TimeGridPosition | null {
   const start = toMinutes(startTime);
   if (start === null) return null;
   const end = endTime === undefined || endTime === '' ? start + 60 : toMinutes(endTime);
   if (end === null || end <= start) return null;
 
-  const rangeStart = TIME_GRID_START_HOUR * 60;
-  const rangeEnd = TIME_GRID_END_HOUR * 60;
+  const rangeStart = startHour * 60;
+  const rangeEnd = endHour * 60;
   if (start >= rangeEnd || end <= rangeStart) return null;
 
   const visibleStart = Math.max(start, rangeStart);
