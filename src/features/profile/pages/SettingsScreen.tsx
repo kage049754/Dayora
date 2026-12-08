@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { useNavigate } from 'react-router-dom';
-import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw, ArrowUp, ArrowDown, Eye, EyeOff, LayoutGrid } from 'lucide-react';
+import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw, ArrowUp, ArrowDown, Eye, EyeOff, LayoutGrid, Activity } from 'lucide-react';
 import { BenjuAvatar } from '@/components/ui/BrandAssets';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup } from '@/database/backupService';
@@ -19,11 +19,13 @@ interface BackupFilePlugin {
 const BackupFile = registerPlugin<BackupFilePlugin>('BackupFile');
 
 type NavigationTab = 'home' | 'schedule' | 'tasks' | 'wallet';
+type SettingsTab = 'appearance' | 'data' | 'activity';
 const DEFAULT_NAVIGATION_ORDER: NavigationTab[] = ['home', 'schedule', 'tasks', 'wallet'];
 
 export default function SettingsScreen() {
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
+  const [activeSettingsTab, setActiveSettingsTab] = useState<SettingsTab>('appearance');
   const [backupBusy, setBackupBusy] = useState(false);
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [notificationBusy, setNotificationBusy] = useState(false);
@@ -293,10 +295,23 @@ export default function SettingsScreen() {
 
   return (
     <div className="screen-content-natural relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-[var(--app-background)] px-5 pt-5 pb-[calc(112px+env(safe-area-inset-bottom))] no-scrollbar">
-      <header className="mb-5">
+      <header className="mb-4">
         <h1 className="text-[22px] font-extrabold tracking-tight text-ink-900">Settings</h1>
-        <p className="mt-1 text-[11px] text-ink-500">Personalize DayFlow on this device</p>
+        <p className="mt-1 text-[11px] text-ink-500">Personalize and protect your DayFlow data</p>
       </header>
+
+      <nav aria-label="Settings sections" className="sticky top-0 z-10 mb-5 grid grid-cols-3 gap-1 rounded-[16px] border border-[var(--app-border)] bg-[var(--app-soft-surface)] p-1">
+        {([
+          { id: 'appearance', label: 'Appearance', icon: Palette },
+          { id: 'data', label: 'Data Protection', icon: ShieldCheck },
+          { id: 'activity', label: 'Activity', icon: Activity },
+        ] as const).map(({ id, label, icon: Icon }) => (
+          <button key={id} type="button" onClick={() => setActiveSettingsTab(id)} aria-pressed={activeSettingsTab === id}
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-[12px] px-1 text-[9px] font-bold transition-colors ${activeSettingsTab === id ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-500'}`}>
+            <Icon className="h-4 w-4" />{label}
+          </button>
+        ))}
+      </nav>
 
       <section className="mb-5">
         <button onClick={() => navigate('/profile')} className="flex w-full items-center gap-3 rounded-[20px] border border-[#ECE8FA] bg-white p-3.5 text-left shadow-card transition-colors hover:border-brand-200">
@@ -306,6 +321,7 @@ export default function SettingsScreen() {
         </button>
       </section>
 
+      {activeSettingsTab === 'appearance' && <>
       <section className="mb-5">
         <div className="mb-2 flex items-center justify-between px-1">
           <div>
@@ -357,6 +373,8 @@ export default function SettingsScreen() {
         </button>
       </section>
 
+      </>}
+      {activeSettingsTab === 'data' && <>
       <section className="mb-5">
         <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">Data protection</p>
         <div className="overflow-hidden rounded-[20px] border border-[#ECE8FA] bg-white shadow-card">
@@ -383,6 +401,8 @@ export default function SettingsScreen() {
         <p className="mt-2 px-1 text-[10px] leading-relaxed text-ink-500">Version 2 backups include timetable photos, OCR scan history and monthly budgets. Legacy version 1 backups restore core records only and leave those newer records unchanged. Restore replaces the records covered by the selected backup.</p>
       </section>
 
+      </>}
+      {activeSettingsTab === 'activity' && <>
       <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-brand-50 text-brand-600"><Database className="h-5 w-5" /></span>
@@ -397,6 +417,8 @@ export default function SettingsScreen() {
       </section>
 
 
+      </>}
+      {activeSettingsTab === 'appearance' && <>
       <section className="mb-5 rounded-[20px] border border-[var(--app-border)] bg-[var(--surface-background)] p-4 shadow-card">
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-brand-50 text-brand-700 dark:bg-[#263C30] dark:text-[#C4E7CF]"><Smartphone className="h-5 w-5" /></span>
@@ -432,6 +454,7 @@ export default function SettingsScreen() {
         <p className="mt-2 text-[9px] leading-relaxed text-ink-400">Android may delay inexact reminders during battery-saving periods. No internet connection is required.</p>
       </section>
 
+      </>}
       <div className="rounded-[18px] border border-[#ECE8FA] bg-white/70 px-4 py-3 text-center">
         <div className="flex items-center justify-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-ink-400" /><p className="text-[11px] font-semibold text-ink-700">DayFlow · Offline personal planning</p></div>
         <p className="mt-1 text-[10px] text-ink-500">Local-first · No account required</p>
