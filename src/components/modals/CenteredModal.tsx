@@ -404,15 +404,14 @@ export default function CenteredModal() {
                     e.preventDefault();
                     const form = e.currentTarget;
                     const title = (form.elements.namedItem('title') as HTMLInputElement).value;
-                    const saved = Number((form.elements.namedItem('saved') as HTMLInputElement).value);
                     const target = Number((form.elements.namedItem('target') as HTMLInputElement).value);
-                    if (!title.trim() || !Number.isFinite(saved) || saved < 0 || !Number.isFinite(target) || target <= 0) {
+                    if (!title.trim() || !Number.isFinite(target) || target <= 0) {
                       showToast('Unable to save savings goal. Check your information and try again.');
                       return;
                     }
                     const didSave = await runSave(() => editId != null && editType === 'savings'
-                      ? updateSavingsGoal(editId, { title, currentCentavos: Math.round(saved * 100), targetCentavos: Math.round(target * 100) })
-                      : addSavingsGoal(title, saved, target));
+                      ? updateSavingsGoal(editId, { title, targetCentavos: Math.round(target * 100) })
+                      : addSavingsGoal(title, 0, target));
                     if (didSave) closeModal();
                   }}
                   className="space-y-3"
@@ -427,29 +426,17 @@ export default function CenteredModal() {
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-semibold text-ink-900 outline-none"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label className="block text-xs font-semibold text-ink-700 mb-1">Current Saved (₱)</label>
-                      <input
-                        name="saved"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        defaultValue={editGoal ? (editGoal.currentCentavos / 100).toString() : '0'}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-bold text-ink-900 outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-ink-700 mb-1">Target (₱)</label>
-                      <input
-                        name="target"
-                        type="number"
-                        min="100"
-                        step="0.01"
-                        defaultValue={editGoal ? (editGoal.targetCentavos / 100).toString() : '5000'}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F1FE] text-sm font-bold text-ink-900 outline-none"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-ink-700 mb-1">Goal Price (₱)</label>
+                    <input
+                      name="target"
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      defaultValue={editGoal ? (editGoal.targetCentavos / 100).toString() : '5000'}
+                      placeholder="e.g. 15000"
+                      className="w-full px-3.5 py-3 rounded-xl bg-[#F4F1FE] text-[16px] font-bold text-ink-900 outline-none"
+                    />
                   </div>
                   <button
                     type="submit"
