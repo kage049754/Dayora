@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { useNavigate } from 'react-router-dom';
 import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw, ArrowUp, ArrowDown, Eye, EyeOff, LayoutGrid } from 'lucide-react';
@@ -11,6 +11,12 @@ import { requestLocalNotificationPermission, sendTestNotification } from '@/feat
 import { syncDayoraWidget } from '@/features/widget/services/widgetService';
 import { clearActivityLog, pruneActivityLog } from '@/database/repositories/activityLogRepository';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
+
+interface BackupFilePlugin {
+  save(options: { filename: string; content: string }): Promise<{ uri: string; size: number; path: string }>;
+}
+
+const BackupFile = registerPlugin<BackupFilePlugin>('BackupFile');
 
 type NavigationTab = 'home' | 'schedule' | 'tasks' | 'wallet';
 const DEFAULT_NAVIGATION_ORDER: NavigationTab[] = ['home', 'schedule', 'tasks', 'wallet'];
@@ -216,8 +222,14 @@ export default function SettingsScreen() {
     try {
       const backup = await createBackup();
       const json = JSON.stringify(backup, null, 2);
-      const filename = `dayflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      if (Capacitor.isNativePlatform()) {
+      const timestamp = new Date().toISOString().slice(0, 19).replace('T', '-').replace(/:/g, '-');
+      const filename = `dayflow-backup-${timestamp}.json`;
+      if (Capacitor.getPlatform() === 'android') {
+        const saved = await BackupFile.save({ filename, content: json });
+        const expectedBytes = new TextEncoder().encode(json).byteLength;
+        if (!saved.uri || saved.size < expectedBytes) throw new Error('The backup file could not be verified after saving.');
+        showToast(`Backup saved to ${saved.path}. Use Restore data to select this JSON file.`);
+      } else if (Capacitor.isNativePlatform()) {
         // A WebView download anchor does not reliably create a user-visible file
         // on Android. Write the backup through the native Filesystem plugin.
         const savedPath = await writeAndVerifyBackupFile({
