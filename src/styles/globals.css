@@ -420,38 +420,38 @@ html.dark #root main > * > .wallet-summary-card {
 }
 
 
-/* Dayora visual system: forest-green accents, warm paper surfaces and consistent interactions. */
+/* DayFlow visual system: original Plum accents, soft lavender surfaces and consistent interactions. */
 :root {
   color-scheme: light;
-  --app-background: #F4F7F3;
+  --app-background: #F7F4FB;
   --surface-background: #FFFFFF;
-  --app-text: #183126;
-  --app-muted: #687D72;
-  --app-border: #DFE9E0;
-  --app-soft-surface: #ECF3ED;
-  --app-soft-border: #D8E7DB;
-  --color-brand-50: 239 247 241;
-  --color-brand-100: 221 238 227;
-  --color-brand-200: 184 220 199;
-  --color-brand-300: 137 195 161;
-  --color-brand-400: 76 151 111;
-  --color-brand-500: 27 107 80;
-  --color-brand-600: 22 91 67;
-  --color-brand-700: 18 73 54;
-  --color-brand-800: 13 55 40;
-  --color-ink-900: #183126;
-  --color-ink-700: #354B3F;
-  --color-ink-500: #687D72;
-  --color-ink-400: #87988D;
-  --color-border-subtle: #DFE9E0;
+  --app-text: #30243D;
+  --app-muted: #81758E;
+  --app-border: #E8E0EF;
+  --app-soft-surface: #F0EAF6;
+  --app-soft-border: #E3D8ED;
+  --color-brand-50: 246 242 250;
+  --color-brand-100: 233 223 244;
+  --color-brand-200: 212 193 232;
+  --color-brand-300: 184 154 215;
+  --color-brand-400: 151 116 192;
+  --color-brand-500: 120 84 168;
+  --color-brand-600: 101 68 143;
+  --color-brand-700: 81 55 117;
+  --color-brand-800: 62 42 90;
+  --color-ink-900: #30243D;
+  --color-ink-700: #4B4058;
+  --color-ink-500: #81758E;
+  --color-ink-400: #9C91A8;
+  --color-border-subtle: #E8E0EF;
   --color-surface-card: #FFFFFF;
-  --color-text-primary: #183126;
-  --color-text-secondary: #687D72;
-  --color-surface-soft: #ECF3ED;
-  --color-primary: #1B6B50;
-  --shadow-card: 0 5px 18px -8px rgba(25, 62, 43, .16), 0 1px 3px rgba(25, 62, 43, .05);
-  --shadow-hero: 0 12px 28px -10px rgba(16, 66, 47, .38);
-  --shadow-fab: 0 8px 20px -5px rgba(20, 87, 62, .36);
+  --color-text-primary: #30243D;
+  --color-text-secondary: #81758E;
+  --color-surface-soft: #F0EAF6;
+  --color-primary: #7854A8;
+  --shadow-card: 0 5px 18px -8px rgba(62, 42, 90, .16), 0 1px 3px rgba(62, 42, 90, .05);
+  --shadow-hero: 0 12px 28px -10px rgba(81, 55, 117, .32);
+  --shadow-fab: 0 8px 20px -5px rgba(81, 55, 117, .32);
 }
 html, body {
   background: var(--app-background);
@@ -500,14 +500,14 @@ input::placeholder, textarea::placeholder { color: var(--app-muted); opacity: .7
 #root main [class*="text-ink-400"] { color: var(--app-muted); }
 
 .hero-purple-card, .wallet-summary-card {
-  background: linear-gradient(135deg, #174F3C 0%, #1B6B50 58%, #2D8763 100%) !important;
+  background: linear-gradient(135deg, #65448F 0%, #7854A8 58%, #9774C0 100%) !important;
   box-shadow: var(--shadow-hero);
 }
-.hero-purple-card::before { background: radial-gradient(circle, rgba(255, 242, 194, .22), transparent 70%); }
-.hero-purple-card::after { background: radial-gradient(circle, rgba(170, 219, 180, .2), transparent 70%); }
-.savings-banner-card { background: linear-gradient(135deg, #EEF5E9 0%, #E1EEDC 100%); }
+.hero-purple-card::before { background: radial-gradient(circle, rgba(255, 255, 255, .24), transparent 70%); }
+.hero-purple-card::after { background: radial-gradient(circle, rgba(212, 193, 232, .28), transparent 70%); }
+.savings-banner-card { background: linear-gradient(135deg, #F6F2FA 0%, #E9DFF4 100%); }
 .fab-purple-orb {
-  background: linear-gradient(145deg, #27835F 0%, #145B42 100%);
+  background: linear-gradient(145deg, #9774C0 0%, #65448F 100%);
   box-shadow: var(--shadow-fab);
 }
 .add-option-grid > .add-option-card {
@@ -533,22 +533,22 @@ input::placeholder, textarea::placeholder { color: var(--app-muted); opacity: .7
 
 html.dark, html.dark body {
   color-scheme: dark;
-  --app-background: #101B16;
-  --surface-background: #192720;
-  --app-text: #EEF5F0;
-  --app-muted: #A4B6AA;
-  --app-border: #30463A;
-  --app-soft-surface: #22372C;
-  --app-soft-border: #354E40;
-  --color-ink-900: #EEF5F0;
-  --color-ink-700: #D3E1D7;
-  --color-ink-500: #A4B6AA;
-  --color-ink-400: #8EA396;
-  --color-border-subtle: #30463A;
+  --app-background: #191323;
+  --surface-background: #241B31;
+  --app-text: #F3EDF9;
+  --app-muted: #BBAFC9;
+  --app-border: #40334F;
+  --app-soft-surface: #302440;
+  --app-soft-border: #49395A;
+  --color-ink-900: #F3EDF9;
+  --color-ink-700: #DED3E8;
+  --color-ink-500: #BBAFC9;
+  --color-ink-400: #A99BB8;
+  --color-border-subtle: #40334F;
   --color-surface-card: #192720;
-  --color-text-primary: #EEF5F0;
-  --color-text-secondary: #A4B6AA;
-  --color-surface-soft: #22372C;
+  --color-text-primary: #F3EDF9;
+  --color-text-secondary: #BBAFC9;
+  --color-surface-soft: #302440;
 }
 html.dark body, html.dark #root, html.dark #root > div, html.dark #root main {
   background: var(--app-background) !important;
@@ -688,4 +688,18 @@ textarea {
   :focus-visible {
     outline: 2px solid Highlight;
   }
+}
+
+
+/* Subtle launch entrance; keep it brief and disable it for reduced-motion users. */
+.app-startup-enter {
+  animation: appStartupEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center top;
+}
+@keyframes appStartupEnter {
+  from { opacity: 0; transform: translateY(8px) scale(.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-startup-enter { animation: none; }
 }
