@@ -9,7 +9,7 @@ const service = readFileSync(new URL('../src/database/backupService.ts', import.
 function tableKeys(name) {
   const start = validation.indexOf('export const ' + name + ' = {');
   assert.ok(start >= 0, 'Backup table allowlist ' + name + ' must exist');
-  const end = validation.indexOf('\\n} as const;', start);
+  const end = validation.indexOf('} as const;', start);
   assert.ok(end > start, 'Backup table allowlist ' + name + ' must be closed');
   const body = validation.slice(start, end);
   return [...body.matchAll(/^\\s*([A-Za-z_][A-Za-z0-9_]*):/gm)].map((entry) => entry[1]);
