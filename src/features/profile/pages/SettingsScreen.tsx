@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw } from 'lucide-react';
+import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw, ArrowUp, ArrowDown, Eye, EyeOff, LayoutGrid } from 'lucide-react';
 import { BenjuAvatar } from '@/components/ui/BrandAssets';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup } from '@/database/backupService';
@@ -18,6 +18,11 @@ export default function SettingsScreen() {
   const [widgetBusy, setWidgetBusy] = useState(false);
   const [activityRetention, setActivityRetention] = useState('500');
   const [activityBusy, setActivityBusy] = useState(false);
+  type NavigationTab = 'home' | 'schedule' | 'tasks' | 'wallet';
+  const defaultNavigationOrder: NavigationTab[] = ['home', 'schedule', 'tasks', 'wallet'];
+  const [navigationOrder, setNavigationOrder] = useState<NavigationTab[]>(defaultNavigationOrder);
+  const [hiddenNavigationTabs, setHiddenNavigationTabs] = useState<NavigationTab[]>([]);
+  const [navigationBusy, setNavigationBusy] = useState(false);
   const theme = useDayflowStore((state) => state.theme);
   const profileName = useDayflowStore((state) => state.profileName);
   const showToast = useDayflowStore((state) => state.showToast);
@@ -37,6 +42,80 @@ export default function SettingsScreen() {
     }).catch((error) => console.warn('Could not load activity history settings:', error));
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      getPreference('bottom_navigation_order'),
+      getPreference('bottom_navigation_hidden'),
+    ]).then(([orderPreference, hiddenPreference]) => {
+      if (!active) return;
+      if (orderPreference?.value) {
+        try {
+          const parsed: unknown = JSON.parse(orderPreference.value);
+          if (Array.isArray(parsed)) {
+            const valid = parsed.filter((item): item is NavigationTab => defaultNavigationOrder.includes(item as NavigationTab));
+            setNavigationOrder([...new Set(valid), ...defaultNavigationOrder.filter((item) => !valid.includes(item))]);
+          }
+        } catch { /* Keep the default order when stored preferences are invalid. */ }
+      }
+      if (hiddenPreference?.value) {
+        try {
+          const parsed: unknown = JSON.parse(hiddenPreference.value);
+          if (Array.isArray(parsed)) setHiddenNavigationTabs(parsed.filter((item): item is NavigationTab => defaultNavigationOrder.includes(item as NavigationTab) && item !== 'home'));
+        } catch { /* Keep all tabs visible when stored preferences are invalid. */ }
+      }
+    }).catch((error) => console.warn('Could not load navigation preferences:', error));
+    return () => { active = false; };
+  }, []);
+
+  const navigationLabels: Record<NavigationTab, string> = {
+    home: 'Home',
+    schedule: 'Schedule',
+    tasks: 'Tasks',
+    wallet: 'Wallet',
+  };
+
+  const saveNavigationPreferences = async (order: NavigationTab[], hidden: NavigationTab[]) => {
+    setNavigationBusy(true);
+    try {
+      const [orderSaved, hiddenSaved] = await Promise.all([
+        savePreference('bottom_navigation_order', JSON.stringify(order)),
+        savePreference('bottom_navigation_hidden', JSON.stringify(hidden)),
+      ]);
+      if (!orderSaved || !hiddenSaved) throw new Error('Navigation preferences could not be saved.');
+      setNavigationOrder(order);
+      setHiddenNavigationTabs(hidden);
+      window.dispatchEvent(new CustomEvent('dayflow:navigation-preferences-changed', { detail: { order, hidden } }));
+      showToast('Navigation updated.');
+    } catch (error) {
+      console.error('Could not save navigation preferences:', error);
+      showToast(error instanceof Error ? error.message : 'Could not update navigation.');
+    } finally { setNavigationBusy(false); }
+  };
+
+  const moveNavigationTab = (tab: NavigationTab, direction: -1 | 1) => {
+    const index = navigationOrder.indexOf(tab);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= navigationOrder.length) return;
+    const next = [...navigationOrder];
+    [next[index], next[target]] = [next[target], next[index]];
+    void saveNavigationPreferences(next, hiddenNavigationTabs);
+  };
+
+  const toggleNavigationTab = (tab: NavigationTab) => {
+    if (tab === 'home') return;
+    const nextHidden = hiddenNavigationTabs.includes(tab)
+      ? hiddenNavigationTabs.filter((item) => item !== tab)
+      : [...hiddenNavigationTabs, tab];
+    if (defaultNavigationOrder.length - nextHidden.length < 2) {
+      showToast('Keep at least two navigation tabs visible.');
+      return;
+    }
+    void saveNavigationPreferences(navigationOrder, nextHidden);
+  };
+
+  const resetNavigation = () => void saveNavigationPreferences(defaultNavigationOrder, []);
 
   const updateActivityRetention = async (value: string) => {
     if (![100, 250, 500, 1000].includes(Number(value))) return;
@@ -184,9 +263,9 @@ export default function SettingsScreen() {
   };
 
   return (
-    <div className="screen-content-natural relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#F8F7FC] px-5 pt-5 pb-[calc(112px+env(safe-area-inset-bottom))] no-scrollbar">
+    <div className="screen-content-natural relative flex min-h-0 flex-1 flex-col overflow-y-auto bg-[var(--app-background)] px-5 pt-5 pb-[calc(112px+env(safe-area-inset-bottom))] no-scrollbar">
       <header className="mb-5">
-        <h1 className="text-[20px] font-extrabold text-ink-900">Settings</h1>
+        <h1 className="text-[22px] font-extrabold tracking-tight text-ink-900">Settings</h1>
         <p className="mt-1 text-[11px] text-ink-500">Personalize DayFlow on this device</p>
       </header>
 
@@ -196,6 +275,45 @@ export default function SettingsScreen() {
           <span className="min-w-0 flex-1"><span className="block text-[13px] font-bold text-ink-900">{profileName}</span><span className="mt-1 block text-[11px] text-ink-500">Edit profile name</span></span>
           <ChevronRight className="h-4 w-4 text-ink-400" />
         </button>
+      </section>
+
+      <section className="mb-5">
+        <div className="mb-2 flex items-center justify-between px-1">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">Navigation & modules</p>
+            <p className="mt-1 text-[10px] text-ink-500">Choose which tabs appear and arrange their order</p>
+          </div>
+          <button type="button" onClick={resetNavigation} disabled={navigationBusy} className="text-[10px] font-bold text-brand-600 disabled:opacity-50">Reset</button>
+        </div>
+        <div className="overflow-hidden rounded-[20px] border border-[#ECE8FA] bg-white shadow-card">
+          <div className="flex items-center gap-3 border-b border-[#F0EDF8] p-4">
+            <span className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-brand-50 text-brand-600"><LayoutGrid className="h-5 w-5" /></span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-bold text-ink-900">Bottom navigation</p>
+              <p className="mt-1 text-[10px] text-ink-500">Move tabs up or down to change their position</p>
+            </div>
+          </div>
+          <div className="divide-y divide-[#F0EDF8]">
+            {navigationOrder.map((tab, index) => {
+              const visible = tab === 'home' || !hiddenNavigationTabs.includes(tab);
+              return (
+                <div key={tab} className="flex min-h-[66px] items-center gap-3 px-4 py-2.5">
+                  <span className="w-5 text-center text-[10px] font-bold tabular-nums text-ink-400">{index + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[12px] font-semibold text-ink-900">{navigationLabels[tab]}</span>
+                    <span className="mt-0.5 block text-[10px] text-ink-500">{tab === 'home' ? 'Always available' : visible ? 'Shown in navigation' : 'Hidden from navigation'}</span>
+                  </span>
+                  <button type="button" onClick={() => moveNavigationTab(tab, -1)} disabled={navigationBusy || index === 0} aria-label={`Move ${navigationLabels[tab]} left`} className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#ECE8FA] text-ink-600 disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => moveNavigationTab(tab, 1)} disabled={navigationBusy || index === navigationOrder.length - 1} aria-label={`Move ${navigationLabels[tab]} right`} className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#ECE8FA] text-ink-600 disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => toggleNavigationTab(tab)} disabled={navigationBusy || tab === 'home'} aria-label={`${visible ? 'Hide' : 'Show'} ${navigationLabels[tab]}`} aria-pressed={visible} className={`flex h-9 w-9 items-center justify-center rounded-xl border ${visible ? 'border-brand-200 bg-brand-50 text-brand-700' : 'border-[#ECE8FA] bg-[#F8F7FC] text-ink-400'} disabled:opacity-40`}>
+                    {visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          <p className="border-t border-[#F0EDF8] bg-[#FAF9FD] px-4 py-3 text-[10px] leading-relaxed text-ink-500">Home stays visible. Keep at least two tabs visible for easier navigation. Changes are saved on this device.</p>
+        </div>
       </section>
 
       <section className="mb-5">
