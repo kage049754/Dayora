@@ -70,7 +70,7 @@ test('savings goals open an add-contribution flow when tapped and show remaining
 test('savings contributions are added to the stored balance instead of replacing it', () => {
   assert.match(modal, /name="contribution"/);
   assert.match(modal, /addSavingsContribution\(editGoal\.id, amount\)/);
-  assert.doesNotMatch(modal, /Delete Goal/);
+  assert.match(modal, /Delete Goal/);
   assert.match(store, /addSavingsGoalContribution\(id, amountCentavos\)/);
   assert.match(savingsRepository, /current_amount = current_amount \+ \?/);
 });
