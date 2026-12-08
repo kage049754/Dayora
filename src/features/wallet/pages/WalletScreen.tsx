@@ -307,7 +307,7 @@ export default function WalletScreen() {
             return (
               <div key={category} className="rounded-[14px] bg-[#F8F7FC] p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-ink-900">{category === 'Overall' ? 'Overall spending limit' : category}</span>
+                  <span className="text-[11px] font-bold text-ink-900">{category === 'Overall' ? 'Overall spending limit' : EXPENSE_CATEGORIES.find((item) => item.value === category)?.label ?? category}</span>
                   {saved && <span className={`text-[10px] font-semibold ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{remaining < 0 ? 'Over by' : 'Left'} {formatPesoFromCentavos(Math.abs(remaining), true)}</span>}
                 </div>
                 <div className="flex items-center gap-2">
