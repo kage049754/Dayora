@@ -18,7 +18,6 @@ export default function RootLayout() {
     <div className="app-viewport-height flex min-h-0 w-full flex-col overflow-hidden bg-[#F8F7FC]">
       {showApplicationHeader && (
         <ApplicationHeader
-          showOfflineStatus={location.pathname === '/'}
           centerBranding={false}
           onAddNew={() => {
             if (location.pathname === '/wallet') openModal('expense');
