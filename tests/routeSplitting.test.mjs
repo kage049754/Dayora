@@ -12,8 +12,8 @@ test('feature route screens are loaded through React Router lazy imports', () =>
   assert.doesNotMatch(router, /import (DashboardScreen|WalletScreen|TasksScreen|ScheduleScreen) from/);
 });
 
-test('global modal and onboarding are loaded on demand', () => {
+test('global modal is lazy-loaded and onboarding is available immediately', () => {
   assert.match(app, /lazy\(\(\) => import\('@\/components\/modals\/CenteredModal'\)\)/);
-  assert.match(app, /lazy\(\(\) => import\('@\/features\/onboarding\/OnboardingExperience'\)\)/);
+  assert.match(app, /import OnboardingExperience from '@\/features\/onboarding\/OnboardingExperience'/);
   assert.match(app, /<Suspense fallback=\{null\}><CenteredModal \/><\/Suspense>/);
 });
