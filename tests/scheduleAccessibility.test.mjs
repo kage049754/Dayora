@@ -14,7 +14,8 @@ test('schedule agenda actions expose item-specific accessible names', () => {
 test('agenda date strip and weekly grid expose dates and item context', () => {
   assert.match(schedule, /aria-label=\{\x60Select \$\{d\.full\}.*scheduled items/);
   assert.match(schedule, /aria-label=\{\x60Select \$\{day\.full\}.*\x60\}/);
-  assert.match(schedule, /aria-label=\{\x60Open task \$\{task\.title\}, due \$\{day\.full\}\x60\}/);
+  assert.match(schedule, /const dayTasks = tasks[\s\S]*const agendaItems = \[\.\.\.dayClasses, \.\.\.dayTasks, \.\.\.dayEvents\]/);
+  assert.doesNotMatch(schedule, /day\.tasks\.map\(\(task\)/);
   assert.match(schedule, /const orderedWeeklyColumns = isCurrentWeek/);
   assert.match(schedule, /day\.full === todayStr \? 'Today' : day\.full < todayStr \? 'Passed'/);
   assert.match(schedule, /day\.full < todayStr \? 'opacity-45'/);

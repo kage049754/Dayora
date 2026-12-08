@@ -1,5 +1,5 @@
 export interface ScheduleInterval { startTime:string; endTime?:string; title?:string; kind?:'class'|'event'; id?:number; }
-function minutes(value:string):number|null { if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value))return null;const p=value.split(':').map(Number);return p[0]*60+p[1]; }
+function minutes(value:string):number|null { if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value))return null;const p=value.split(':').map(Number);return p[0]*60+p[1]; }
 export function intervalsOverlap(aStart:string,aEnd:string|undefined,bStart:string,bEnd:string|undefined):boolean { const a=minutes(aStart),b=minutes(bStart);if(a===null||b===null)return false;const ae=aEnd?minutes(aEnd):a+60,be=bEnd?minutes(bEnd):b+60;return ae!==null&&be!==null&&ae>a&&be>b&&a<be&&b<ae; }
 export function findScheduleConflict(candidate:ScheduleInterval,existing:ScheduleInterval[]):ScheduleInterval|undefined { return existing.find(item=>item.id!==candidate.id&&intervalsOverlap(candidate.startTime,candidate.endTime,item.startTime,item.endTime)); }
 export interface FreeTimeSlot { startTime:string;endTime:string;startMinute:number;endMinute:number; }

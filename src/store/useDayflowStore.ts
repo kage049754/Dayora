@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { validateAmount } from '@/utils/format';
 import { getNextOccurrenceDate, occursOnDate, type RecurrenceType } from '@/utils/recurrence';
-import { getDefaultRotationAnchorDate, isValidDateKey, type ClassWeekType } from '@/utils/rotation';
+import { classMatchesRotationWeek, getDefaultRotationAnchorDate, getRotationWeekType, isValidDateKey, type ClassWeekType } from '@/utils/rotation';
 import { initializeSQLite } from '@/database/connection';
 import { initializeDatabase } from '@/database/initializeDatabase';
 import {
@@ -796,7 +796,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
       const state=get();
       const d=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,Number(date.slice(8,10)));
       const ev=state.scheduleEvents.filter(e=>occursOnDate(e.date,date,e.recurrenceType??'none',e.recurrenceEndDate)).map(e=>({id:e.id,title:e.title,startTime:e.time,endTime:e.endTime,kind:'event' as const}));
-      const cl=state.classSchedule.filter(c=>c.dayOfWeek===d.getDay()).map(c=>({id:c.id,title:c.title,startTime:c.startTime,endTime:c.endTime,kind:'class' as const}));
+      const cl=state.classSchedule.filter(c=>c.dayOfWeek===d.getDay()&&classMatchesRotationWeek(c.weekType??'every',getRotationWeekType(d,state.rotationAnchorDate))).map(c=>({id:c.id,title:c.title,startTime:c.startTime,endTime:c.endTime,kind:'class' as const}));
       const conflict=findScheduleConflict({startTime:time,endTime:endTime||undefined},[...ev,...cl]);
       if(conflict){get().showToast('Overlaps with '+conflict.kind+': '+conflict.title+'. Choose a Free Time slot.');return false;}
       const created = await createScheduleActivity({
@@ -847,8 +847,8 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
       const targetDate=updates.date??existing.date;
       const d=new Date(Number(targetDate.slice(0,4)),Number(targetDate.slice(5,7))-1,Number(targetDate.slice(8,10)));
       const ev=get().scheduleEvents.filter(e=>e.id!==id&&occursOnDate(e.date,targetDate,e.recurrenceType??'none',e.recurrenceEndDate)).map(e=>({id:e.id,title:e.title,startTime:e.time,endTime:e.endTime,kind:'event' as const}));
-      const cl=get().classSchedule.filter(c=>c.dayOfWeek===d.getDay()).map(c=>({id:c.id,title:c.title,startTime:c.startTime,endTime:c.endTime,kind:'class' as const}));
-      const conflict=findScheduleConflict({id,startTime:updates.time??existing.time,endTime:updates.endTime??existing.endTime},[...ev,...cl]);
+      const cl=get().classSchedule.filter(c=>c.dayOfWeek===d.getDay()&&classMatchesRotationWeek(c.weekType??'every',getRotationWeekType(d,get().rotationAnchorDate))).map(c=>({id:c.id,title:c.title,startTime:c.startTime,endTime:c.endTime,kind:'class' as const}));
+      const conflict=findScheduleConflict({startTime:updates.time??existing.time,endTime:updates.endTime??existing.endTime},[...ev,...cl]);
       if(conflict){get().showToast('Overlaps with '+conflict.kind+': '+conflict.title+'. Choose a Free Time slot.');return false;}
       if (!await updateScheduleActivity(id, {
         title: updates.title,
@@ -916,7 +916,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
     try {
       await get().loadFromDatabase();
       const cl=state.classSchedule.filter(c=>c.dayOfWeek===dayOfWeek&&(weekType==='every'||c.weekType==='every'||c.weekType===weekType)).map(c=>({id:c.id,title:c.title,startTime:c.startTime,endTime:c.endTime,kind:'class' as const}));
-      const ev=state.scheduleEvents.filter(e=>new Date(Number(e.date.slice(0,4)),Number(e.date.slice(5,7))-1,Number(e.date.slice(8,10))).getDay()===dayOfWeek).map(e=>({id:e.id,title:e.title,startTime:e.time,endTime:e.endTime,kind:'event' as const}));
+      const ev=state.scheduleEvents.filter(e=>{const d=new Date(Number(e.date.slice(0,4)),Number(e.date.slice(5,7))-1,Number(e.date.slice(8,10)));return d.getDay()===dayOfWeek&&classMatchesRotationWeek(weekType,getRotationWeekType(d,state.rotationAnchorDate));}).map(e=>({id:e.id,title:e.title,startTime:e.time,endTime:e.endTime,kind:'event' as const}));
       const conflict=findScheduleConflict({startTime,endTime},[...cl,...ev]);
       if(conflict){get().showToast('Overlaps with '+conflict.kind+': '+conflict.title+'. Choose a Free Time slot.');return false;}
       const created = await createClass({
@@ -971,7 +971,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
     try {
       await get().loadFromDatabase();
       const cl=get().classSchedule.filter(c=>c.id!==id&&c.dayOfWeek===next.dayOfWeek&&(next.weekType==='every'||c.weekType==='every'||c.weekType===next.weekType)).map(c=>({id:c.id,title:c.title,startTime:c.startTime,endTime:c.endTime,kind:'class' as const}));
-      const ev=get().scheduleEvents.filter(e=>new Date(Number(e.date.slice(0,4)),Number(e.date.slice(5,7))-1,Number(e.date.slice(8,10))).getDay()===next.dayOfWeek).map(e=>({id:e.id,title:e.title,startTime:e.time,endTime:e.endTime,kind:'event' as const}));
+      const ev=get().scheduleEvents.filter(e=>{const d=new Date(Number(e.date.slice(0,4)),Number(e.date.slice(5,7))-1,Number(e.date.slice(8,10)));return d.getDay()===next.dayOfWeek&&classMatchesRotationWeek(next.weekType,getRotationWeekType(d,get().rotationAnchorDate));}).map(e=>({id:e.id,title:e.title,startTime:e.time,endTime:e.endTime,kind:'event' as const}));
       const conflict=findScheduleConflict({startTime:next.startTime,endTime:next.endTime},[...cl,...ev]);
       if(conflict){get().showToast('Overlaps with '+conflict.kind+': '+conflict.title+'. Choose a Free Time slot.');return false;}
       const updated = await updateClass(id, {
