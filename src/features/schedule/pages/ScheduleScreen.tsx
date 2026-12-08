@@ -32,7 +32,23 @@ export default function ScheduleScreen() {
     openModal,
     tasks,
     toggleTask,
+    loadFromDatabase,
   } = useDayflowStore();
+
+  useEffect(() => {
+    let active = true;
+    const refreshSchedule = () => {
+      void loadFromDatabase(true).catch((error) => {
+        if (active) console.error('Unable to refresh schedule records:', error);
+      });
+    };
+    refreshSchedule();
+    window.addEventListener('focus', refreshSchedule);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', refreshSchedule);
+    };
+  }, [loadFromDatabase]);
 
   const [today, setToday] = useState(() => new Date());
   useEffect(() => {
