@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { findScheduleConflict, getFreeTimeSlots, intervalsOverlap } from '../src/features/schedule/utils/scheduleConflicts.ts';
+test('detects overlaps and allows back-to-back blocks',()=>{assert.equal(intervalsOverlap('08:30','09:30','09:00','10:00'),true);assert.equal(intervalsOverlap('08:00','09:00','09:00','10:00'),false);});
+test('ignores the item currently being edited',()=>{const old=[{id:1,title:'Class',startTime:'08:00',endTime:'09:00'}];assert.equal(findScheduleConflict({id:1,startTime:'08:30',endTime:'09:30'},old),undefined);assert.equal(findScheduleConflict({startTime:'08:30',endTime:'09:30'},old)?.title,'Class');});
+test('calculates Free Time and merges overlapping occupied blocks',()=>{assert.deepEqual(getFreeTimeSlots([{startTime:'08:00',endTime:'09:00'},{startTime:'08:30',endTime:'10:00'},{startTime:'11:00',endTime:'12:30'}],7,13),[{startMinute:420,endMinute:480,startTime:'07:00',endTime:'08:00'},{startMinute:600,endMinute:660,startTime:'10:00',endTime:'11:00'},{startMinute:750,endMinute:780,startTime:'12:30',endTime:'13:00'}]);});
+test('shows full Free Time when no classes or events are scheduled',()=>{assert.deepEqual(getFreeTimeSlots([],7,19)[0],{startMinute:420,endMinute:1140,startTime:'07:00',endTime:'19:00'});});
