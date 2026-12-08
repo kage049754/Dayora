@@ -54,7 +54,7 @@ const App: React.FC = () => {
 
   useEffect(() => {
     if (brandPalettes[theme.primaryColor]) return;
-    void useDayflowStore.getState().applyTheme(theme.mode, '#1B6B50', theme.fontFamily);
+    void useDayflowStore.getState().applyTheme(theme.mode, '#7854A8', theme.fontFamily);
   }, [theme.mode, theme.primaryColor, theme.fontFamily]);
 
   useEffect(() => {
@@ -63,13 +63,13 @@ const App: React.FC = () => {
     root.classList.toggle('dark', isDark);
     root.setAttribute('data-mode', theme.mode);
     root.style.colorScheme = theme.mode;
-    root.style.setProperty('--app-background', isDark ? '#101B16' : '#F4F7F3');
-    root.style.setProperty('--surface-background', isDark ? '#192720' : '#FFFFFF');
-    root.style.setProperty('--app-text', isDark ? '#EEF5F0' : '#183126');
-    root.style.setProperty('--app-muted', isDark ? '#A4B6AA' : '#687D72');
-    root.style.setProperty('--app-border', isDark ? '#30463A' : '#DFE9E0');
-    root.style.setProperty('--app-soft-surface', isDark ? '#22372C' : '#ECF3ED');
-    root.style.setProperty('--app-soft-border', isDark ? '#354E40' : '#D8E7DB');
+    root.style.setProperty('--app-background', isDark ? '#191323' : '#F7F4FB');
+    root.style.setProperty('--surface-background', isDark ? '#241B31' : '#FFFFFF');
+    root.style.setProperty('--app-text', isDark ? '#F3EDF9' : '#30243D');
+    root.style.setProperty('--app-muted', isDark ? '#BBAFC9' : '#81758E');
+    root.style.setProperty('--app-border', isDark ? '#40334F' : '#E8E0EF');
+    root.style.setProperty('--app-soft-surface', isDark ? '#302440' : '#F0EAF6');
+    root.style.setProperty('--app-soft-border', isDark ? '#49395A' : '#E3D8ED');
 
     const palette = brandPalettes[theme.primaryColor] ?? brandPalettes['#1B6B50'];
     root.style.setProperty('--color-primary', theme.primaryColor);
@@ -166,7 +166,9 @@ const App: React.FC = () => {
 
   return (
     <>
-      <RouterProvider router={router} />
+      <div className="app-startup-enter min-h-0 flex-1 flex flex-col">
+        <RouterProvider router={router} />
+      </div>
       <Suspense fallback={null}><CenteredModal /></Suspense>
       {databaseReady && <Suspense fallback={null}><OnboardingExperience /></Suspense>}
     </>
