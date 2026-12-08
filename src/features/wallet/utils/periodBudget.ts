@@ -93,3 +93,27 @@ export function calculatePeriodBudgetSpent(
     return next;
   }, 0);
 }
+
+
+/**
+ * Converts a saved allowance into an equivalent amount for the selected reporting period.
+ * The configured allowance frequency remains unchanged; only its displayed period changes.
+ */
+export function calculateAllowanceForPeriod(
+  amountCentavos: number,
+  configuredPeriod: BudgetPeriodType,
+  selectedPeriod: BudgetPeriodType,
+  date: Date,
+): number {
+  if (!Number.isSafeInteger(amountCentavos) || amountCentavos < 0) {
+    throw new Error('Allowance must be a non-negative integer amount in centavos.');
+  }
+  const configuredRange = getBudgetPeriodRange(date, configuredPeriod);
+  const selectedRange = getBudgetPeriodRange(date, selectedPeriod);
+  const dayLength = (range: BudgetPeriodRange) => {
+    const start = new Date(`${range.startDate}T00:00:00`).getTime();
+    const end = new Date(`${range.endExclusive}T00:00:00`).getTime();
+    return (end - start) / 86400000;
+  };
+  return Math.round(amountCentavos * dayLength(selectedRange) / dayLength(configuredRange));
+}
