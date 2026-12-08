@@ -57,6 +57,7 @@ export default function SettingsScreen() {
     try {
       if (!await savePreference('confirm_before_exit', String(enabled))) throw new Error('Exit preference could not be saved.');
       setConfirmBeforeExit(enabled);
+      window.dispatchEvent(new CustomEvent('dayflow:exit-confirmation-changed', { detail: { enabled } }));
       showToast(enabled ? 'Exit confirmation enabled.' : 'Back button will close DayFlow without asking.');
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Could not update exit preference.');
