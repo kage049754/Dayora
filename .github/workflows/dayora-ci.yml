@@ -145,9 +145,15 @@ jobs:
             echo "Exact-alarm permission must not be included for inexact reminders."
             exit 1
           fi
+      - name: Upload verified DayFlow APK
+        if: ${{ always() && steps.verify-apk.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dayora-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
       - name: Install and launch offline on Android 13 emulator
         uses: reactivecircus/android-emulator-runner@v2
-        continue-on-error: true
         with:
           api-level: 33
           target: google_apis
@@ -181,11 +187,4 @@ jobs:
             ${{ runner.temp }}/dayflow-emulator-startup.png
             ${{ runner.temp }}/dayflow-emulator-logcat.txt
           if-no-files-found: warn
-      - name: Upload verified DayFlow APK
-        if: ${{ always() && steps.verify-apk.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: dayora-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
 
