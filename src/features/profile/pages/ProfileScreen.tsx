@@ -4,6 +4,7 @@ import { BenjuAvatar } from '@/components/ui/BrandAssets';
 import { Camera, Check, ChevronLeft, ChevronRight, Info, Pencil, Settings2, X, CircleHelp, UserRound } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
+import ImageCropper from '@/components/ui/ImageCropper';
 
 type ProfileSection = 'menu' | 'profile' | 'about' | 'help';
 
@@ -18,6 +19,7 @@ export default function ProfileScreen() {
   const [nameDraft, setNameDraft] = useState(profileName);
   const [profilePhoto, setProfilePhoto] = useState('');
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [pendingPhoto, setPendingPhoto] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -39,30 +41,25 @@ export default function ProfileScreen() {
         reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Invalid photo file.'));
         reader.readAsDataURL(file);
       });
-      const image = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const element = new Image();
-        element.onload = () => resolve(element);
-        element.onerror = () => reject(new Error('The selected photo could not be opened.'));
-        element.src = source;
-      });
-      const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error('Photo processing is unavailable on this device.');
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const compressed = canvas.toDataURL('image/jpeg', 0.82);
-      if (!await savePreference('profile_photo_data_url', compressed)) throw new Error('Could not save the profile photo.');
-      setProfilePhoto(compressed);
-      showToast('Profile photo updated.');
+      setPendingPhoto(source);
     } catch (error) {
-      console.error('Profile photo update failed:', error);
-      showToast(error instanceof Error ? error.message : 'Could not update profile photo.');
+      showToast(error instanceof Error ? error.message : 'Could not open this photo.');
     } finally {
       setPhotoBusy(false);
       if (photoInput.current) photoInput.current.value = '';
     }
+  };
+
+  const saveCroppedPhoto = async (cropped: string) => {
+    setPhotoBusy(true);
+    try {
+      if (!await savePreference('profile_photo_data_url', cropped)) throw new Error('Could not save the profile photo.');
+      setProfilePhoto(cropped);
+      setPendingPhoto('');
+      showToast('Profile photo updated.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not update profile photo.');
+    } finally { setPhotoBusy(false); }
   };
 
   const title = section === 'menu' ? 'Account' : section === 'profile' ? 'Profile' : section === 'about' ? 'About DayFlow' : 'Help & Support';
@@ -134,6 +131,8 @@ export default function ProfileScreen() {
           <p className="mt-4 text-center text-[10px] text-ink-500">Profile information is stored locally on this device.</p>
         </div>
       )}
+
+      {pendingPhoto && <ImageCropper imageUrl={pendingPhoto} title="Crop profile picture" onCancel={() => setPendingPhoto('')} onComplete={(cropped) => void saveCroppedPhoto(cropped)} />}
 
       {section === 'about' && (
         <section className="rounded-[22px] border border-[var(--app-border)] bg-[var(--surface-background)] p-5 shadow-card">
