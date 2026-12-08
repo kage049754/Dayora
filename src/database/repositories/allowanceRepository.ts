@@ -79,7 +79,10 @@ export async function saveAllowanceSettings(amountCentavos: number, frequency: A
     { query: "INSERT OR REPLACE INTO application_preferences (key, value, updated_at) VALUES (?, ?, datetime('now'))", params: ['allowance_frequency', frequency] },
     { query: "INSERT OR REPLACE INTO application_preferences (key, value, updated_at) VALUES (?, ?, datetime('now'))", params: ['allowance_history_v1', JSON.stringify(history)] },
   ]);
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event('dayora:widget-refresh'));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('dayora:allowance-changed'));
+    window.dispatchEvent(new Event('dayora:widget-refresh'));
+  }
 }
 
 export async function getAllowanceSettings(): Promise<{ amountCentavos: number; frequency: AllowanceFrequency } | null> {
