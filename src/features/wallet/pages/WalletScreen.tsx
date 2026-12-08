@@ -305,9 +305,17 @@ export default function WalletScreen() {
           <div><h2 className="text-[13px] font-bold text-ink-900">Spending budget</h2><p className="mt-1 text-[10px] text-ink-500">Set an overall limit and optional category limits.</p></div>
           <span className="shrink-0 text-right text-[9px] font-semibold text-ink-500">{budgetRange.label}</span>
         </div>
-        <div className="mb-3 grid grid-cols-3 gap-1 rounded-[12px] bg-[#F0EAF6] p-1" role="group" aria-label="Budget period">
-          {(['day', 'week', 'month'] as const).map((period) => <button key={period} type="button" onClick={() => setBudgetPeriod(period)} aria-pressed={budgetPeriod === period} className={`min-h-9 rounded-[9px] text-[10px] font-bold transition-colors ${budgetPeriod === period ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-500'}`}>{period === 'day' ? 'Day' : period === 'week' ? 'Week' : 'Month'}</button>)}
-        </div>
+        <label className="mb-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-[12px] border border-[#E8E3F4] bg-[#F8F7FC] px-3">
+          <span className="text-[11px] font-semibold text-ink-700">Spending limit period</span>
+          <span className="relative flex min-w-[112px] items-center justify-end">
+            <select aria-label="Spending limit period" value={budgetPeriod} onChange={(event) => setBudgetPeriod(event.target.value as BudgetPeriodType)} className="w-full appearance-none rounded-[9px] bg-white py-2 pl-3 pr-8 text-right text-[11px] font-bold text-brand-700 outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+              <option value="day">Day</option>
+              <option value="week">Week</option>
+              <option value="month">Month</option>
+            </select>
+            <svg aria-hidden="true" className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-brand-700" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd"/></svg>
+          </span>
+        </label>
         <div className="grid grid-cols-2 gap-2">
           {BUDGET_CATEGORIES.map((category) => {
             const saved = savedBudgets.find((item) => item.category === category);
