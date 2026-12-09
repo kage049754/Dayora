@@ -1,7 +1,7 @@
 ﻿import { RouterProvider } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { getFontStackForTheme } from '@/utils/fontStack';
 import router from './router';
@@ -11,6 +11,11 @@ import { cleanupOrphanedTimetableImages } from '@/features/schedule/services/tim
 import { cancelDayoraNotifications, syncDayoraNotifications } from '@/features/notifications/services/localNotificationService';
 import { syncDayoraWidget } from '@/features/widget/services/widgetService';
 import OnboardingExperience from '@/features/onboarding/OnboardingExperience';
+interface DisplayModePlugin {
+  setEdgeToEdge(options: { enabled: boolean; dark: boolean }): Promise<{ enabled: boolean }>;
+}
+const DisplayMode = registerPlugin<DisplayModePlugin>('DisplayMode');
+
 const CenteredModal = lazy(() => import('@/components/modals/CenteredModal'));
 
 const brandPalettes: Record<string, Record<string, string>> = {
@@ -54,6 +59,19 @@ const App: React.FC = () => {
   const [databaseReady, setDatabaseReady] = useState(false);
   const [exitPromptOpen, setExitPromptOpen] = useState(false);
   const [skipExitPrompt, setSkipExitPrompt] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void getPreference('edge_to_edge_display').then(async (preference) => {
+      const enabled = preference?.value === 'true';
+      if (!active) return;
+      document.documentElement.dataset.edgeToEdge = String(enabled);
+      if (Capacitor.isNativePlatform()) {
+        await DisplayMode.setEdgeToEdge({ enabled, dark: theme.mode === 'dark' });
+      }
+    }).catch((error) => console.warn('Could not restore display mode:', error));
+    return () => { active = false; };
+  }, [theme.mode]);
 
   useEffect(() => {
     if (brandPalettes[theme.primaryColor]) return;
