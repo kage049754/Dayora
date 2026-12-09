@@ -24,13 +24,7 @@ class DayoraWidgetPlugin : Plugin() {
 
     @PluginMethod
     fun configureWidget(call: PluginCall) {
-        val mode = call.getString("mode") ?: "overview"
-        if (mode !in setOf("overview", "classes", "tasks", "wallet", "savings")) {
-            call.reject("Unsupported widget type")
-            return
-        }
         context.getSharedPreferences(DayoraWidgetProvider.PREFERENCES, 0).edit()
-            .putString(DayoraWidgetProvider.KEY_MODE, mode)
             .putBoolean(DayoraWidgetProvider.KEY_HIDE_MONEY, call.getBoolean("hideMoney", false) ?: false)
             .apply()
         DayoraWidgetProvider.updateAll(context)
