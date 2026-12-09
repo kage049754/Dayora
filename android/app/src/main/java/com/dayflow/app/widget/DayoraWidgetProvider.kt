@@ -93,7 +93,7 @@ abstract class DayoraWidgetProvider : AppWidgetProvider() {
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             listOf(
-                DayoraOverviewWidgetProvider::class.java to DayoraOverviewWidgetProvider(),
+                DayoraWidgetProviderOverview::class.java to DayoraWidgetProviderOverview(),
                 DayoraClassScheduleWidgetProvider::class.java to DayoraClassScheduleWidgetProvider(),
                 DayoraTasksWidgetProvider::class.java to DayoraTasksWidgetProvider(),
                 DayoraWalletWidgetProvider::class.java to DayoraWalletWidgetProvider(),
@@ -107,7 +107,7 @@ abstract class DayoraWidgetProvider : AppWidgetProvider() {
     }
 }
 
-class DayoraOverviewWidgetProvider : DayoraWidgetProvider() {
+class DayoraWidgetProviderOverview : DayoraWidgetProvider() {
     override val widgetMode = "overview"
 }
 
