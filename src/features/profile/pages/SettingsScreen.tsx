@@ -6,6 +6,7 @@ import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, 
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup, deleteAllLocalData } from '@/database/backupService';
 import { writeAndVerifyBackupFile } from '@/database/backupFileWriter';
+import { parseBackupFileContent } from '@/database/backupFileParser';
 import { requestLocalNotificationPermission, sendTestNotification } from '@/features/notifications/services/localNotificationService';
 import { configureDayflowWidget, syncDayoraWidget } from '@/features/widget/services/widgetService';
 import { clearActivityLog, pruneActivityLog } from '@/database/repositories/activityLogRepository';
@@ -410,7 +411,8 @@ export default function SettingsScreen() {
     if (!file) return;
     setRestoreBusy(true);
     try {
-      const parsed: unknown = JSON.parse(await file.text());
+      const fileContent = await file.text();
+      const parsed: unknown = parseBackupFileContent(fileContent);
       if (!validateBackup(parsed)) throw new Error('Unsupported or damaged backup file.');
       const counts = Object.values(parsed.data).reduce((sum, rows) => sum + rows.length, 0);
       const mediaCount = parsed.version === 2 ? parsed.media.length : 0;
