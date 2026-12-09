@@ -11,59 +11,25 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
-import java.io.BufferedReader
-import java.io.BufferedWriter
-import java.io.FilterInputStream
-import java.io.FilterOutputStream
 import java.io.IOException
-import java.io.InputStream
-import java.io.InputStreamReader
 import java.io.OutputStream
-import java.io.OutputStreamWriter
+import java.security.MessageDigest
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
-private class CountingOutputStream(output: OutputStream) : FilterOutputStream(output) {
-    var byteCount = 0L
-        private set
-
-    override fun write(value: Int) {
-        out.write(value)
-        byteCount += 1
-    }
-
-    override fun write(buffer: ByteArray, offset: Int, length: Int) {
-        out.write(buffer, offset, length)
-        byteCount += length
-    }
-}
-
-private class CountingInputStream(input: InputStream) : FilterInputStream(input) {
-    var byteCount = 0L
-        private set
-
-    override fun read(): Int {
-        val value = `in`.read()
-        if (value >= 0) byteCount += 1
-        return value
-    }
-
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
-        val count = `in`.read(buffer, offset, length)
-        if (count > 0) byteCount += count
-        return count
-    }
-}
+private data class BackupWriteSession(
+    val uri: Uri,
+    val output: OutputStream,
+    val digest: MessageDigest,
+    var bytesWritten: Long = 0L,
+)
 
 @CapacitorPlugin(name = "BackupFile")
 class BackupFilePlugin : Plugin() {
     @PluginMethod
-    fun save(call: PluginCall) {
+    fun start(call: PluginCall) {
         val filename = call.getString("filename")
-        val content = call.getString("content")
-        if (filename == null || content == null) {
-            call.reject("Backup filename or content is missing.")
-            return
-        }
-        if (!filename.matches(Regex("^dayflow-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\\.json$"))) {
+        if (filename == null || !filename.matches(Regex("^dayflow-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\\\\.json$"))) {
             call.reject("Invalid backup filename.")
             return
         }
@@ -73,78 +39,138 @@ class BackupFilePlugin : Plugin() {
             type = "application/json"
             putExtra(Intent.EXTRA_TITLE, filename)
         }
-        // Android asks the user where to save; this uses the Storage Access Framework and needs no broad storage permission.
-        saveCalls[call.callbackId] = content
-        startActivityForResult(call, intent, "handleSaveResult")
+        startActivityForResult(call, intent, "handleCreateResult")
     }
 
     @ActivityCallback
-    private fun handleSaveResult(call: PluginCall?, result: ActivityResult) {
+    private fun handleCreateResult(call: PluginCall?, result: ActivityResult) {
         if (call == null) return
-        val content = saveCalls.remove(call.callbackId)
         if (result.resultCode != Activity.RESULT_OK) {
             call.reject("Backup export was cancelled.")
             return
         }
-        val uri: Uri = result.data?.data ?: run {
+        val uri = result.data?.data
+        if (uri == null) {
             call.reject("Android did not return a save location.")
             return
         }
-        if (content == null) {
-            call.reject("Backup content is no longer available. Try exporting again.")
+        try {
+            val output = context.contentResolver.openOutputStream(uri, "w")
+                ?: throw IOException("Android could not open the selected file for writing.")
+            val sessionId = UUID.randomUUID().toString()
+            sessions[sessionId] = BackupWriteSession(uri, output, MessageDigest.getInstance("SHA-256"))
+            val displayName = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null } ?: "DayFlow backup"
+            call.resolve(JSObject().apply {
+                put("sessionId", sessionId)
+                put("path", displayName)
+            })
+        } catch (error: Exception) {
+            call.reject("Could not prepare the selected backup file.", error)
+        }
+    }
+
+    @PluginMethod
+    fun writeChunk(call: PluginCall) {
+        val sessionId = call.getString("sessionId")
+        val chunk = call.getString("chunk")
+        if (sessionId == null || chunk == null) {
+            call.reject("Backup transfer session or data chunk is missing.")
             return
         }
-
+        if (chunk.length > MAX_CHUNK_CHARACTERS) {
+            call.reject("Backup data chunk is too large.")
+            return
+        }
+        val session = sessions[sessionId]
+        if (session == null) {
+            call.reject("Backup transfer session expired. Start the backup again.")
+            return
+        }
         try {
-            // Stream UTF-8 text to disk. Do not create a second full-size byte array for large photo backups.
-            val rawOutput = context.contentResolver.openOutputStream(uri, "w")
-                ?: throw IOException("Android could not open the selected file for writing.")
-            val countedOutput = CountingOutputStream(rawOutput)
-            BufferedWriter(OutputStreamWriter(countedOutput, Charsets.UTF_8)).use { writer ->
-                writer.write(content)
+            val bytes = chunk.toByteArray(Charsets.UTF_8)
+            synchronized(session) {
+                session.output.write(bytes)
+                session.digest.update(bytes)
+                session.bytesWritten += bytes.size
+                session.output.flush()
             }
-            val bytesWritten = countedOutput.byteCount
+            call.resolve()
+        } catch (error: Exception) {
+            sessions.remove(sessionId)
+            runCatching { session.output.close() }
+            call.reject("Could not write a backup data chunk.", error)
+        }
+    }
 
-            // Verify in small buffers so large backups do not require another full-size in-memory copy.
-            val rawInput = context.contentResolver.openInputStream(uri)
-                ?: throw IOException("Android could not verify the saved backup file.")
-            val countedInput = CountingInputStream(rawInput)
-            var verifiedCharacters = 0
-            BufferedReader(InputStreamReader(countedInput, Charsets.UTF_8)).use { reader ->
-                val buffer = CharArray(8192)
+    @PluginMethod
+    fun finish(call: PluginCall) {
+        val sessionId = call.getString("sessionId")
+        if (sessionId == null) {
+            call.reject("Backup transfer session is missing.")
+            return
+        }
+        val session = sessions.remove(sessionId)
+        if (session == null) {
+            call.reject("Backup transfer session expired. Start the backup again.")
+            return
+        }
+        try {
+            val expectedDigest: ByteArray
+            val bytesWritten: Long
+            synchronized(session) {
+                session.output.flush()
+                session.output.close()
+                expectedDigest = session.digest.digest()
+                bytesWritten = session.bytesWritten
+            }
+
+            val verifyDigest = MessageDigest.getInstance("SHA-256")
+            var verifiedBytes = 0L
+            context.contentResolver.openInputStream(session.uri)?.use { input ->
+                val buffer = ByteArray(32 * 1024)
                 while (true) {
-                    val count = reader.read(buffer)
+                    val count = input.read(buffer)
                     if (count < 0) break
-                    val chunk = String(buffer, 0, count)
-                    if (!content.regionMatches(verifiedCharacters, chunk, 0, count)) {
-                        throw IOException("The saved backup file is incomplete or changed during saving.")
-                    }
-                    verifiedCharacters += count
+                    verifyDigest.update(buffer, 0, count)
+                    verifiedBytes += count
                 }
-            }
-            if (verifiedCharacters != content.length || countedInput.byteCount != bytesWritten) {
-                throw IOException("The saved backup file is incomplete or changed during saving.")
+            } ?: throw IOException("Android could not reopen the saved backup for verification.")
+
+            if (verifiedBytes != bytesWritten || !expectedDigest.contentEquals(verifyDigest.digest())) {
+                throw IOException("The saved backup is incomplete or changed during writing.")
             }
 
-            val storedSize = context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
+            val storedSize = context.contentResolver.query(session.uri, arrayOf(OpenableColumns.SIZE), null, null, null)
                 ?.use { cursor -> if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else -1L } ?: -1L
             if (storedSize >= 0 && storedSize != bytesWritten) {
                 throw IOException("The saved backup file size does not match the exported data.")
             }
-            val displayName = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else filenameFallback } ?: filenameFallback
+
             call.resolve(JSObject().apply {
-                put("uri", uri.toString())
+                put("uri", session.uri.toString())
                 put("size", bytesWritten)
-                put("path", displayName)
+                put("sha256", expectedDigest.joinToString("") { "%02x".format(it) })
             })
         } catch (error: Exception) {
-            call.reject("Could not save the DayFlow backup file to the selected location.", error)
+            runCatching { session.output.close() }
+            call.reject("Could not finish or verify the DayFlow backup file.", error)
         }
     }
 
+    @PluginMethod
+    fun cancel(call: PluginCall) {
+        val sessionId = call.getString("sessionId")
+        if (sessionId != null) {
+            sessions.remove(sessionId)?.let { session ->
+                runCatching { session.output.close() }
+            }
+        }
+        call.resolve()
+    }
+
     companion object {
-        private const val filenameFallback = "DayFlow backup"
-        private val saveCalls = java.util.concurrent.ConcurrentHashMap<String, String>()
+        private const val MAX_CHUNK_CHARACTERS = 48 * 1024
+        private val sessions = ConcurrentHashMap<String, BackupWriteSession>()
     }
 }
