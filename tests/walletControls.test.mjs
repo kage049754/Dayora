@@ -38,7 +38,7 @@ test('global add action is a raised center button in the bottom navigation', () 
 test('allowance and total expenses share one Money Overview card', () => {
   assert.match(wallet, /wallet-summary-card[\s\S]*Allowance &amp; Balance/);
   assert.match(wallet, /Your allowance, spending and remaining money\./);
-  assert.match(wallet, /Allowance history/);
+  assert.match(wallet, /Money added history/);
   assert.match(wallet, /Total Expenses/);
 });
 
