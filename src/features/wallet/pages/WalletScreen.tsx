@@ -115,6 +115,13 @@ export default function WalletScreen() {
     budgetRange.endExclusive,
     category,
   );
+  const overallBudgetLimit = BUDGET_CATEGORIES.reduce((sum, category) => {
+    const raw = (budgetInputs[category] ?? '').trim();
+    const amount = Number(raw);
+    return raw && Number.isFinite(amount) && amount > 0 ? sum + Math.round(amount * 100) : sum;
+  }, 0);
+  const overallBudgetSpent = spentForBudgetCategory('Overall');
+  const overallBudgetUsage = calculateBudgetUsage(overallBudgetSpent, overallBudgetLimit);
   const activeExpensePeriod = selectedRange === 'Today' ? 'day' : selectedRange === 'This Week' ? 'week' : 'month';
   const allowancePeriodType: BudgetPeriodType = allowanceFrequency === 'daily' ? 'day' : allowanceFrequency === 'weekly' ? 'week' : 'month';
   const allowanceRange = getBudgetPeriodRange(now, activeExpensePeriod);
@@ -300,19 +307,26 @@ export default function WalletScreen() {
       </section>
 
       <section className="mb-5 rounded-[20px] border border-[#ECE8FA] bg-white p-4 shadow-card">
-        <button
-          type="button"
-          aria-expanded={isSpendingBudgetExpanded}
-          aria-controls="spending-budget-details"
-          onClick={() => setIsSpendingBudgetExpanded((expanded) => !expanded)}
-          className="flex min-h-10 w-full items-center justify-between gap-3 text-left"
-        >
-          <span className="text-[13px] font-bold text-ink-900">Spending budget</span>
-          <svg aria-hidden="true" className={`h-4 w-4 shrink-0 text-brand-700 transition-transform ${isSpendingBudgetExpanded ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd"/></svg>
-        </button>
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            aria-expanded={isSpendingBudgetExpanded}
+            aria-controls="spending-budget-details"
+            onClick={() => setIsSpendingBudgetExpanded((expanded) => !expanded)}
+            className="flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2 text-left"
+          >
+            <span className="truncate text-[13px] font-bold text-ink-900">Spending budget</span>
+            <svg aria-hidden="true" className={`h-4 w-4 shrink-0 text-brand-700 transition-transform ${isSpendingBudgetExpanded ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd"/></svg>
+          </button>
+          <div className="shrink-0 rounded-[11px] border border-brand-100 bg-brand-50 px-3 py-2 text-right" aria-live="polite">
+            <div className="text-[9px] font-semibold text-brand-700">Overall limit</div>
+            <div className="text-[12px] font-extrabold tabular-nums text-brand-800">{formatPesoFromCentavos(overallBudgetLimit, true)}</div>
+            <div className="text-[8px] font-medium tabular-nums text-ink-500">{formatPesoFromCentavos(overallBudgetSpent, true)} spent{overallBudgetUsage.remaining === null ? '' : ` · ${formatPesoFromCentavos(overallBudgetUsage.remaining, true)} left`}</div>
+          </div>
+        </div>
         {isSpendingBudgetExpanded && <div id="spending-budget-details" className="mt-3">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <p className="text-[10px] text-ink-500">Set limits for each category. The overall limit is calculated automatically from all category limits.</p>
+          <p className="text-[10px] text-ink-500">Set a limit for each category. Overall limit is the sum of these category limits.</p>
           <span className="shrink-0 text-right text-[9px] font-semibold text-ink-500">{budgetRange.label}</span>
         </div>
         <label className="mb-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-[12px] border border-[#E8E3F4] bg-[#F8F7FC] px-3">
@@ -327,7 +341,7 @@ export default function WalletScreen() {
           </span>
         </label>
         <div className="grid grid-cols-2 gap-2">
-          {BUDGET_CATEGORIES.map((category) => {
+          {BUDGET_CATEGORIES.filter((category) => category !== 'Overall').map((category) => {
             const saved = savedBudgets.find((item) => item.category === category);
             const spent = spentForBudgetCategory(category);
             const limit = saved?.amount ?? 0;
@@ -337,7 +351,7 @@ export default function WalletScreen() {
             return (
               <div key={category} className="min-w-0 rounded-[13px] bg-[#F8F7FC] p-2.5">
                 <div className="mb-1.5 flex min-h-[28px] items-start justify-between gap-1">
-                  <span className="min-w-0 text-[10px] font-bold leading-tight text-ink-900">{category === 'Overall' ? 'Overall limit' : EXPENSE_CATEGORIES.find((item) => item.value === category)?.label ?? category}</span>
+                  <span className="min-w-0 text-[10px] font-bold leading-tight text-ink-900">{EXPENSE_CATEGORIES.find((item) => item.value === category)?.label ?? category}</span>
                   {saved && <span className={`shrink-0 text-[9px] font-semibold ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{remaining < 0 ? 'Over' : 'Left'} {formatPesoFromCentavos(Math.abs(remaining), true)}</span>}
                 </div>
                 <label className="flex min-w-0 items-center rounded-[9px] border border-[#E8E3F4] bg-white px-2">
