@@ -259,9 +259,15 @@ export default function WalletScreen() {
     }
     setSavingBudget('all');
     try {
-      await Promise.all(entries.map(({ category, raw }) =>
-        savePeriodBudget(budgetPeriod, budgetPeriodKey, category, Math.round(Number(raw) * 100))
-      ));
+      const clearedCategories = savedBudgets
+        .filter((item) => !(budgetInputs[item.category] ?? '').trim())
+        .map((item) => item.category);
+      await Promise.all([
+        ...clearedCategories.map((category) => clearPeriodBudget(budgetPeriod, budgetPeriodKey, category)),
+        ...entries.map(({ category, raw }) =>
+          savePeriodBudget(budgetPeriod, budgetPeriodKey, category, Math.round(Number(raw) * 100))
+        ),
+      ]);
       const [rows, history] = await Promise.all([
         getPeriodBudgets(budgetPeriod, budgetPeriodKey),
         getPeriodBudgetHistory(budgetPeriod),
@@ -458,7 +464,6 @@ export default function WalletScreen() {
         </label>
         <div className="grid grid-cols-2 gap-2">
           {BUDGET_CATEGORIES.filter((category) => category !== 'Overall').map((category) => {
-            const saved = savedBudgets.find((item) => item.category === category);
             const spent = spentForBudgetCategory(category);
             const rawLimit = (budgetInputs[category] ?? '').trim();
             const parsedLimit = Number(rawLimit);
@@ -485,7 +490,7 @@ export default function WalletScreen() {
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => void saveAllBudgets()} disabled={savingBudget !== null} className="min-h-10 rounded-[11px] bg-brand-600 px-2 text-[10px] font-bold text-white disabled:opacity-50">{savingBudget === 'all' ? 'Saving…' : 'Save all budgets'}</button>
-          <button type="button" onClick={() => void clearAllBudgets()} disabled={savingBudget !== null || savedBudgets.length === 0} className="min-h-10 rounded-[11px] border border-rose-200 bg-rose-50 px-2 text-[10px] font-bold text-rose-700 disabled:opacity-50">{savingBudget === 'clear' ? 'Clearing…' : 'Clear all budgets'}</button>
+          <button type="button" onClick={() => void clearAllBudgets()} disabled={savingBudget !== null || (savedBudgets.length === 0 && Object.values(budgetInputs).every((value) => !value.trim()))} className="min-h-10 rounded-[11px] border border-rose-200 bg-rose-50 px-2 text-[10px] font-bold text-rose-700 disabled:opacity-50">{savingBudget === 'clear' ? 'Clearing…' : 'Clear all budgets'}</button>
         </div>
         {budgetHistoryPeriods.length > 0 && <details className="mt-3 rounded-[12px] border border-[#ECE8FA] bg-[#FAF9FD] px-3 py-2">
           <summary className="cursor-pointer text-[10px] font-bold text-ink-700">Previous {budgetPeriod} budgets ({budgetHistoryPeriods.length})</summary>
