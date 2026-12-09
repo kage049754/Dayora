@@ -8,7 +8,7 @@ import { createBackup, restoreBackup, validateBackup, deleteAllLocalData } from 
 import { writeAndVerifyBackupFile } from '@/database/backupFileWriter';
 import { requestLocalNotificationPermission, sendTestNotification } from '@/features/notifications/services/localNotificationService';
 import { syncDayoraWidget } from '@/features/widget/services/widgetService';
-import { pruneActivityLog } from '@/database/repositories/activityLogRepository';
+import { clearActivityLog, pruneActivityLog } from '@/database/repositories/activityLogRepository';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 
 interface BackupFilePlugin {
@@ -172,6 +172,18 @@ export default function SettingsScreen() {
   };
 
   const resetNavigation = () => void saveNavigationPreferences(DEFAULT_NAVIGATION_ORDER, []);
+
+  const clearActivityHistory = async () => {
+    if (activityBusy || !window.confirm('Clear all activity history? This cannot be undone.')) return;
+    setActivityBusy(true);
+    try {
+      const deleted = await clearActivityLog();
+      showToast(deleted > 0 ? `Cleared ${deleted.toLocaleString()} activity history entries.` : 'Activity history is already empty.');
+    } catch (error) {
+      console.error('Unable to clear activity history:', error);
+      showToast(error instanceof Error ? error.message : 'Could not clear activity history.');
+    } finally { setActivityBusy(false); }
+  };
 
   const updateActivityRetention = async (value: string) => {
     if (![100, 250, 500, 1000].includes(Number(value))) return;
@@ -436,7 +448,7 @@ export default function SettingsScreen() {
           <section role="dialog" aria-modal="true" aria-labelledby="delete-all-title" className="w-full max-w-sm rounded-[22px] border border-red-100 bg-white p-5 shadow-2xl">
             <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-red-50 text-red-700"><Trash2 className="h-5 w-5" /></div>
             <h2 id="delete-all-title" className="text-[15px] font-extrabold text-ink-900">Delete all DayFlow data?</h2>
-            <p className="mt-2 text-[11px] leading-relaxed text-ink-600">This permanently deletes your classes, events, tasks, expenses, savings goals, budgets, settings and saved timetable photos from this device. Your activity history is kept.</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-ink-600">This permanently deletes your classes, events, tasks, expenses, savings goals, budgets, activity history, settings and saved timetable photos from this device. Export a backup first if you may need these records later.</p>
             <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-center text-[11px] font-bold text-red-700">{deleteAllCountdown > 0 ? `Please wait ${deleteAllCountdown} second${deleteAllCountdown === 1 ? '' : 's'} before confirming.` : 'The cooldown is complete. Confirm only if you want to erase everything.'}</p>
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button type="button" onClick={cancelDeleteAllData} disabled={deleteAllBusy} className="min-h-[44px] rounded-xl border border-[var(--app-border)] px-3 text-[11px] font-bold text-ink-700 disabled:opacity-50">Cancel</button>
@@ -470,7 +482,7 @@ export default function SettingsScreen() {
             <div className="border-t border-[#F0EDF8] px-2.5 py-3">
               <button type="button" onClick={beginDeleteAllData} disabled={backupBusy || restoreBusy || deleteAllBusy} className="flex min-h-[48px] w-full items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-left text-red-700 disabled:opacity-50">
                 <Trash2 className="h-[18px] w-[18px]" />
-                <span className="flex-1"><span className="block text-[12px] font-bold">Delete all data</span><span className="mt-0.5 block text-[10px] text-red-600">Remove app records and timetable photos; keep activity history</span></span>
+                <span className="flex-1"><span className="block text-[12px] font-bold">Delete all data</span><span className="mt-0.5 block text-[10px] text-red-600">Permanently remove all records, history and timetable photos from this device</span></span>
               </button>
             </div>
           </div>
@@ -510,7 +522,12 @@ export default function SettingsScreen() {
         <select id="activity-retention" value={activityRetention} disabled={activityBusy} onChange={(event) => void updateActivityRetention(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--app-border)] bg-[var(--surface-background)] px-3 text-[12px] text-ink-900 disabled:opacity-50">
           <option value="100">100 entries</option><option value="250">250 entries</option><option value="500">500 entries</option><option value="1000">1,000 entries</option>
         </select>
-        <p className="mt-3 text-[9px] leading-relaxed text-ink-500">Activity history is kept when you use Delete all data.</p>
+        <div className="mt-3 flex flex-col gap-2">
+          <p className="text-[9px] leading-relaxed text-ink-500">Activity history is also removed when you use Delete all data.</p>
+          <button type="button" onClick={() => void clearActivityHistory()} disabled={activityBusy} className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-[11px] font-bold text-red-700 disabled:opacity-50">
+            <Trash2 className="h-4 w-4" /> {activityBusy ? 'Clearing…' : 'Clear all activity history'}
+          </button>
+        </div>
       </section>
 
 
