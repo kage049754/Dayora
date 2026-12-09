@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Bell, BookOpen, CalendarDays, Camera, Check, ChevronRight, CirclePlus, FileImage, ShieldCheck, UserRound, Wallet, ListTodo, CalendarPlus, PiggyBank } from 'lucide-react';
+import { Bell, BookOpen, CalendarDays, Camera, Check, ChevronRight, FileImage, UserRound, Wallet, ListTodo, PiggyBank } from 'lucide-react';
 import { requestLocalNotificationPermission } from '@/features/notifications/services/localNotificationService';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
