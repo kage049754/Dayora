@@ -147,8 +147,7 @@ export default function WalletScreen() {
     category,
   );
   const overallBudgetLimit = BUDGET_CATEGORIES.reduce((sum, category) => {
-    const raw = (budgetInputs[category] ?? '').trim();
-    const amount = Number(raw);
+    const raw = (budgetInputs[category] ?? '').trim();    const amount = Number(raw);
     return raw && Number.isFinite(amount) && amount > 0 ? sum + Math.round(amount * 100) : sum;
   }, 0);
   const overallBudgetSpent = spentForBudgetCategory('Overall');
@@ -297,8 +296,7 @@ export default function WalletScreen() {
         const link = document.createElement('a');
         link.href = url;
         link.download = fileName;
-        link.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+        link.click();        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
       }
       showToast('Spending report exported.');
     } catch (error) {
@@ -369,11 +367,11 @@ export default function WalletScreen() {
           </div>
         </div>
       <div className="relative z-[1] mt-4 rounded-[16px] border border-white/70 bg-white p-3 shadow-sm">
-        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0"><h2 className="text-[13px] font-bold text-[var(--app-text)]">Allowance &amp; Balance</h2><p className="mt-0.5 text-[10px] text-[var(--app-muted)]">Your allowance, spending and remaining money.</p></div>
-          <div className="flex shrink-0 gap-1.5">
-            <button type="button" onClick={() => { setShowDepositForm((value) => !value); setShowBalanceEditor(false); }} className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-label="Add allowance" title="Add allowance"><PlusCircle className="h-4 w-4" /></button>
-            <button type="button" onClick={() => { setShowBalanceEditor((value) => !value); setShowDepositForm(false); }} className="flex h-9 w-9 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-700" aria-label="Edit allowance" title="Edit allowance"><Edit className="h-4 w-4" /></button>
+        <div className="mb-3 flex w-full flex-nowrap items-center justify-between gap-2">
+          <div className="min-w-0 flex-1"><h2 className="whitespace-nowrap text-[12px] font-bold leading-tight text-[var(--app-text)]">Allowance &amp; Balance</h2><p className="mt-0.5 text-[9px] leading-tight text-[var(--app-muted)]">Your allowance, spending and remaining money.</p></div>
+          <div className="flex shrink-0 items-center gap-1">
+            <button type="button" onClick={() => { setShowDepositForm((value) => !value); setShowBalanceEditor(false); }} className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white" aria-label="Add allowance" title="Add allowance"><PlusCircle className="h-3.5 w-3.5" /></button>
+            <button type="button" onClick={() => { setShowBalanceEditor((value) => !value); setShowDepositForm(false); }} className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand-200 bg-brand-50 text-brand-700" aria-label="Edit allowance" title="Edit allowance"><Edit className="h-3.5 w-3.5" /></button>
           </div>
         </div>
         <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-3 py-2">
@@ -447,8 +445,7 @@ export default function WalletScreen() {
             const limit = saved?.amount ?? 0;
             const usage = calculateBudgetUsage(spent, limit);
             const remaining = usage.remaining ?? 0;
-            const progress = usage.progressPercent;
-            return (
+            const progress = usage.progressPercent;            return (
               <div key={category} className="min-w-0 rounded-[13px] bg-[#F8F7FC] p-2.5">
                 <div className="mb-1.5 flex min-h-[28px] items-start justify-between gap-1">
                   <span className="min-w-0 text-[10px] font-bold leading-tight text-ink-900">{EXPENSE_CATEGORIES.find((item) => item.value === category)?.label ?? category}</span>
