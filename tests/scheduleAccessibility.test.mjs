@@ -23,3 +23,12 @@ test('agenda date strip and weekly grid expose dates and item context', () => {
   assert.match(schedule, /loadFromDatabase\(true\)/);
   assert.match(schedule, /sticky left-0 z-20/);
 });
+
+
+test('week grid keeps the time gutter sticky and does not include task indicators or task cards', () => {
+  assert.match(schedule, /className="sticky left-0 z-30 border-r/);
+  assert.doesNotMatch(schedule, /sticky left-0 z-30 relative/);
+  assert.match(schedule, /const dayItemDates = new Set\(\[\.\.\.recurringEventDates, \.\.\.classDates\]/);
+  assert.doesNotMatch(schedule, /dayItemDates = new Set\(\[\.\.\.recurringEventDates, \.\.\.classDates, \.\.\.tasks/);
+  assert.match(schedule, /const dayTasks = tasks[\s\S]*const agendaItems = \[\.\.\.dayClasses, \.\.\.dayTasks, \.\.\.dayEvents\]/);
+});
