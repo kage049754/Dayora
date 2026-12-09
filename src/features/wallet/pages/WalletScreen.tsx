@@ -21,6 +21,7 @@ export default function WalletScreen() {
   const { expenses, savingsGoals, totalSavings, walletPeriod, setWalletPeriod, deleteExpense, openModal, showToast } = useDayflowStore();
   const [allowanceAmount, setAllowanceAmount] = useState('');
   const [allowanceFrequency, setAllowanceFrequency] = useState<AllowanceFrequency>('weekly');
+  const [allowanceViewPeriod, setAllowanceViewPeriod] = useState<BudgetPeriodType>('week');
   const [allowanceDeposits, setAllowanceDeposits] = useState<AllowanceDeposit[]>([]);
   const [allowanceDepositAmount, setAllowanceDepositAmount] = useState('');
   const [showAllowanceEditor, setShowAllowanceEditor] = useState(false);
@@ -133,14 +134,16 @@ export default function WalletScreen() {
   const overallBudgetUsage = calculateBudgetUsage(overallBudgetSpent, overallBudgetLimit);
   const activeExpensePeriod = selectedRange === 'Today' ? 'day' : selectedRange === 'This Week' ? 'week' : 'month';
   const allowancePeriodType: BudgetPeriodType = allowanceFrequency === 'daily' ? 'day' : allowanceFrequency === 'weekly' ? 'week' : 'month';
-  const allowanceRange = getBudgetPeriodRange(now, activeExpensePeriod);
+  const allowanceRange = getBudgetPeriodRange(now, allowanceViewPeriod);
   const configuredAllowance = Math.max(0, Math.round(Number(allowanceAmount || 0) * 100));
   const additionalAllowance = allowanceDeposits
     .filter((deposit) => deposit.date >= allowanceRange.startDate && deposit.date < allowanceRange.endExclusive)
     .reduce((sum, deposit) => sum + deposit.amountCentavos, 0);
   const recurringAllowance = allowanceFrequency === 'flexible'
     ? 0
-    : calculateAllowanceForPeriod(configuredAllowance, allowancePeriodType, activeExpensePeriod, now);
+    : calculateAllowanceForPeriod(configuredAllowance, allowancePeriodType, allowanceViewPeriod, now);
+  const cycleAllowancePeriod = () => setAllowanceViewPeriod((period) => period === 'day' ? 'week' : period === 'week' ? 'month' : 'day');
+  const cycleBudgetPeriod = () => setBudgetPeriod((period) => period === 'month' ? 'week' : period === 'week' ? 'day' : 'month');
   const allowanceForPeriod = recurringAllowance + additionalAllowance;
   const allowanceSpent = calculatePeriodBudgetSpent(expenses, allowanceRange.startDate, allowanceRange.endExclusive, 'Overall');
   const allowanceWindow = { allowance: allowanceForPeriod, spent: allowanceSpent, balance: allowanceForPeriod - allowanceSpent };
@@ -353,14 +356,20 @@ export default function WalletScreen() {
         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0"><h2 className="text-[13px] font-bold text-[var(--app-text)]">Allowance &amp; Balance</h2><p className="mt-0.5 text-[10px] text-[var(--app-muted)]">Your allowance, spending and remaining money.</p></div>
           <div className="flex shrink-0 gap-1.5">
-            <button type="button" onClick={() => { setShowDepositForm((value) => !value); setShowAllowanceEditor(false); }} className="min-h-9 rounded-xl bg-brand-600 px-3 py-2 text-[10px] font-bold text-white">Add allowance</button>
-            <button type="button" onClick={() => { setShowAllowanceEditor((value) => !value); setShowDepositForm(false); }} className="min-h-9 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[10px] font-bold text-brand-700">Edit allowance</button>
+            <button type="button" onClick={() => { setShowDepositForm((value) => !value); setShowAllowanceEditor(false); }} className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white" aria-label="Add allowance" title="Add allowance"><PlusCircle className="h-4 w-4" /></button>
+            <button type="button" onClick={() => { setShowAllowanceEditor((value) => !value); setShowDepositForm(false); }} className="flex h-9 w-9 items-center justify-center rounded-xl border border-brand-200 bg-brand-50 text-brand-700" aria-label="Edit allowance" title="Edit allowance"><Edit className="h-4 w-4" /></button>
           </div>
         </div>
-        <div className="mb-3 grid grid-cols-4 gap-1.5" role="group" aria-label="Allowance frequency">
-          {(['daily', 'weekly', 'monthly', 'flexible'] as const).map((frequency) => <button key={frequency} type="button" onClick={() => setAllowanceFrequency(frequency)} aria-pressed={allowanceFrequency === frequency} className={`min-h-9 rounded-lg border px-1 text-[9px] font-bold capitalize ${allowanceFrequency === frequency ? 'border-brand-600 bg-brand-600 text-white' : 'border-[var(--app-border)] bg-white text-[var(--app-text)]'}`}>{frequency === 'daily' ? 'Day' : frequency === 'weekly' ? 'Week' : frequency === 'monthly' ? 'Month' : 'Flexible'}</button>)}
+        <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-3 py-2">
+          <span className="text-[10px] font-semibold text-[var(--app-muted)]">Allowance &amp; balance period</span>
+          <button type="button" onClick={cycleAllowancePeriod} aria-label={`Allowance period: ${allowanceViewPeriod}. Tap to switch period`} className="min-h-9 min-w-[76px] rounded-lg border border-brand-200 bg-white px-3 py-2 text-[10px] font-extrabold text-brand-700">{allowanceViewPeriod === 'day' ? 'Day' : allowanceViewPeriod === 'week' ? 'Week' : 'Month'}</button>
         </div>
         {showAllowanceEditor && <div className="mb-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-soft-surface)] p-3">
+          <label className="block text-[10px] font-semibold text-[var(--app-muted)]">Allowance schedule
+            <select aria-label="Allowance schedule" value={allowanceFrequency} onChange={(event) => setAllowanceFrequency(event.target.value as AllowanceFrequency)} className="mt-1 h-10 w-full rounded-[10px] border border-[var(--app-border)] bg-white px-3 text-[11px] font-bold text-[var(--app-text)] outline-none">
+              <option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="flexible">Flexible (add deposits manually)</option>
+            </select>
+          </label>
           {allowanceFrequency !== 'flexible' ? <label className="mt-2 flex min-w-0 items-center rounded-[10px] border border-[var(--app-border)] bg-white px-3"><span className="mr-2 text-xs text-[var(--app-muted)]">₱</span><input aria-label="Recurring allowance amount in pesos" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Allowance amount" value={allowanceAmount} onChange={(event) => setAllowanceAmount(event.target.value)} className="h-10 w-full min-w-0 bg-transparent text-sm font-bold text-[var(--app-text)] outline-none" /></label> : <p className="mt-2 text-[10px] leading-relaxed text-[var(--app-muted)]">Flexible has no fixed schedule. Add each allowance deposit when you receive it.</p>}
           <p className="mt-2 text-[9px] font-medium text-[var(--app-muted)]" aria-live="polite">{savingAllowance ? 'Saving allowance automatically…' : 'Changes save automatically. No Save button needed.'}</p>
         </div>}
@@ -371,7 +380,7 @@ export default function WalletScreen() {
         </div>}
         <div className="grid grid-cols-3 gap-2 rounded-[13px] bg-[var(--app-soft-surface)] p-3">
           <div><p className="text-[9px] text-[var(--app-muted)]">Allowance</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.allowance, true)}</p></div>
-          <div><p className="text-[9px] text-[var(--app-muted)]">Spent this {activeExpensePeriod}</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.spent, true)}</p></div>
+          <div><p className="text-[9px] text-[var(--app-muted)]">Spent this {allowanceViewPeriod}</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.spent, true)}</p></div>
           <div><p className="text-[9px] text-[var(--app-muted)]">Balance</p><p className={`mt-1 truncate text-[12px] font-extrabold ${allowanceWindow.balance < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{formatPesoFromCentavos(allowanceWindow.balance, true)}</p></div>
         </div>
         {(allowanceDeposits.length > 0 || allowanceHistory.length > 0) && <details className="mt-3 rounded-[12px] border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-3 py-2">
@@ -417,14 +426,7 @@ export default function WalletScreen() {
         </div>
         <label className="mb-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-[12px] border border-[#E8E3F4] bg-[#F8F7FC] px-3">
           <span className="text-[11px] font-semibold text-ink-700">Spending limit period</span>
-          <span className="relative flex min-w-[112px] items-center justify-end">
-            <select aria-label="Spending limit period" value={budgetPeriod} onChange={(event) => setBudgetPeriod(event.target.value as BudgetPeriodType)} className="w-full appearance-none rounded-[9px] bg-white py-2 pl-3 pr-8 text-right text-[11px] font-bold text-brand-700 outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-              <option value="day">Day</option>
-              <option value="week">Week</option>
-              <option value="month">Month</option>
-            </select>
-            <svg aria-hidden="true" className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-brand-700" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd"/></svg>
-          </span>
+          <button type="button" onClick={cycleBudgetPeriod} aria-label={`Spending limit period: ${budgetPeriod}. Tap to switch period`} className="min-h-9 min-w-[76px] rounded-lg border border-brand-200 bg-white px-3 py-2 text-right text-[11px] font-bold text-brand-700">{budgetPeriod === 'day' ? 'Day' : budgetPeriod === 'week' ? 'Week' : 'Month'}</button>
         </label>
         <div className="grid grid-cols-2 gap-2">
           {BUDGET_CATEGORIES.filter((category) => category !== 'Overall').map((category) => {
