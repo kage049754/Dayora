@@ -29,7 +29,7 @@ class BackupFilePlugin : Plugin() {
     @PluginMethod
     fun start(call: PluginCall) {
         val filename = call.getString("filename")
-        if (filename == null || !filename.matches(Regex("^dayflow-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\\\\.json$"))) {
+        if (filename == null || !filename.matches(Regex("^dayflow-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\\.json$"))) {
             call.reject("Invalid backup filename.")
             return
         }
