@@ -396,6 +396,10 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         date: created.date,
         createdAt: created.created_at,
       };
+      const balanceBefore = await getCurrentBalance();
+      if (balanceBefore !== null) {
+        await setCurrentBalance(Math.max(0, balanceBefore - expense.amountCentavos));
+      }
       set((state) => ({
         expenses: [expense, ...state.expenses],
         totalExpenses: state.totalExpenses + amountCentavos,
@@ -434,6 +438,10 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
       } as any);
       if (!updated) throw new Error('Expense update did not affect a record');
       const newAmount = updates.amountCentavos ?? existing.amountCentavos;
+      const balanceBefore = await getCurrentBalance();
+      if (balanceBefore !== null && newAmount !== existing.amountCentavos) {
+        await setCurrentBalance(Math.max(0, balanceBefore + existing.amountCentavos - newAmount));
+      }
       set((state) => ({
         expenses: state.expenses.map((e) =>
           e.id === id ? { ...e, ...updates, title: nextTitle, amountCentavos: newAmount } : e
@@ -461,6 +469,10 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
     try {
       await get().loadFromDatabase();
       if (!await deleteExpense(id)) throw new Error('Expense delete did not affect a record');
+      const balanceBefore = await getCurrentBalance();
+      if (balanceBefore !== null) {
+        await setCurrentBalance(balanceBefore + exp.amountCentavos);
+      }
       set((state) => ({
         expenses: state.expenses.filter((e) => e.id !== id),
         totalExpenses: state.totalExpenses - exp.amountCentavos,
@@ -544,10 +556,8 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
       const expenseTitle = `Savings contribution: ${goal.title}`;
       const expenseDate = new Date().toISOString().slice(0, 10);
       const previousExpenseIds = new Set(get().expenses.map((expense) => expense.id));
-      await setCurrentBalance(balanceBefore - amountCentavos);
       const expenseSaved = await get().addExpense(expenseTitle, addedPesos, 'Saving', expenseDate);
       if (!expenseSaved) {
-        await setCurrentBalance(balanceBefore);
         throw new Error('Savings transaction could not be recorded');
       }
       const transactionExpense = get().expenses.find((expense) => !previousExpenseIds.has(expense.id));
@@ -556,7 +566,6 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         if (newCurrentCentavos == null) throw new Error('Savings contribution did not update a goal');
       } catch (contributionError) {
         if (transactionExpense) await get().deleteExpense(transactionExpense.id);
-        await setCurrentBalance(balanceBefore);
         throw contributionError;
       }
       const newCurrentCentavos = (get().savingsGoals.find((item) => item.id === id)?.currentCentavos ?? 0) + amountCentavos;
