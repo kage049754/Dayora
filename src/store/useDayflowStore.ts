@@ -177,7 +177,7 @@ interface DayflowState {
 
   logActivity: (type: ActivityType, title: string, subtitle: string) => Promise<void>;
 
-  applyTheme: (mode: 'light' | 'dark', primaryColor?: string, fontFamily?: string) => Promise<void>;
+  applyTheme: (mode: 'light' | 'dark', primaryColor?: string, fontFamily?: string, showConfirmation?: boolean) => Promise<void>;
   resetTheme: () => Promise<void>;
 
   showToast: (message: string) => void;
@@ -1098,7 +1098,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
   },
 
   // Theme
-  applyTheme: async (mode, primaryColor, fontFamily) => {
+  applyTheme: async (mode, primaryColor, fontFamily, showConfirmation = true) => {
     set((state) => ({
       theme: {
         mode,
@@ -1113,7 +1113,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
     } catch {
       // prefs are optional
     }
-    get().showToast('Theme applied');
+    if (showConfirmation) get().showToast('Theme applied');
   },
 
   resetTheme: async () => {
