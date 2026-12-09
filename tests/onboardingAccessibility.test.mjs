@@ -6,8 +6,8 @@ const onboarding = readFileSync(new URL('../src/features/onboarding/OnboardingEx
 const profile = readFileSync(new URL('../src/features/profile/pages/ProfileScreen.tsx', import.meta.url), 'utf8');
 
 test('first-run onboarding uses the installed app icon and keeps each step compact', () => {
-  assert.match(onboarding, /import appLogo from '@\/assets\/logo\/appLogo\.svg'/);
-  assert.match(onboarding, /src=\{appLogo\} alt="DayFlow app icon"/);
+  assert.doesNotMatch(onboarding, /assets\/logo\/appLogo\.svg/);
+  assert.match(onboarding, /src="\/icons\/favicon\.png" alt="DayFlow app icon"/);
   assert.match(onboarding, /max-h-\[calc\(100dvh-24px\)\].*overflow-hidden/);
   assert.doesNotMatch(onboarding, /max-h-\[94dvh\].*overflow-y-auto/);
   assert.match(onboarding, /DAYFLOW · FIRST-TIME SETUP/);
