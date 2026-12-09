@@ -11,20 +11,17 @@ test('registers the native backup file plugin with Capacitor', () => {
   assert.ok(plugin.includes('@CapacitorPlugin(name = "BackupFile")'));
 });
 
-test('opens the Android system save picker so users choose the backup destination', () => {
-  for (const expected of ['Intent.ACTION_CREATE_DOCUMENT', 'Intent.CATEGORY_OPENABLE', 'type = "application/json"', 'Intent.EXTRA_TITLE, filename', 'startActivityForResult']) {
+test('opens the Android system save picker before creating a write session', () => {
+  for (const expected of ['Intent.ACTION_CREATE_DOCUMENT', 'Intent.CATEGORY_OPENABLE', 'type = "application/json"', 'Intent.EXTRA_TITLE, filename', 'startActivityForResult', 'openOutputStream(uri, "w")']) {
     assert.ok(plugin.includes(expected), 'Missing Android save-picker behavior: ' + expected);
   }
 });
 
-test('streams and verifies the saved backup without allocating a second full-size copy', () => {
-  assert.ok(plugin.includes('BufferedWriter(OutputStreamWriter(countedOutput, Charsets.UTF_8))'));
-  assert.ok(plugin.includes('BufferedReader(InputStreamReader(countedInput, Charsets.UTF_8))'));
-  assert.ok(plugin.includes('content.regionMatches(verifiedCharacters, chunk, 0, count)'));
-  assert.ok(plugin.includes('countedInput.byteCount != bytesWritten'));
-  assert.ok(plugin.includes('OpenableColumns.SIZE'));
-  assert.ok(plugin.includes('storedSize != bytesWritten'));
-  assert.doesNotMatch(plugin, /content\.toByteArray|input\.readBytes\(\)|savedBytes\.contentEquals/);
+test('writes bounded chunks and verifies the completed document by SHA-256', () => {
+  for (const expected of ['fun start(call: PluginCall)', 'fun writeChunk(call: PluginCall)', 'fun finish(call: PluginCall)', 'MAX_CHUNK_CHARACTERS = 48 * 1024', 'MessageDigest.getInstance("SHA-256")', 'expectedDigest.contentEquals(verifyDigest.digest())', 'verifiedBytes != bytesWritten', 'OpenableColumns.SIZE']) {
+    assert.ok(plugin.includes(expected), 'Missing chunked backup behavior: ' + expected);
+  }
+  assert.doesNotMatch(plugin, /fun save\\(call: PluginCall\\)|getString\\("content"\\)/);
 });
 
 test('validates filenames and handles cancellation without reporting success', () => {
@@ -32,10 +29,11 @@ test('validates filenames and handles cancellation without reporting success', (
   assert.ok(plugin.includes('Backup export was cancelled'));
 });
 
-test('Settings uses the native Android writer and reports the chosen filename', () => {
+test('Settings uses chunked native export and rejects empty restore files', () => {
   assert.ok(settings.includes("registerPlugin<BackupFilePlugin>('BackupFile')"));
-  assert.ok(settings.includes('BackupFile.save({ filename, content: json })'));
-  assert.ok(settings.includes('Backup saved: ${saved.path}'));
+  assert.ok(settings.includes('writeBackupInChunks(BackupFile, filename, json)'));
+  assert.ok(settings.includes('file.size === 0'));
+  assert.ok(settings.includes('Backup saved and verified: ${saved.path}'));
 });
 
 test('does not require broad external storage permission', () => {
