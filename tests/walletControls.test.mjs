@@ -104,15 +104,31 @@ test('class add and edit forms use the same floating blurred overlay', () => {
 });
 
 
-test('allowance shares the Total Expenses period and exposes one-tap auto-saved frequency choices', () => {
-  assert.match(wallet, /role="group" aria-label="Allowance frequency"/);
-  assert.match(wallet, /\['daily', 'weekly', 'monthly', 'flexible'\] as const/);
+test('allowance balance uses one cycling period control and schedule is edited separately', () => {
+  assert.match(wallet, /const cycleAllowancePeriod = \(\) =>/);
+  assert.match(wallet, /allowanceViewPeriod === 'day' \? 'week' : allowanceViewPeriod === 'week' \? 'month' : 'day'/);
+  assert.match(wallet, /onClick=\{cycleAllowancePeriod\}/);
+  assert.match(wallet, /allowanceRange = getBudgetPeriodRange\(now, allowanceViewPeriod\)/);
+  assert.match(wallet, /Allowance schedule/);
+  assert.match(wallet, /<option value="daily">Daily<\/option>/);
+  assert.match(wallet, /<option value="weekly">Weekly<\/option>/);
+  assert.match(wallet, /<option value="monthly">Monthly<\/option>/);
+  assert.match(wallet, /<option value="flexible">Flexible/);
   assert.match(wallet, /Changes save automatically\. No Save button needed\./);
   assert.doesNotMatch(wallet, /Save allowance/);
-  assert.doesNotMatch(wallet, /Allowance period:/);
-  assert.match(wallet, /const activeExpensePeriod =/);
-  assert.match(wallet, /allowanceRange = getBudgetPeriodRange\(now, activeExpensePeriod\)/);
   assert.match(wallet, /Allowance history/);
+  assert.match(wallet, /aria-label="Add allowance"/);
+  assert.match(wallet, /aria-label="Edit allowance"/);
+  assert.doesNotMatch(wallet, />Add allowance<\/button>/);
+  assert.doesNotMatch(wallet, />Edit allowance<\/button>/);
+});
+
+test('spending limit uses one button to cycle Month, Week and Day', () => {
+  assert.match(wallet, /const cycleBudgetPeriod = \(\) =>/);
+  assert.match(wallet, /budgetPeriod === 'month' \? 'week' : budgetPeriod === 'week' \? 'day' : 'month'/);
+  assert.match(wallet, /onClick=\{cycleBudgetPeriod\}/);
+  assert.match(wallet, /aria-label=\{\`Spending limit period:/);
+  assert.doesNotMatch(wallet, /aria-label="Spending limit period"[\s\S]{0,250}<select/);
 });
 
 test('stale history from a previous budget period cannot be parsed using the new period format', () => {
