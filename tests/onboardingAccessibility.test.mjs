@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs';
 
 const onboarding = readFileSync(new URL('../src/features/onboarding/OnboardingExperience.tsx', import.meta.url), 'utf8');
 
-test('first-run onboarding explains DayFlow modules and the center quick-add button', () => {
+test('first-run onboarding uses the installed app icon and keeps each step compact', () => {
+  assert.match(onboarding, /import appLogo from '@\/assets\/logo\/appLogo\.svg'/);
+  assert.match(onboarding, /src=\{appLogo\} alt="DayFlow app icon"/);
+  assert.match(onboarding, /max-h-\[calc\(100dvh-16px\)\].*overflow-hidden/);
+  assert.doesNotMatch(onboarding, /max-h-\[94dvh\].*overflow-y-auto/);
   assert.match(onboarding, /DAYFLOW · FIRST-TIME SETUP/);
   assert.match(onboarding, /Get started/);
-  assert.match(onboarding, /What does the \+ button do\?/);
-  assert.match(onboarding, /Add Expense/);
-  assert.match(onboarding, /Create Savings Goal/);
-  assert.match(onboarding, /Create Task/);
-  assert.match(onboarding, /Add Event/);
+  assert.match(onboarding, /Your planner stays on this device/);
 });
 
 test('profile setup supports a name and locally saved cropped profile picture', () => {
