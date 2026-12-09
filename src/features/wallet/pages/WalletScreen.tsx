@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PiggyBank, Target, Edit, PlusCircle } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
@@ -23,6 +23,10 @@ export default function WalletScreen() {
   const [currentBalance, setCurrentBalanceState] = useState(0);
   const [currentBalanceInput, setCurrentBalanceInput] = useState('');
   const [balanceLoaded, setBalanceLoaded] = useState(false);
+  const expensesForBalanceRef = useRef(expenses);
+  expensesForBalanceRef.current = expenses;
+  const nowForBalanceRef = useRef(now);
+  nowForBalanceRef.current = now;
   const [allowanceDeposits, setAllowanceDeposits] = useState<AllowanceDeposit[]>([]);
   const [allowanceDepositAmount, setAllowanceDepositAmount] = useState('');
   const [showBalanceEditor, setShowBalanceEditor] = useState(false);
@@ -66,11 +70,12 @@ export default function WalletScreen() {
           ? legacyFrequency.value : legacyFrequency?.value === 'flexible' ? 'flexible' : 'weekly';
         const configuredPeriod: BudgetPeriodType = frequency === 'daily' ? 'day' : frequency === 'monthly' ? 'month' : 'week';
         const amount = Math.max(0, Math.round(Number(legacyAmount?.value ?? 0)));
-        const range = getBudgetPeriodRange(now, 'week');
+        const migrationDate = nowForBalanceRef.current;
+        const range = getBudgetPeriodRange(migrationDate, 'week');
         const depositsInWeek = deposits.filter((deposit) => deposit.date >= range.startDate && deposit.date < range.endExclusive)
           .reduce((sum, deposit) => sum + deposit.amountCentavos, 0);
-        const recurring = frequency === 'flexible' ? 0 : calculateAllowanceForPeriod(amount, configuredPeriod, 'week', now);
-        const spent = calculatePeriodBudgetSpent(expenses, range.startDate, range.endExclusive, 'Overall');
+        const recurring = frequency === 'flexible' ? 0 : calculateAllowanceForPeriod(amount, configuredPeriod, 'week', migrationDate);
+        const spent = calculatePeriodBudgetSpent(expensesForBalanceRef.current, range.startDate, range.endExclusive, 'Overall');
         balance = Math.max(0, recurring + depositsInWeek - spent);
         await setCurrentBalance(balance);
       }
