@@ -169,7 +169,7 @@ export default function OnboardingExperience({ ready }: { ready: boolean }) {
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#10251B]/80 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="dayflow-welcome-title">
-      <div className="flex max-h-[calc(100dvh-16px)] w-full max-w-[440px] flex-col overflow-hidden rounded-[24px] bg-[var(--surface-background)] shadow-2xl">
+      <div className="flex max-h-[calc(100dvh-24px)] w-full max-w-[440px] flex-col overflow-hidden rounded-[24px] bg-[var(--surface-background)] shadow-2xl">
         <div className="shrink-0 bg-brand-700 px-5 pb-3 pt-4 text-white">
           <div className="mb-2 flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5"><img src={appLogo} alt="DayFlow app icon" className="h-full w-full object-contain" /></div>
           <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">DAYFLOW · FIRST-TIME SETUP</p>
