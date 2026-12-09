@@ -29,7 +29,6 @@ export default function ScheduleScreen() {
     classSchedule,
     rotationAnchorDate,
     deleteEvent,
-    deleteTask,
     openModal,
     tasks,
     toggleTask,
@@ -145,7 +144,8 @@ export default function ScheduleScreen() {
         kind: 'event' as const, location: event.location,
       }));
     const items=[...dayClasses,...dayEvents].sort((a,b)=>a.startTime.localeCompare(b.startTime));
-    return {...day,items,freeTime:getFreeTimeSlots(items,visibleStartHour,visibleEndHour)};
+    const dayTasks = tasks.filter((task) => task.dueDate === day.full);
+    return {...day,items,tasks:dayTasks,freeTime:getFreeTimeSlots(items,visibleStartHour,visibleEndHour)};
   });
 
   // For the current week, put today first, followed by upcoming days. Days
@@ -425,20 +425,6 @@ export default function ScheduleScreen() {
                               <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
                             </svg>
                           </button>
-                          <button
-                            onClick={async (e) => {
-                              e.stopPropagation();
-                              if (window.confirm('Delete this task? This action cannot be undone.')) {
-                                await deleteTask(item.id);
-                              }
-                            }}
-                            className="w-11 h-11 rounded-xl bg-[#FCE7EE] text-[#E11D48] flex items-center justify-center hover:bg-[#FDE3E8] transition-colors"
-                            aria-label={`Delete ${item.title}`}
-                          >
-                            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                            </svg>
-                          </button>
                         </>
                       ) : isClass ? (
                         <button
@@ -496,7 +482,7 @@ export default function ScheduleScreen() {
               <h2 className="text-[14px] font-extrabold text-[var(--color-text-primary)]">Weekly calendar</h2>
               <p className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">{formatCalendarTime(`${String(visibleStartHour).padStart(2, '0')}:00`)} – {visibleEndHour === 24 ? '12:00 AM' : formatCalendarTime(`${String(visibleEndHour).padStart(2, '0')}:00`)} · Scroll to see other days and hours</p>
             </div>
-            <span className="rounded-full bg-[var(--color-surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--color-text-secondary)]">{orderedWeeklyColumns.reduce((sum, day) => sum + day.items.length, 0)} scheduled</span>
+            <span className="rounded-full bg-[var(--color-surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--color-text-secondary)]">{orderedWeeklyColumns.reduce((sum, day) => sum + day.items.length + day.tasks.length, 0)} scheduled</span>
           </div>
           <div className="overflow-x-auto overscroll-x-contain">
             <div className="min-w-[738px]">
@@ -507,6 +493,25 @@ export default function ScheduleScreen() {
                     <span className={`block text-[9px] font-semibold ${day.full < todayStr ? 'text-[var(--color-text-secondary)] opacity-60' : 'text-[var(--color-text-secondary)]'}`}>{day.full === todayStr ? 'Today' : day.full < todayStr ? 'Passed' : day.day}</span>
                     <span className={`mt-0.5 block text-[13px] font-extrabold ${day.full < todayStr ? 'text-[var(--color-text-secondary)] opacity-60' : 'text-[var(--color-text-primary)]'}`}>{day.date}</span>
                   </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-[62px_repeat(7,minmax(88px,1fr))] gap-px border-b border-[var(--color-border-subtle)]">
+                <div className="flex items-start justify-center pt-2 text-[8px] font-bold text-[var(--color-text-secondary)]">Tasks</div>
+                {orderedWeeklyColumns.map((day) => (
+                  <div key={day.full + '-tasks'} className="min-w-0 border-l border-[var(--color-border-subtle)] p-1">
+                    {day.tasks.length === 0 ? (
+                      <span className="block py-1 text-center text-[8px] text-[var(--color-text-secondary)] opacity-50">—</span>
+                    ) : (
+                      <div className="space-y-1">
+                        {day.tasks.map((task) => (
+                          <div key={task.id} className={`flex min-w-0 items-center gap-0.5 rounded-md border px-1 py-1 ${task.completed ? 'border-[#C9DCCB] bg-[#F0F7F1] text-[#63816A]' : 'border-[#E8C98D] bg-[#FFF7E8] text-[#805B20]'}`}>
+                            <button type="button" onClick={() => openModal('task', task.id, 'task')} className={`min-w-0 flex-1 truncate text-left text-[8px] font-bold ${task.completed ? 'line-through opacity-75' : ''}`} aria-label={'Edit task ' + task.title} title={task.title}>{task.title}</button>
+                            <button type="button" onClick={() => void toggleTask(task.id)} className="shrink-0 rounded px-0.5 text-[10px] font-extrabold" aria-label={(task.completed ? 'Reopen ' : 'Complete ') + task.title}>{task.completed ? '✓' : '○'}</button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ))}
               </div>
               <div ref={weeklyGridScrollRef} className="max-h-[58vh] overflow-y-auto overscroll-y-contain">
@@ -531,7 +536,6 @@ export default function ScheduleScreen() {
                       return (
                         <button key={item.kind + '-' + item.id} type="button" onClick={() => { setSelectedDate(day.full); if (item.kind === 'class') navigate('/schedule/classes'); else openModal('event', item.id, 'schedule'); }} className={`absolute z-10 left-[3%] w-[94%] overflow-hidden rounded-md border px-1 py-1 text-left shadow-sm ${color}`} style={{ top: position.top, height: position.height }} aria-label={`Open ${item.kind} ${item.title}, ${day.full}, ${position.startLabel}${position.endLabel ? ` to ${position.endLabel}` : ''}`} title={item.title}>
                           <span className="block truncate text-[9px] font-extrabold leading-tight">{item.title}</span>
-                          <span className="mt-0.5 block truncate text-[8px] font-medium opacity-80">{position.startLabel}{position.height >= 48 ? `–${position.endLabel}` : ''}</span>
                           {item.location && position.height >= 68 && <span className="block truncate text-[8px] opacity-75">{item.location}</span>}
                         </button>
                       );
