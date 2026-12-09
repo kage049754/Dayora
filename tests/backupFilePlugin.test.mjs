@@ -12,18 +12,19 @@ test('registers the native backup file plugin with Capacitor', () => {
 });
 
 test('opens the Android system save picker so users choose the backup destination', () => {
-  for (const expected of ['Intent.ACTION_CREATE_DOCUMENT', 'Intent.CATEGORY_OPENABLE', 'type = "application/json"', 'Intent.EXTRA_TITLE, filename', 'startActivityForResult', 'openOutputStream(uri, "w")']) {
+  for (const expected of ['Intent.ACTION_CREATE_DOCUMENT', 'Intent.CATEGORY_OPENABLE', 'type = "application/json"', 'Intent.EXTRA_TITLE, filename', 'startActivityForResult']) {
     assert.ok(plugin.includes(expected), 'Missing Android save-picker behavior: ' + expected);
   }
 });
 
-test('writes to the selected URI and verifies the saved file size', () => {
-  const writeIndex = plugin.indexOf('output.write(bytes)');
-  const verifyIndex = plugin.indexOf('OpenableColumns.SIZE');
-  assert.ok(writeIndex >= 0 && verifyIndex > writeIndex);
-  assert.ok(plugin.includes('storedSize >= 0 && storedSize < bytes.size'));
-  assert.ok(plugin.includes('openInputStream(uri)'));
-  assert.ok(plugin.includes('savedBytes.contentEquals(bytes)'));
+test('streams and verifies the saved backup without allocating a second full-size copy', () => {
+  assert.ok(plugin.includes('BufferedWriter(OutputStreamWriter(countedOutput, Charsets.UTF_8))'));
+  assert.ok(plugin.includes('BufferedReader(InputStreamReader(countedInput, Charsets.UTF_8))'));
+  assert.ok(plugin.includes('content.regionMatches(verifiedCharacters, chunk, 0, count)'));
+  assert.ok(plugin.includes('countedInput.byteCount != bytesWritten'));
+  assert.ok(plugin.includes('OpenableColumns.SIZE'));
+  assert.ok(plugin.includes('storedSize != bytesWritten'));
+  assert.doesNotMatch(plugin, /content\.toByteArray|input\.readBytes\(\)|savedBytes\.contentEquals/);
 });
 
 test('validates filenames and handles cancellation without reporting success', () => {
