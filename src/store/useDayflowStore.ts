@@ -374,7 +374,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
 
   // Expenses
   addExpense: async (title, amountPesos, category, date) => {
-    if (!validateAmount(amountPesos) || !['Food & Drinks', 'Transport', 'School & Education', 'Bills & Utilities', 'Shopping', 'Health & Personal Care', 'Entertainment', 'Others'].includes(category) || !date) {
+    if (!validateAmount(amountPesos) || !['Food & Drinks', 'Transport', 'School & Education', 'Bills & Utilities', 'Shopping', 'Health & Personal Care', 'Entertainment', 'Saving', 'Others'].includes(category) || !date) {
       get().showToast('Unable to save expense. Check your information and try again.');
       return false;
     }
