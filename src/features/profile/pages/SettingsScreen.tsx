@@ -4,7 +4,7 @@ import { Directory, Filesystem } from '@capacitor/filesystem';
 import { useNavigate } from 'react-router-dom';
 import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw, ArrowUp, ArrowDown, Eye, EyeOff, LayoutGrid, Activity, Trash2 } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
-import { createBackup, restoreBackup, validateBackup, deleteAllLocalData } from '@/database/backupService';
+import { createBackup, createBackupJsonChunks, restoreBackup, validateBackup, deleteAllLocalData } from '@/database/backupService';
 import { writeAndVerifyBackupFile } from '@/database/backupFileWriter';
 import { writeBackupInChunks } from '@/database/backupFileTransfer';
 import { parseBackupFileContent } from '@/database/backupFileParser';
@@ -367,14 +367,15 @@ export default function SettingsScreen() {
   const exportBackup = async () => {
     setBackupBusy(true);
     try {
-      const backup = await createBackup();
-      const json = JSON.stringify(backup, null, 2);
       const timestamp = new Date().toISOString().slice(0, 19).replace('T', '-').replace(/:/g, '-');
       const filename = `dayflow-backup-${timestamp}.json`;
       if (Capacitor.getPlatform() === 'android') {
-        const saved = await writeBackupInChunks(BackupFile, filename, json);
+        const saved = await writeBackupInChunks(BackupFile, filename, createBackupJsonChunks());
         showToast(`Backup saved and verified: ${saved.path}. You can find it in the folder you selected.`);
-      } else if (Capacitor.isNativePlatform()) {
+      } else {
+        const backup = await createBackup();
+        const json = JSON.stringify(backup, null, 2);
+        if (Capacitor.isNativePlatform()) {
         // A WebView download anchor does not reliably create a user-visible file
         // on Android. Write the backup through the native Filesystem plugin.
         const savedPath = await writeAndVerifyBackupFile({
@@ -383,9 +384,9 @@ export default function SettingsScreen() {
           data: json,
           directory: Directory.Documents,
         });
-        showToast(`Backup file saved: Documents/${savedPath}. Use Restore data to select it.`);
-      } else {
-        const blob = new Blob([json], { type: 'application/json' });
+          showToast(`Backup file saved: Documents/${savedPath}. Use Restore data to select it.`);
+        } else {
+          const blob = new Blob([json], { type: 'application/json' });
         const file = new File([blob], filename, { type: 'application/json' });
         if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
           await navigator.share({ title: 'DayFlow backup', text: 'Your local DayFlow data backup.', files: [file] });
@@ -399,7 +400,8 @@ export default function SettingsScreen() {
           anchor.remove();
           window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
-        showToast('Backup file generated. Save the JSON file somewhere safe.');
+          showToast('Backup file generated. Save the JSON file somewhere safe.');
+        }
       }
     } catch (error) {
       console.error('Backup export failed', error);
