@@ -15,10 +15,11 @@ test('agenda date strip and weekly grid expose dates and item context', () => {
   assert.match(schedule, /aria-label=\{\x60Select \$\{d\.full\}.*scheduled items/);
   assert.match(schedule, /aria-label=\{\x60Select \$\{day\.full\}.*\x60\}/);
   assert.match(schedule, /const dayTasks = tasks[\s\S]*const agendaItems = \[\.\.\.dayClasses, \.\.\.dayTasks, \.\.\.dayEvents\]/);
-  assert.doesNotMatch(schedule, /day\.tasks\.map\(\(task\)/);
+  assert.match(schedule, /day\.tasks\.map\(\(task\)/);
   assert.match(schedule, /const orderedWeeklyColumns = isCurrentWeek/);
   assert.match(schedule, /day\.full === todayStr \? 'Today' : day\.full < todayStr \? 'Passed'/);
   assert.match(schedule, /day\.full < todayStr \? 'opacity-45'/);
   assert.match(schedule, /aria-label=\{\x60Open \$\{item\.kind\} \$\{item\.title\}, \$\{day\.full\}/);
   assert.match(schedule, /loadFromDatabase\(true\)/);
+  assert.match(schedule, /sticky left-0 z-20/);
 });
