@@ -106,6 +106,9 @@ export interface ThemePrefs {
 
 const nowISO = () => new Date().toISOString();
 
+const localDateKey = (date: Date = new Date()) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
 const compareClasses = (a: ClassScheduleItem, b: ClassScheduleItem) =>
   a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime);
 
@@ -554,7 +557,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
       }
       const addedPesos = amountCentavos / 100;
       const expenseTitle = `Savings contribution: ${goal.title}`;
-      const expenseDate = new Date().toISOString().slice(0, 10);
+      const expenseDate = localDateKey();
       const previousExpenseIds = new Set(get().expenses.map((expense) => expense.id));
       const expenseSaved = await get().addExpense(expenseTitle, addedPesos, 'Saving', expenseDate);
       if (!expenseSaved) {
@@ -1110,7 +1113,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         title,
         subtitle,
         related_id: undefined,
-        activity_date: new Date().toISOString().split('T')[0],
+        activity_date: localDateKey(),
       });
       const activity: ActivityLogEntry = {
         id: saved.id,
