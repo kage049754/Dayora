@@ -15,7 +15,8 @@ test('Plum is the default and reset accent for DayFlow', () => {
   const reset = store.slice(resetStart, resetEnd);
   assert.match(reset, /primaryColor: '#7854A8'/);
   assert.match(reset, /savePreference\('theme_color', '#7854A8'\)/);
-  assert.match(onboarding, /theme\.primaryColor === item\.color/);\n  assert.match(onboarding, /const palettes = \[/);
+  assert.match(onboarding, /theme\.primaryColor === item\.color/);
+  assert.match(onboarding, /const palettes = \[/);
 });
 
 test('app launch has a short entrance animation and honors reduced motion', () => {
