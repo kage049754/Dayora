@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PiggyBank, Target, Edit, PlusCircle } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
@@ -7,7 +7,7 @@ import { type BudgetCategory } from '@/database/repositories/monthlyBudgetReposi
 import { getPeriodBudgets, savePeriodBudget, getPeriodBudgetHistory, type PeriodBudget } from '@/database/repositories/periodBudgetRepository';
 import { calculateBudgetUsage } from '@/features/wallet/utils/budgetCalculations';
 import { calculateAllowanceForPeriod, calculatePeriodBudgetSpent, getBudgetPeriodKey, getBudgetPeriodRange, getBudgetPeriodRangeForKey, type BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
-import { getAllowanceHistory, saveAllowanceSettings, type AllowanceHistoryEntry } from '@/database/repositories/allowanceRepository';
+import { addAllowanceDeposit, deleteAllowanceDeposit, getAllowanceDeposits, getAllowanceHistory, saveAllowanceSettings, updateAllowanceDeposit, type AllowanceDeposit, type AllowanceFrequency, type AllowanceHistoryEntry } from '@/database/repositories/allowanceRepository';
 import { buildSpendingReportCsv } from '@/features/wallet/utils/spendingReport';
 import { getPreference } from '@/database/repositories/preferenceRepository';
 import { EXPENSE_CATEGORIES, calculateCategorySpending } from '@/features/wallet/utils/expenseCategories';
@@ -20,7 +20,15 @@ export default function WalletScreen() {
   const navigate = useNavigate();
   const { expenses, savingsGoals, totalSavings, walletPeriod, setWalletPeriod, deleteExpense, openModal, showToast } = useDayflowStore();
   const [allowanceAmount, setAllowanceAmount] = useState('');
-  const [allowanceFrequency, setAllowanceFrequency] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
+  const [allowanceFrequency, setAllowanceFrequency] = useState<AllowanceFrequency>('weekly');
+  const [allowanceDeposits, setAllowanceDeposits] = useState<AllowanceDeposit[]>([]);
+  const [allowanceDepositAmount, setAllowanceDepositAmount] = useState('');
+  const [showAllowanceEditor, setShowAllowanceEditor] = useState(false);
+  const [showDepositForm, setShowDepositForm] = useState(false);
+  const [editingDepositId, setEditingDepositId] = useState<string | null>(null);
+  const [editingDepositAmount, setEditingDepositAmount] = useState('');
+  const allowanceSaveQueue = useRef<Promise<void>>(Promise.resolve());
+  const allowanceSaveSequence = useRef(0);
   const [allowanceLoaded, setAllowanceLoaded] = useState(false);
   const [savingAllowance, setSavingAllowance] = useState(false);
   const [allowanceHistory, setAllowanceHistory] = useState<AllowanceHistoryEntry[]>([]);
@@ -46,11 +54,12 @@ export default function WalletScreen() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getPreference('allowance_amount'), getPreference('allowance_frequency'), getAllowanceHistory()]).then(([amount, frequency, history]) => {
+    Promise.all([getPreference('allowance_amount'), getPreference('allowance_frequency'), getAllowanceHistory(), getAllowanceDeposits()]).then(([amount, frequency, history, deposits]) => {
       if (!active) return;
       setAllowanceAmount(amount?.value ? (Number(amount.value) / 100).toFixed(2) : '');
-      if (frequency?.value === 'daily' || frequency?.value === 'weekly' || frequency?.value === 'monthly') setAllowanceFrequency(frequency.value);
+      if (frequency?.value === 'daily' || frequency?.value === 'weekly' || frequency?.value === 'monthly' || frequency?.value === 'flexible') setAllowanceFrequency(frequency.value);
       setAllowanceHistory(history);
+      setAllowanceDeposits(deposits);
       setAllowanceLoaded(true);
     }).catch((error) => {
       console.error('Unable to load allowance settings:', error);
@@ -126,29 +135,86 @@ export default function WalletScreen() {
   const allowancePeriodType: BudgetPeriodType = allowanceFrequency === 'daily' ? 'day' : allowanceFrequency === 'weekly' ? 'week' : 'month';
   const allowanceRange = getBudgetPeriodRange(now, activeExpensePeriod);
   const configuredAllowance = Math.max(0, Math.round(Number(allowanceAmount || 0) * 100));
-  const allowanceForPeriod = calculateAllowanceForPeriod(configuredAllowance, allowancePeriodType, activeExpensePeriod, now);
+  const additionalAllowance = allowanceDeposits
+    .filter((deposit) => deposit.date >= allowanceRange.startDate && deposit.date < allowanceRange.endExclusive)
+    .reduce((sum, deposit) => sum + deposit.amountCentavos, 0);
+  const recurringAllowance = allowanceFrequency === 'flexible'
+    ? 0
+    : calculateAllowanceForPeriod(configuredAllowance, allowancePeriodType, activeExpensePeriod, now);
+  const allowanceForPeriod = recurringAllowance + additionalAllowance;
   const allowanceSpent = calculatePeriodBudgetSpent(expenses, allowanceRange.startDate, allowanceRange.endExclusive, 'Overall');
   const allowanceWindow = { allowance: allowanceForPeriod, spent: allowanceSpent, balance: allowanceForPeriod - allowanceSpent };
   const budgetHistoryPeriods = [...new Set(budgetHistory.map((item) => item.periodKey))]
     .filter((periodKey) => periodKey !== budgetPeriodKey)
     .slice(0, 6);
-  const saveAllowance = async () => {
+  useEffect(() => {
+    if (!allowanceLoaded) return;
     const amount = Number(allowanceAmount);
+    if (allowanceFrequency !== 'flexible' && (!Number.isFinite(amount) || amount <= 0 || amount > 100000000)) return;
+    if (allowanceFrequency === 'flexible' && (!Number.isFinite(amount) || amount < 0 || amount > 100000000)) return;
+    const amountCentavos = Math.round(amount * 100);
+    const sequence = ++allowanceSaveSequence.current;
+    const timer = window.setTimeout(() => {
+      setSavingAllowance(true);
+      allowanceSaveQueue.current = allowanceSaveQueue.current.then(async () => {
+        await saveAllowanceSettings(amountCentavos, allowanceFrequency);
+        const history = await getAllowanceHistory();
+        if (sequence === allowanceSaveSequence.current) setAllowanceHistory(history);
+      }).catch((error) => {
+        console.error('Unable to auto-save allowance:', error);
+        if (sequence === allowanceSaveSequence.current) showToast('Allowance could not be saved. Check the amount and try again.');
+      }).finally(() => {
+        if (sequence === allowanceSaveSequence.current) setSavingAllowance(false);
+      });
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [allowanceAmount, allowanceFrequency, allowanceLoaded, showToast]);
+
+  const addAllowance = async () => {
+    const amount = Number(allowanceDepositAmount);
     if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
-      showToast('Enter an allowance greater than ₱0.');
+      showToast('Enter an allowance amount greater than ₱0.');
       return;
     }
-    setSavingAllowance(true);
     try {
-      await saveAllowanceSettings(Math.round(amount * 100), allowanceFrequency);
-      setAllowanceHistory(await getAllowanceHistory());
-      setAllowanceAmount((Math.round(amount * 100) / 100).toFixed(2));
-      showToast('Allowance settings saved. Previous settings are kept in history.');
+      const deposit = await addAllowanceDeposit(Math.round(amount * 100), now);
+      setAllowanceDeposits((current) => [deposit, ...current]);
+      setAllowanceDepositAmount('');
+      setShowDepositForm(false);
+      showToast('Allowance added to your balance.');
     } catch (error) {
-      console.error('Unable to save allowance:', error);
-      showToast('Could not save allowance settings.');
-    } finally {
-      setSavingAllowance(false);
+      console.error('Unable to add allowance:', error);
+      showToast('Could not add allowance. Try again.');
+    }
+  };
+
+  const updateDeposit = async (deposit: AllowanceDeposit) => {
+    const amount = Number(editingDepositAmount);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) {
+      showToast('Enter a valid allowance amount.');
+      return;
+    }
+    try {
+      await updateAllowanceDeposit(deposit.id, Math.round(amount * 100));
+      setAllowanceDeposits(await getAllowanceDeposits());
+      setEditingDepositId(null);
+      setEditingDepositAmount('');
+      showToast('Allowance entry updated.');
+    } catch (error) {
+      console.error('Unable to update allowance entry:', error);
+      showToast('Could not update allowance entry.');
+    }
+  };
+
+  const removeDeposit = async (deposit: AllowanceDeposit) => {
+    if (!window.confirm('Delete this allowance entry? Your balance will be recalculated.')) return;
+    try {
+      await deleteAllowanceDeposit(deposit.id);
+      setAllowanceDeposits(await getAllowanceDeposits());
+      showToast('Allowance entry deleted.');
+    } catch (error) {
+      console.error('Unable to delete allowance entry:', error);
+      showToast('Could not delete allowance entry.');
     }
   };
 
@@ -272,33 +338,49 @@ export default function WalletScreen() {
                 return category.percentage ? <circle key={category.label} role="button" tabIndex={0} aria-label={`${category.label}: ${category.percentage}%`} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setSelectedCategory(selectedCategory === category.label ? null : category.label); }} className="cursor-pointer" cx="60" cy="60" r={radius} fill="transparent" stroke={category.color} strokeWidth="22" strokeDasharray={`${length} ${circumference}`} strokeDashoffset={-dashOffset} /> : null;
               })}
             </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span className="text-[9px] text-white/75">{selectedCategory ?? 'Total'}</span><span className="text-[11px] font-bold text-white tabular-nums">{formatPesoFromCentavos(selectedCategory ? categories.find((item) => item.label === selectedCategory)?.amount ?? 0 : total, true)}</span>{selectedCategory && <span className="text-[9px] font-semibold text-white/75">{categories.find((item) => item.label === selectedCategory)?.percentage ?? 0}%</span>}</div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"><span className={`rounded-md px-2 py-0.5 text-[9px] font-bold ${selectedCategory ? 'bg-slate-900 text-white' : 'text-white/75'}`}>{selectedCategory ?? 'Total'}</span><span className="text-[11px] font-bold text-white tabular-nums">{formatPesoFromCentavos(selectedCategory ? categories.find((item) => item.label === selectedCategory)?.amount ?? 0 : total, true)}</span>{selectedCategory && <span className="text-[9px] font-semibold text-white/90">{categories.find((item) => item.label === selectedCategory)?.percentage ?? 0}%</span>}</div>
           </div>
           <div className="space-y-3 pr-1">
             {visibleCategories.map((category) => <button type="button" key={category.label} onClick={() => setSelectedCategory(selectedCategory === category.label ? null : category.label)} className={`flex items-center gap-2 text-left rounded-md ${selectedCategory === category.label ? 'bg-white/15' : ''}`}><span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: category.color }}/><span className="flex items-center justify-between gap-2 sm:gap-3 min-w-0 w-[128px]"><span className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight truncate">{category.label}</span><span className="text-[10px] sm:text-[11px] font-bold text-white tabular-nums">{category.percentage}%</span></span></button>)}
           </div>
         </div>
       <div className="relative z-[1] mt-4 rounded-[16px] border border-white/70 bg-white p-3 shadow-sm">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div><h2 className="text-[13px] font-bold text-[var(--app-text)]">Allowance &amp; Balance</h2><p className="mt-0.5 text-[10px] text-[var(--app-muted)]">Your allowance, spending and remaining money.</p></div>
-          <button type="button" onClick={cycleExpensePeriod} aria-label={`Allowance period: ${activeExpensePeriod}. Tap to switch to ${activeExpensePeriod === 'day' ? 'week' : activeExpensePeriod === 'week' ? 'month' : 'day'}`} className="min-h-9 min-w-[72px] rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[10px] font-extrabold text-brand-700">{activeExpensePeriod === 'day' ? 'Day' : activeExpensePeriod === 'week' ? 'Week' : 'Month'}</button>
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0"><h2 className="text-[13px] font-bold text-[var(--app-text)]">Allowance &amp; Balance</h2><p className="mt-0.5 text-[10px] text-[var(--app-muted)]">Your allowance, spending and remaining money.</p></div>
+          <div className="flex shrink-0 gap-1.5">
+            <button type="button" onClick={() => { setShowDepositForm((value) => !value); setShowAllowanceEditor(false); }} className="min-h-9 rounded-xl bg-brand-600 px-3 py-2 text-[10px] font-bold text-white">Add allowance</button>
+            <button type="button" onClick={() => { setShowAllowanceEditor((value) => !value); setShowDepositForm(false); }} className="min-h-9 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[10px] font-bold text-brand-700">Edit allowance</button>
+          </div>
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-          <label className="flex min-w-0 items-center rounded-[12px] border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-3"><span className="mr-2 text-xs text-[var(--app-muted)]">₱</span><input aria-label="Allowance amount in pesos" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Allowance amount" value={allowanceAmount} onChange={(event) => setAllowanceAmount(event.target.value)} className="h-10 w-full min-w-0 bg-transparent text-sm font-bold text-[var(--app-text)] outline-none" /></label>
-          <select aria-label="Allowance frequency" value={allowanceFrequency} onChange={(event) => setAllowanceFrequency(event.target.value as 'daily' | 'weekly' | 'monthly')} className="max-w-[112px] rounded-[12px] border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-2 text-[11px] font-semibold text-[var(--app-text)]"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+        {showAllowanceEditor && <div className="mb-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-soft-surface)] p-3">
+          <p className="mb-2 text-[10px] font-bold text-[var(--app-text)]">Allowance type</p>
+          <div className="grid grid-cols-4 gap-1.5">
+            {(['daily', 'weekly', 'monthly', 'flexible'] as const).map((frequency) => <button key={frequency} type="button" onClick={() => setAllowanceFrequency(frequency)} aria-pressed={allowanceFrequency === frequency} className={`min-h-9 rounded-lg border px-1 text-[9px] font-bold capitalize ${allowanceFrequency === frequency ? 'border-brand-600 bg-brand-600 text-white' : 'border-[var(--app-border)] bg-white text-[var(--app-text)]'}`}>{frequency === 'daily' ? 'Day' : frequency === 'weekly' ? 'Week' : frequency === 'monthly' ? 'Month' : 'Flexible'}</button>)}
+          </div>
+          {allowanceFrequency !== 'flexible' ? <label className="mt-2 flex min-w-0 items-center rounded-[10px] border border-[var(--app-border)] bg-white px-3"><span className="mr-2 text-xs text-[var(--app-muted)]">₱</span><input aria-label="Recurring allowance amount in pesos" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Allowance amount" value={allowanceAmount} onChange={(event) => setAllowanceAmount(event.target.value)} className="h-10 w-full min-w-0 bg-transparent text-sm font-bold text-[var(--app-text)] outline-none" /></label> : <p className="mt-2 text-[10px] leading-relaxed text-[var(--app-muted)]">Flexible has no fixed schedule. Add each allowance deposit when you receive it.</p>}
+          <p className="mt-2 text-[9px] font-medium text-[var(--app-muted)]" aria-live="polite">{savingAllowance ? 'Saving allowance automatically…' : 'Changes save automatically. No Save button needed.'}</p>
+        </div>}
+        {showDepositForm && <div className="mb-3 rounded-xl border border-brand-100 bg-brand-50/60 p-3">
+          <p className="mb-2 text-[10px] font-bold text-[var(--app-text)]">Add money received</p>
+          <label className="flex min-w-0 items-center rounded-[10px] border border-[var(--app-border)] bg-white px-3"><span className="mr-2 text-xs text-[var(--app-muted)]">₱</span><input aria-label="Allowance deposit amount in pesos" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Amount received" value={allowanceDepositAmount} onChange={(event) => setAllowanceDepositAmount(event.target.value)} className="h-10 w-full min-w-0 bg-transparent text-sm font-bold text-[var(--app-text)] outline-none" /></label>
+          <div className="mt-2 flex gap-2"><button type="button" onClick={() => void addAllowance()} className="min-h-9 flex-1 rounded-lg bg-brand-600 px-3 text-[10px] font-bold text-white">Add to balance</button><button type="button" onClick={() => setShowDepositForm(false)} className="min-h-9 rounded-lg border border-[var(--app-border)] bg-white px-3 text-[10px] font-semibold text-[var(--app-text)]">Cancel</button></div>
+        </div>}
+        <div className="grid grid-cols-3 gap-2 rounded-[13px] bg-[var(--app-soft-surface)] p-3">
+          <div><p className="text-[9px] text-[var(--app-muted)]">Allowance</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.allowance, true)}</p></div>
+          <div><p className="text-[9px] text-[var(--app-muted)]">Spent this {activeExpensePeriod}</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.spent, true)}</p></div>
+          <div><p className="text-[9px] text-[var(--app-muted)]">Balance</p><p className={`mt-1 truncate text-[12px] font-extrabold ${allowanceWindow.balance < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{formatPesoFromCentavos(allowanceWindow.balance, true)}</p></div>
         </div>
-        <button type="button" disabled={!allowanceLoaded || savingAllowance} onClick={() => void saveAllowance()} className="mt-2 min-h-9 w-full rounded-[11px] bg-brand-600 text-[11px] font-bold text-white disabled:opacity-50">{savingAllowance ? 'Saving…' : 'Save allowance'}</button>
-        {Number(allowanceAmount) > 0 && <div className="mt-3 grid grid-cols-3 gap-2 rounded-[13px] bg-[var(--app-soft-surface)] p-3"><div><p className="text-[9px] text-[var(--app-muted)]">Allowance</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.allowance, true)}</p></div><div><p className="text-[9px] text-[var(--app-muted)]">Spent this {activeExpensePeriod}</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.spent, true)}</p></div><div><p className="text-[9px] text-[var(--app-muted)]">Balance</p><p className={`mt-1 truncate text-[12px] font-extrabold ${allowanceWindow.balance < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{formatPesoFromCentavos(allowanceWindow.balance, true)}</p></div></div>}
-        {allowanceHistory.length > 0 && <details className="mt-3 rounded-[12px] border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-3 py-2">
-          <summary className="cursor-pointer text-[10px] font-bold text-[var(--app-text)]">Allowance setup history ({allowanceHistory.length})</summary>
+        {(allowanceDeposits.length > 0 || allowanceHistory.length > 0) && <details className="mt-3 rounded-[12px] border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-3 py-2">
+          <summary className="cursor-pointer text-[10px] font-bold text-[var(--app-text)]">Allowance history ({allowanceDeposits.length + allowanceHistory.length})</summary>
           <div className="mt-2 space-y-2">
-            {allowanceHistory.map((entry) => <div key={entry.changedAt} className="flex items-center justify-between gap-2 border-t border-[var(--app-border)] pt-2 text-[10px]">
-              <span className="min-w-0 text-[var(--app-muted)]">{new Date(entry.changedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} · {entry.frequency}</span>
-              <span className="shrink-0 font-bold text-[var(--app-text)]">{formatPesoFromCentavos(entry.amountCentavos, true)}</span>
+            {allowanceDeposits.map((deposit) => <div key={deposit.id} className="border-t border-[var(--app-border)] pt-2 text-[10px]">
+              {editingDepositId === deposit.id ? <div className="flex items-center gap-2"><label className="flex min-w-0 flex-1 items-center rounded-lg border border-[var(--app-border)] bg-white px-2"><span className="mr-1 text-[9px] text-[var(--app-muted)]">₱</span><input aria-label="Edit allowance deposit amount" type="number" min="0.01" step="0.01" value={editingDepositAmount} onChange={(event) => setEditingDepositAmount(event.target.value)} className="h-8 w-full min-w-0 bg-transparent text-[10px] font-bold text-[var(--app-text)] outline-none" /></label><button type="button" onClick={() => void updateDeposit(deposit)} className="rounded-lg bg-brand-600 px-2 py-2 text-[9px] font-bold text-white">Save</button><button type="button" onClick={() => setEditingDepositId(null)} className="rounded-lg border border-[var(--app-border)] bg-white px-2 py-2 text-[9px] font-semibold text-[var(--app-text)]">Cancel</button></div> : <div className="flex items-center justify-between gap-2"><span className="min-w-0 text-[var(--app-muted)]">{new Date(`${deposit.date}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} · Added allowance</span><span className="shrink-0 font-bold text-[var(--app-text)]">{formatPesoFromCentavos(deposit.amountCentavos, true)}</span><button type="button" onClick={() => { setEditingDepositId(deposit.id); setEditingDepositAmount((deposit.amountCentavos / 100).toFixed(2)); }} className="shrink-0 text-[9px] font-bold text-brand-700">Edit</button><button type="button" onClick={() => void removeDeposit(deposit)} className="shrink-0 text-[9px] font-bold text-rose-600">Delete</button></div>}
             </div>)}
+            {allowanceHistory.map((entry) => <div key={entry.changedAt} className="flex items-center justify-between gap-2 border-t border-[var(--app-border)] pt-2 text-[10px]"><span className="min-w-0 text-[var(--app-muted)]">{new Date(entry.changedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} · {entry.frequency} setup</span><span className="shrink-0 font-bold text-[var(--app-text)]">{formatPesoFromCentavos(entry.amountCentavos, true)}</span></div>)}
           </div>
         </details>}
       </div>
+
       </section>
 
       <section className="mb-5 rounded-[20px] border border-[var(--app-border)] bg-[var(--surface-background)] p-4 shadow-card">
