@@ -357,11 +357,10 @@ export default function WalletScreen() {
             <button type="button" onClick={() => { setShowAllowanceEditor((value) => !value); setShowDepositForm(false); }} className="min-h-9 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-[10px] font-bold text-brand-700">Edit allowance</button>
           </div>
         </div>
+        <div className="mb-3 grid grid-cols-4 gap-1.5" role="group" aria-label="Allowance frequency">
+          {(['daily', 'weekly', 'monthly', 'flexible'] as const).map((frequency) => <button key={frequency} type="button" onClick={() => setAllowanceFrequency(frequency)} aria-pressed={allowanceFrequency === frequency} className={`min-h-9 rounded-lg border px-1 text-[9px] font-bold capitalize ${allowanceFrequency === frequency ? 'border-brand-600 bg-brand-600 text-white' : 'border-[var(--app-border)] bg-white text-[var(--app-text)]'}`}>{frequency === 'daily' ? 'Day' : frequency === 'weekly' ? 'Week' : frequency === 'monthly' ? 'Month' : 'Flexible'}</button>)}
+        </div>
         {showAllowanceEditor && <div className="mb-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-soft-surface)] p-3">
-          <p className="mb-2 text-[10px] font-bold text-[var(--app-text)]">Allowance type</p>
-          <div className="grid grid-cols-4 gap-1.5">
-            {(['daily', 'weekly', 'monthly', 'flexible'] as const).map((frequency) => <button key={frequency} type="button" onClick={() => setAllowanceFrequency(frequency)} aria-pressed={allowanceFrequency === frequency} className={`min-h-9 rounded-lg border px-1 text-[9px] font-bold capitalize ${allowanceFrequency === frequency ? 'border-brand-600 bg-brand-600 text-white' : 'border-[var(--app-border)] bg-white text-[var(--app-text)]'}`}>{frequency === 'daily' ? 'Day' : frequency === 'weekly' ? 'Week' : frequency === 'monthly' ? 'Month' : 'Flexible'}</button>)}
-          </div>
           {allowanceFrequency !== 'flexible' ? <label className="mt-2 flex min-w-0 items-center rounded-[10px] border border-[var(--app-border)] bg-white px-3"><span className="mr-2 text-xs text-[var(--app-muted)]">₱</span><input aria-label="Recurring allowance amount in pesos" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="Allowance amount" value={allowanceAmount} onChange={(event) => setAllowanceAmount(event.target.value)} className="h-10 w-full min-w-0 bg-transparent text-sm font-bold text-[var(--app-text)] outline-none" /></label> : <p className="mt-2 text-[10px] leading-relaxed text-[var(--app-muted)]">Flexible has no fixed schedule. Add each allowance deposit when you receive it.</p>}
           <p className="mt-2 text-[9px] font-medium text-[var(--app-muted)]" aria-live="polite">{savingAllowance ? 'Saving allowance automatically…' : 'Changes save automatically. No Save button needed.'}</p>
         </div>}
