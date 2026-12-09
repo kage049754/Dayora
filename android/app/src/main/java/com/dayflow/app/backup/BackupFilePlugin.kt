@@ -62,6 +62,13 @@ class BackupFilePlugin : Plugin() {
                 output.flush()
             } ?: throw IOException("Android could not open the selected file for writing.")
 
+            // Verify the actual saved contents, not only the provider's reported file size.
+            val savedBytes = context.contentResolver.openInputStream(uri)?.use { input -> input.readBytes() }
+                ?: throw IOException("Android could not verify the saved backup file.")
+            if (!savedBytes.contentEquals(bytes)) {
+                throw IOException("The saved backup file is incomplete or changed during saving.")
+            }
+
             val storedSize = context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
                 ?.use { cursor -> if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else -1L } ?: -1L
             if (storedSize >= 0 && storedSize < bytes.size) throw IOException("The saved backup file is incomplete.")
