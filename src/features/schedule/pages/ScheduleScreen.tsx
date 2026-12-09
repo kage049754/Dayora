@@ -144,8 +144,7 @@ export default function ScheduleScreen() {
         kind: 'event' as const, location: event.location,
       }));
     const items=[...dayClasses,...dayEvents].sort((a,b)=>a.startTime.localeCompare(b.startTime));
-    const dayTasks = tasks.filter((task) => task.dueDate === day.full);
-    return {...day,items,tasks:dayTasks,freeTime:getFreeTimeSlots(items,visibleStartHour,visibleEndHour)};
+    return {...day,items,freeTime:getFreeTimeSlots(items,visibleStartHour,visibleEndHour)};
   });
 
   // For the current week, put today first, followed by upcoming days. Days
@@ -482,11 +481,11 @@ export default function ScheduleScreen() {
               <h2 className="text-[14px] font-extrabold text-[var(--color-text-primary)]">Weekly calendar</h2>
               <p className="mt-0.5 text-[10px] text-[var(--color-text-secondary)]">{formatCalendarTime(`${String(visibleStartHour).padStart(2, '0')}:00`)} – {visibleEndHour === 24 ? '12:00 AM' : formatCalendarTime(`${String(visibleEndHour).padStart(2, '0')}:00`)} · Scroll to see other days and hours</p>
             </div>
-            <span className="rounded-full bg-[var(--color-surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--color-text-secondary)]">{orderedWeeklyColumns.reduce((sum, day) => sum + day.items.length + day.tasks.length, 0)} scheduled</span>
+            <span className="rounded-full bg-[var(--color-surface-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--color-text-secondary)]">{orderedWeeklyColumns.reduce((sum, day) => sum + day.items.length, 0)} scheduled</span>
           </div>
-          <div className="overflow-x-auto overscroll-x-contain">
+          <div ref={weeklyGridScrollRef} className="max-h-[58vh] overflow-auto overscroll-contain">
             <div className="min-w-[738px]">
-              <div className="grid grid-cols-[62px_repeat(7,minmax(88px,1fr))] gap-px">
+              <div className="sticky top-0 z-30 grid grid-cols-[62px_repeat(7,minmax(88px,1fr))] gap-px">
                 <div className="sticky left-0 z-20 flex items-end justify-center border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] pb-2 text-[9px] font-semibold text-[var(--color-text-secondary)]">Day</div>
                 {orderedWeeklyColumns.map((day) => (
                   <button key={day.full} type="button" onClick={() => setSelectedDate(day.full)} aria-pressed={selectedDate === day.full} aria-label={`Select ${day.full}${day.full < todayStr ? ', already passed' : day.full === todayStr ? ', today' : ''}`} className={`rounded-t-xl px-1 py-2 text-center ${selectedDate === day.full ? 'bg-[var(--color-surface-soft)]' : 'bg-[var(--color-surface-card)]'}`}>
@@ -495,27 +494,7 @@ export default function ScheduleScreen() {
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-[62px_repeat(7,minmax(88px,1fr))] gap-px border-b border-[var(--color-border-subtle)]">
-                <div className="sticky left-0 z-20 flex items-start justify-center border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] pt-2 text-[8px] font-bold text-[var(--color-text-secondary)]">Tasks</div>
-                {orderedWeeklyColumns.map((day) => (
-                  <div key={day.full + '-tasks'} className="min-w-0 border-l border-[var(--color-border-subtle)] p-1">
-                    {day.tasks.length === 0 ? (
-                      <span className="block py-1 text-center text-[8px] text-[var(--color-text-secondary)] opacity-50">—</span>
-                    ) : (
-                      <div className="space-y-1">
-                        {day.tasks.map((task) => (
-                          <div key={task.id} className={`flex min-w-0 items-center gap-0.5 rounded-md border px-1 py-1 ${task.completed ? 'border-[#C9DCCB] bg-[#F0F7F1] text-[#63816A]' : 'border-[#E8C98D] bg-[#FFF7E8] text-[#805B20]'}`}>
-                            <button type="button" onClick={() => openModal('task', task.id, 'task')} className={`min-w-0 flex-1 truncate text-left text-[8px] font-bold ${task.completed ? 'line-through opacity-75' : ''}`} aria-label={'Edit task ' + task.title} title={task.title}>{task.title}</button>
-                            <button type="button" onClick={() => void toggleTask(task.id)} className="shrink-0 rounded px-0.5 text-[10px] font-extrabold" aria-label={(task.completed ? 'Reopen ' : 'Complete ') + task.title}>{task.completed ? '✓' : '○'}</button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-              <div ref={weeklyGridScrollRef} className="max-h-[58vh] overflow-y-auto overscroll-y-contain">
-              <div className="grid grid-cols-[62px_repeat(7,minmax(88px,1fr))] gap-px">
+                            <div className="grid grid-cols-[62px_repeat(7,minmax(88px,1fr))] gap-px">
                 <div className="sticky left-0 z-20 relative border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-card)]" style={{ height: gridHeight }}>
                   {Array.from({ length: visibleEndHour - visibleStartHour }, (_, index) => visibleStartHour + index).map((hour) => (
                     <span key={hour} className="absolute right-1 flex items-center justify-end whitespace-nowrap text-[8px] font-bold tabular-nums text-[var(--color-text-secondary)]" style={{ top: (hour - visibleStartHour) * TIME_GRID_HOUR_HEIGHT, height: TIME_GRID_HOUR_HEIGHT }}>{formatGridHourRange(hour)}</span>
@@ -549,7 +528,7 @@ export default function ScheduleScreen() {
                   </div>
                 ))}
               </div>
-              </div>
+
             </div>
           </div>
           <div className="mt-3 flex flex-wrap gap-3 text-[9px] font-semibold text-[var(--color-text-secondary)]">
