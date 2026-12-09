@@ -13,7 +13,7 @@ test('registers the native backup file plugin with Capacitor', () => {
 });
 
 test('opens the Android system save picker before creating a write session', () => {
-  for (const expected of ['Intent.ACTION_CREATE_DOCUMENT', 'Intent.CATEGORY_OPENABLE', 'type = "application/json"', 'Intent.EXTRA_TITLE, filename', 'startActivityForResult', 'openOutputStream(uri, "w")']) {
+  for (const expected of ['Intent.ACTION_CREATE_DOCUMENT', 'Intent.CATEGORY_OPENABLE', 'type = "application/json"', 'Intent.EXTRA_TITLE, filename', 'startActivityForResult']) {
     assert.ok(plugin.includes(expected), 'Missing Android save-picker behavior: ' + expected);
   }
 });
@@ -22,7 +22,7 @@ test('writes bounded chunks and verifies the completed document by SHA-256', () 
   for (const expected of ['fun start(call: PluginCall)', 'fun writeChunk(call: PluginCall)', 'fun finish(call: PluginCall)', 'MAX_CHUNK_CHARACTERS = 48 * 1024']) {
     assert.ok(plugin.includes(expected), 'Missing chunked backup protocol: ' + expected);
   }
-  for (const expected of ['MessageDigest.getInstance("SHA-256")', 'expectedDigest.contentEquals(verifyDigest.digest())', 'verifiedBytes != bytesWritten', 'OpenableColumns.SIZE', 'fun writeChunk(chunk: String)', 'fun finish(): VerifiedBackupDocument']) {
+  for (const expected of ['MessageDigest.getInstance("SHA-256")', 'expectedDigest.contentEquals(verifyDigest.digest())', 'verifiedBytes != bytesWritten', 'OpenableColumns.SIZE', 'openOutputStream(uri, "w")', 'fun writeChunk(chunk: String)', 'fun finish(): VerifiedBackupDocument']) {
     assert.ok(writer.includes(expected), 'Missing native file verification: ' + expected);
   }
   assert.doesNotMatch(plugin, /fun save\\(call: PluginCall\\)|getString\\("content"\\)/);
