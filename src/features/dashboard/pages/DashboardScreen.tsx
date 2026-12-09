@@ -86,10 +86,12 @@ export default function DashboardScreen() {
   const todayItems = [...todayClasses, ...todayEvents].filter((item) => Boolean(item.startTime)).sort((a, b) => a.startTime.localeCompare(b.startTime));
   const currentItem = todayItems.find((item) => item.startTime <= currentTimeKey && Boolean(item.endTime) && item.endTime! > currentTimeKey);
   const nextItem = todayItems.find((item) => item.startTime > currentTimeKey);
+  const hasFinishedTodaySchedule = todayItems.length > 0 && !currentItem && !nextItem;
   const scheduleStatus = currentItem
     ? "You're in " + (currentItem.kind === 'class' ? 'class' : 'an event') + ' now'
     : nextItem ? "You're free until " + formatTime(nextItem.startTime)
-      : todayItems.length ? "You're free for the rest of today" : 'No classes or events scheduled today';
+      : hasFinishedTodaySchedule ? "No more classes or events today"
+        : 'No classes or events scheduled today';
   const formatActivityDate = (value: string) => {
     const parsed = new Date(value);
     return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -125,9 +127,19 @@ export default function DashboardScreen() {
           ) : (
             <div className="rounded-[17px] bg-[var(--app-soft-surface)] px-4 py-5 text-center">
               <BookOpen className="mx-auto h-7 w-7 text-brand-600" />
-              <p className="mt-2 text-[13px] font-bold text-[var(--app-text)]">No classes or events scheduled today</p>
-              <p className="mt-1 text-[10px] text-[var(--app-muted)]">Your day is open. Add a class or event whenever you need to.</p>
-              <button onClick={() => navigate('/schedule/classes')} className="mt-3 rounded-full bg-brand-600 px-4 py-2 text-[11px] font-bold text-white">Open schedule</button>
+              {hasFinishedTodaySchedule ? (
+                <>
+                  <p className="mt-2 text-[13px] font-bold text-[var(--app-text)]">No more classes or events today</p>
+                  <p className="mt-1 text-[10px] text-[var(--app-muted)]">Your scheduled activities for today are finished. Enjoy the rest of your day!</p>
+                  <button onClick={() => navigate('/schedule/classes')} className="mt-3 rounded-full bg-brand-600 px-4 py-2 text-[11px] font-bold text-white">View today's schedule</button>
+                </>
+              ) : (
+                <>
+                  <p className="mt-2 text-[13px] font-bold text-[var(--app-text)]">No classes or events scheduled today</p>
+                  <p className="mt-1 text-[10px] text-[var(--app-muted)]">Your day is open. Add a class or event whenever you need to.</p>
+                  <button onClick={() => navigate('/schedule/classes')} className="mt-3 rounded-full bg-brand-600 px-4 py-2 text-[11px] font-bold text-white">Open schedule</button>
+                </>
+              )}
             </div>
           )}
           {todayItems.length > 0 && <div className="mt-3">
