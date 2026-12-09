@@ -202,6 +202,31 @@ const INSERT_ORDER_V2: TableNameV2[] = [
 ];
 
 /**
+ * Permanently removes all locally stored DayFlow records and timetable media.
+ * The database schema remains installed so the app can be used as a fresh install.
+ */
+export async function deleteAllLocalData(): Promise<void> {
+  const mediaResult = await executeQuery({
+    query: 'SELECT relative_path FROM timetable_images',
+    params: [],
+  });
+  const mediaPaths = (mediaResult.results ?? [])
+    .map((row: { relative_path?: unknown }) => row.relative_path)
+    .filter((path): path is string => typeof path === 'string' && safeImagePath(path));
+
+  await transaction(DELETE_ORDER_V2.map((table) => ({
+    query: 'DELETE FROM ' + table,
+    params: [],
+  })));
+
+  await Promise.all(mediaPaths.map(async (path) => {
+    await Filesystem.deleteFile({ path, directory: Directory.Data }).catch((error) => {
+      console.warn('Could not remove a timetable image during data reset:', path, error);
+    });
+  }));
+}
+
+/**
  * Replaces backed-up app records atomically. Version 1 restores core planner
  * records only and leaves newer timetable media and budgets untouched.
  */
