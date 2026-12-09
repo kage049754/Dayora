@@ -79,7 +79,8 @@ test('savings contributions are added to the stored balance instead of replacing
   assert.match(modal, /Delete Goal/);
   assert.match(store, /addSavingsGoalContribution\(id, amountCentavos\)/);
   assert.match(store, /getCurrentBalance\(\)/);
-  assert.match(store, /addExpense\(expenseTitle, addedPesos, 'Saving', expenseDate\)/);\n  assert.doesNotMatch(store.slice(store.indexOf('addSavingsContribution: async'), store.indexOf('updateSavingsAmount: async')), /setCurrentBalance\(balanceBefore - amountCentavos\)/);
+  assert.match(store, /addExpense\(expenseTitle, addedPesos, 'Saving', expenseDate\)/);
+  assert.doesNotMatch(store.slice(store.indexOf('addSavingsContribution: async'), store.indexOf('updateSavingsAmount: async')), /setCurrentBalance\(balanceBefore - amountCentavos\)/);
   assert.match(store, /addExpense\(expenseTitle, addedPesos, 'Saving', expenseDate\)/);
   assert.match(store, /'Entertainment', 'Saving', 'Others'\]\.includes\(category\)/);
   assert.ok(store.includes('Savings contribution: ${goal.title}'));
