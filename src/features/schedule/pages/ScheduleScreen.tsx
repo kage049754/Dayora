@@ -126,7 +126,8 @@ export default function ScheduleScreen() {
     item.dayOfWeek === parseLocalDateKey(day.full).getDay() &&
     classMatchesRotationWeek(item.weekType ?? 'every', getRotationWeekType(parseLocalDateKey(day.full), rotationAnchorDate))
   )).map((day) => day.full);
-  const dayItemDates = new Set([...recurringEventDates, ...classDates, ...tasks.map((task) => task.dueDate)].filter(Boolean));
+  // Week-grid date indicators represent scheduled classes and events only; tasks stay in Agenda and the Tasks module.
+  const dayItemDates = new Set([...recurringEventDates, ...classDates].filter(Boolean));
 
   const weeklyColumns = weekDays.map((day) => {
     const date = parseLocalDateKey(day.full);
@@ -495,7 +496,7 @@ export default function ScheduleScreen() {
                 ))}
               </div>
                             <div className="grid grid-cols-[62px_repeat(7,minmax(88px,1fr))] gap-px">
-                <div className="sticky left-0 z-20 relative border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-card)]" style={{ height: gridHeight }}>
+                <div className="sticky left-0 z-30 border-r border-[var(--color-border-subtle)] bg-[var(--color-surface-card)]" style={{ height: gridHeight }}>
                   {Array.from({ length: visibleEndHour - visibleStartHour }, (_, index) => visibleStartHour + index).map((hour) => (
                     <span key={hour} className="absolute right-1 flex items-center justify-end whitespace-nowrap text-[8px] font-bold tabular-nums text-[var(--color-text-secondary)]" style={{ top: (hour - visibleStartHour) * TIME_GRID_HOUR_HEIGHT, height: TIME_GRID_HOUR_HEIGHT }}>{formatGridHourRange(hour)}</span>
                   ))}
