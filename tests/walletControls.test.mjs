@@ -106,7 +106,7 @@ test('class add and edit forms use the same floating blurred overlay', () => {
 
 test('allowance balance uses one cycling period control and schedule is edited separately', () => {
   assert.match(wallet, /const cycleAllowancePeriod = \(\) =>/);
-  assert.match(wallet, /allowanceViewPeriod === 'day' \? 'week' : allowanceViewPeriod === 'week' \? 'month' : 'day'/);
+  assert.match(wallet, /period === 'day' \? 'week' : period === 'week' \? 'month' : 'day'/);
   assert.match(wallet, /onClick=\{cycleAllowancePeriod\}/);
   assert.match(wallet, /allowanceRange = getBudgetPeriodRange\(now, allowanceViewPeriod\)/);
   assert.match(wallet, /Allowance schedule/);
@@ -125,7 +125,7 @@ test('allowance balance uses one cycling period control and schedule is edited s
 
 test('spending limit uses one button to cycle Month, Week and Day', () => {
   assert.match(wallet, /const cycleBudgetPeriod = \(\) =>/);
-  assert.match(wallet, /budgetPeriod === 'month' \? 'week' : budgetPeriod === 'week' \? 'day' : 'month'/);
+  assert.match(wallet, /period === 'month' \? 'week' : period === 'week' \? 'day' : 'month'/);
   assert.match(wallet, /onClick=\{cycleBudgetPeriod\}/);
   assert.match(wallet, /aria-label=\{\`Spending limit period:/);
   assert.doesNotMatch(wallet, /aria-label="Spending limit period"[\s\S]{0,250}<select/);
