@@ -128,6 +128,49 @@ export async function createBackup(): Promise<DayoraBackupV2> {
   };
 }
 
+/**
+ * Streams a version 2 backup document in small JSON segments. Android uses this
+ * path so table rows and timetable photos are not all duplicated into one
+ * enormous object and JSON string in WebView memory.
+ */
+export async function* createBackupJsonChunks(): AsyncGenerator<string> {
+  const tableNames = Object.keys(TABLE_COLUMNS_V2) as TableNameV2[];
+  const exportedAt = new Date().toISOString();
+  let imageRows: Row[] = [];
+
+  yield '{"format":' + JSON.stringify(BACKUP_FORMAT)
+    + ',"version":' + BACKUP_VERSION
+    + ',"app":"Dayora","exportedAt":' + JSON.stringify(exportedAt)
+    + ',"data":{';
+
+  for (let tableIndex = 0; tableIndex < tableNames.length; tableIndex += 1) {
+    const table = tableNames[tableIndex];
+    const rows = await readTable(table);
+    if (table === 'timetable_images') imageRows = rows;
+
+    if (tableIndex > 0) yield ',';
+    yield JSON.stringify(table) + ':[';
+    for (let rowIndex = 0; rowIndex < rows.length; rowIndex += 1) {
+      if (rowIndex > 0) yield ',';
+      yield JSON.stringify(rows[rowIndex]);
+    }
+    yield ']';
+  }
+
+  yield '},"media":[';
+  let totalBytes = 0;
+  for (let index = 0; index < imageRows.length; index += 1) {
+    const file = await readImageBackup(imageRows[index]);
+    totalBytes += file.size;
+    if (totalBytes > MAX_TOTAL_MEDIA_BYTES) {
+      throw new Error('Timetable photos exceed the 120 MB total backup limit. Remove unused photos or export them separately.');
+    }
+    if (index > 0) yield ',';
+    yield JSON.stringify(file);
+  }
+  yield ']}';
+}
+
 async function replaceTables<T extends string>(
   data: Record<T, Row[]>,
   columns: Record<T, readonly string[]>,
