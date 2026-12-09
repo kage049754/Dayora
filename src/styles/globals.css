@@ -703,3 +703,90 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .app-startup-enter { animation: none; }
 }
+
+
+/* Responsive viewport and tablet support. Use dynamic viewport units on modern browsers,
+   with the legacy viewport fallback retained for older Android WebViews. */
+html, body, #root {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+#root {
+  min-height: 100%;
+}
+.app-viewport-height {
+  min-height: 100dvh;
+  height: 100dvh;
+  height: var(--app-viewport-height, 100dvh);
+  width: 100%;
+  min-width: 0;
+}
+@supports (height: 100svh) {
+  .app-viewport-height {
+    --app-viewport-height: 100dvh;
+  }
+}
+img, video, canvas, svg {
+  max-width: 100%;
+}
+button, input, select, textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+.screen-content-natural {
+  width: 100%;
+  min-width: 0;
+  overscroll-behavior-y: contain;
+  padding-bottom: max(112px, calc(88px + env(safe-area-inset-bottom)));
+}
+html[data-edge-to-edge="true"] .app-viewport-height:not(.has-app-header) > main {
+  padding-top: env(safe-area-inset-top);
+}
+@media (max-width: 359px) {
+  .screen-content-natural {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+  .screen-content-natural h1 {
+    overflow-wrap: anywhere;
+  }
+}
+@media (min-width: 600px) {
+  .app-viewport-height {
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  .screen-content-natural {
+    max-width: 1040px;
+    margin-inline: auto;
+    padding-left: clamp(20px, 3vw, 40px);
+    padding-right: clamp(20px, 3vw, 40px);
+  }
+  .screen-content-natural > section,
+  .screen-content-natural > header,
+  .screen-content-natural > nav {
+    min-width: 0;
+  }
+}
+@media (min-width: 900px) {
+  .screen-content-natural {
+    max-width: 1180px;
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+  .app-viewport-height.has-app-header > main {
+    align-items: stretch;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .app-viewport-height {
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+  .screen-content-natural {
+    padding-top: 12px !important;
+    padding-bottom: max(88px, calc(76px + env(safe-area-inset-bottom))) !important;
+  }
+}
