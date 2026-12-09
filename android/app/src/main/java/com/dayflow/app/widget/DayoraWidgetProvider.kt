@@ -6,43 +6,85 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
+import android.view.View
 import android.widget.RemoteViews
 import com.dayflow.app.MainActivity
 import com.dayflow.app.R
 
 class DayoraWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
-        appWidgetIds.forEach { id ->
-            val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-            val views = RemoteViews(context.packageName, R.layout.dayora_widget)
-            views.setTextViewText(R.id.widget_headline, preferences.getString(KEY_HEADLINE, "Open Dayora to sync today's plan"))
-            views.setTextViewText(R.id.widget_finances, preferences.getString(KEY_FINANCES, "Your spending summary appears here"))
-            views.setTextViewText(R.id.widget_savings, preferences.getString(KEY_SAVINGS, "Track your savings goals"))
-            val updatedAt = preferences.getString(KEY_UPDATED_AT, "Open app to refresh")
-            views.setTextViewText(R.id.widget_updated, "Updated " + updatedAt)
+        appWidgetIds.forEach { id -> renderWidget(context, manager, id) }
+    }
 
-            val launchIntent = Intent(context, MainActivity::class.java).apply {
-                action = Intent.ACTION_MAIN
-                addCategory(Intent.CATEGORY_LAUNCHER)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-            val pendingIntent = PendingIntent.getActivity(
-                context,
-                id,
-                launchIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-            views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
-            manager.updateAppWidget(id, views)
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {
+        renderWidget(context, manager, appWidgetId)
+    }
+
+    private fun renderWidget(context: Context, manager: AppWidgetManager, id: Int) {
+        val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        val views = RemoteViews(context.packageName, R.layout.dayora_widget)
+        val options = manager.getAppWidgetOptions(id)
+        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+        val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120)
+        val compact = minWidth < 220 || minHeight < 110
+        val medium = !compact && (minWidth < 300 || minHeight < 170)
+        val mode = preferences.getString(KEY_MODE, "overview") ?: "overview"
+        val hideMoney = preferences.getBoolean(KEY_HIDE_MONEY, false)
+
+        val headline = preferences.getString(KEY_HEADLINE, "Open DayFlow to sync today's plan").orEmpty()
+        val classes = preferences.getString(KEY_CLASSES, "No classes scheduled today").orEmpty()
+        val tasks = preferences.getString(KEY_TASKS, "No pending tasks").orEmpty()
+        val finances = if (hideMoney) "Money details hidden" else preferences.getString(KEY_FINANCES, "Your spending summary appears here").orEmpty()
+        val savings = if (hideMoney) "Savings details hidden" else preferences.getString(KEY_SAVINGS, "Track your savings goals").orEmpty()
+
+        views.setTextViewText(R.id.widget_headline, headline)
+        views.setTextViewText(R.id.widget_classes, classes)
+        views.setTextViewText(R.id.widget_tasks, tasks)
+        views.setTextViewText(R.id.widget_finances, finances)
+        views.setTextViewText(R.id.widget_savings, savings)
+        views.setTextViewText(R.id.widget_updated, "Updated " + preferences.getString(KEY_UPDATED_AT, "when app opens"))
+
+        val showClasses = mode == "overview" || mode == "classes"
+        val showTasks = mode == "overview" || mode == "tasks"
+        val showFinances = mode == "overview" || mode == "wallet"
+        val showSavings = mode == "overview" || mode == "savings"
+        views.setViewVisibility(R.id.widget_classes, if (showClasses) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_tasks, if (showTasks) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_finances, if (showFinances) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_savings, if (showSavings) View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_headline, if (mode == "overview" || mode == "classes") View.VISIBLE else View.GONE)
+        if (compact) {
+            views.setViewVisibility(R.id.widget_tasks, View.GONE)
+            views.setViewVisibility(R.id.widget_finances, View.GONE)
+            views.setViewVisibility(R.id.widget_savings, View.GONE)
+        } else if (medium && mode == "overview") {
+            views.setViewVisibility(R.id.widget_savings, View.GONE)
         }
+
+        val launchIntent = Intent(context, MainActivity::class.java).apply {
+            action = Intent.ACTION_MAIN
+            addCategory(Intent.CATEGORY_LAUNCHER)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context, id, launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+        manager.updateAppWidget(id, views)
     }
 
     companion object {
         const val PREFERENCES = "dayora_widget_data"
         const val KEY_HEADLINE = "headline"
+        const val KEY_CLASSES = "classes"
+        const val KEY_TASKS = "tasks"
         const val KEY_FINANCES = "finances"
         const val KEY_SAVINGS = "savings"
         const val KEY_UPDATED_AT = "updated_at"
+        const val KEY_MODE = "mode"
+        const val KEY_HIDE_MONEY = "hide_money"
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
