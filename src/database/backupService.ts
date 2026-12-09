@@ -212,7 +212,7 @@ export async function deleteAllLocalData(): Promise<void> {
   });
   const mediaPaths = (mediaResult.results ?? [])
     .map((row: { relative_path?: unknown }) => row.relative_path)
-    .filter((path): path is string => typeof path === 'string' && safeImagePath(path));
+    .filter((path: unknown): path is string => typeof path === 'string' && safeImagePath(path));
 
   await transaction(DELETE_ORDER_V2.map((table) => ({
     query: 'DELETE FROM ' + table,
