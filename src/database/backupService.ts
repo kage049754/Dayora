@@ -210,7 +210,7 @@ export async function deleteAllLocalData(): Promise<void> {
     query: 'SELECT relative_path FROM timetable_images',
     params: [],
   });
-  const mediaPaths = (mediaResult.results ?? [])
+  const mediaPaths: string[] = (mediaResult.results ?? [])
     .map((row: { relative_path?: unknown }) => row.relative_path)
     .filter((path: unknown): path is string => typeof path === 'string' && safeImagePath(path));
 
