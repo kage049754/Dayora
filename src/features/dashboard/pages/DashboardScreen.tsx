@@ -8,6 +8,7 @@ import { getAllowanceSettings, type AllowanceFrequency } from '@/database/reposi
 import { calculateAllowanceForPeriod, calculatePeriodBudgetSpent, getBudgetPeriodRange, type BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
 import { buildDashboardSummary } from '@/features/dashboard/utils/dashboardSummary';
 import { calculateCategorySpending } from '@/features/wallet/utils/expenseCategories';
+import { occursOnDate } from '@/utils/recurrence';
 
 const activityRoutes: Record<ActivityType, string> = {
   expense: '/wallet',
@@ -24,7 +25,7 @@ const formatTime = (value?: string) => {
 
 export default function DashboardScreen() {
   const navigate = useNavigate();
-  const { expenses, tasks, savingsGoals, activityLog, totalSavings, completedTasks, classSchedule, rotationAnchorDate } = useDayflowStore();
+  const { expenses, tasks, scheduleEvents, savingsGoals, activityLog, totalSavings, completedTasks, classSchedule, rotationAnchorDate, profileName } = useDayflowStore();
   const [now, setNow] = useState(() => new Date());
   const [periodBudgets, setPeriodBudgets] = useState<PeriodBudget[]>([]);
   const [allowanceSettings, setAllowanceSettings] = useState<{ amountCentavos: number; frequency: AllowanceFrequency } | null>(null);
@@ -76,75 +77,73 @@ export default function DashboardScreen() {
   const pendingTasks = Math.max(0, tasks.length - completedTasks);
   const classCount = summary.classBlocks.length;
   const dateLabel = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-  const greeting = now.getHours() < 12 ? 'Good morning!' : now.getHours() < 18 ? 'Good afternoon!' : 'Good evening!';
+  const hour = now.getHours();
+  const greeting = hour < 5 || hour >= 21 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const displayName = profileName.trim() || 'there';
+  const currentTimeKey = String(hour).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  const todayEvents = scheduleEvents.filter((event) => occursOnDate(event.date, summary.today, event.recurrenceType, event.recurrenceEndDate))
+    .map((event) => ({ kind: 'event' as const, title: event.title, startTime: event.time, endTime: event.endTime, location: event.location, id: event.id }));
+  const todayClasses = summary.classBlocks.map((item, index) => ({ kind: 'class' as const, title: item.title, startTime: item.startTime, endTime: item.endTime, location: item.room, id: index }));
+  const todayItems = [...todayClasses, ...todayEvents].filter((item) => Boolean(item.startTime)).sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const currentItem = todayItems.find((item) => item.startTime <= currentTimeKey && Boolean(item.endTime) && item.endTime! > currentTimeKey);
+  const nextItem = todayItems.find((item) => item.startTime > currentTimeKey);
+  const scheduleStatus = currentItem
+    ? "You're in " + (currentItem.kind === 'class' ? 'class' : 'an event') + ' now'
+    : nextItem ? "You're free until " + formatTime(nextItem.startTime)
+      : todayItems.length ? "You're free for the rest of today" : 'No classes or events scheduled today';
+  const formatActivityDate = (value: string) => {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  };
 
   return (
     <div className="screen-content-natural relative flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-5 pb-[calc(112px+env(safe-area-inset-bottom))] no-scrollbar">
       <section className="mb-4">
-        <h1 className="text-[22px] font-extrabold leading-tight text-ink-900">{greeting}</h1>
-        <p className="mt-1 text-[12px] font-medium text-ink-500">{dateLabel} · Your day at a glance</p>
+        <h1 className="text-[22px] font-extrabold leading-tight text-ink-900">{greeting}, {displayName}</h1>
+        <p className="mt-1 text-[12px] font-medium text-ink-500">{dateLabel} · {scheduleStatus}</p>
       </section>
 
       <section className="mb-4 overflow-hidden rounded-[22px] border border-[var(--app-border)] bg-[var(--surface-background)] shadow-card">
         <div className="flex items-center justify-between border-b border-[var(--app-border)] px-4 py-3">
-          <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.13em] text-brand-700">Your priority</p>
-            <h2 className="mt-0.5 text-[16px] font-extrabold text-[var(--app-text)]">Today's schedule</h2>
-          </div>
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[0.13em] text-brand-700">Your priority</p><h2 className="mt-0.5 text-[16px] font-extrabold text-[var(--app-text)]">Today's schedule</h2></div>
           <button onClick={() => navigate('/schedule/classes')} className="flex min-h-10 items-center gap-1 rounded-full bg-brand-50 px-3 text-[11px] font-bold text-brand-700">Full schedule <ArrowRight className="h-3.5 w-3.5" /></button>
         </div>
         <div className="p-3.5">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[var(--app-muted)]">Week {summary.activeWeek} · {classCount} {classCount === 1 ? 'class' : 'classes'}</span>
-            <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700">{summary.currentClass ? 'In class now' : summary.nextClass ? 'Coming up' : 'Daily overview'}</span>
+            <span className="text-[11px] font-semibold text-[var(--app-muted)]">{todayClasses.length} {todayClasses.length === 1 ? 'class' : 'classes'} · {todayEvents.length} {todayEvents.length === 1 ? 'event' : 'events'}</span>
+            <span className="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700">{currentItem ? 'Happening now' : nextItem ? 'Coming up' : 'Daily overview'}</span>
           </div>
-
-          {summary.currentClass ? (
-            <div className="rounded-[17px] bg-brand-700 p-3.5 text-white">
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/75">Current class</p>
-              <h3 className="mt-1 text-[19px] font-extrabold leading-tight">{summary.currentClass.title}</h3>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-white/90">
-                <span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{formatTime(summary.currentClass.startTime)} – {formatTime(summary.currentClass.endTime)}</span>
-                {summary.currentClass.room && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{summary.currentClass.room}</span>}
+          {currentItem || nextItem ? (
+            <div className={currentItem ? "rounded-[17px] bg-brand-700 p-3.5 text-white" : "rounded-[17px] bg-brand-50 p-3.5"}>
+              <p className={currentItem ? "text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/75" : "text-[9px] font-extrabold uppercase tracking-[0.14em] text-brand-700"}>{currentItem ? (currentItem.kind === 'class' ? 'Current class' : 'Current event') : (nextItem?.kind === 'class' ? 'Next class' : 'Next event')}</p>
+              <h3 className={currentItem ? "mt-1 text-[19px] font-extrabold leading-tight text-white" : "mt-1 text-[19px] font-extrabold leading-tight text-ink-900"}>{(currentItem ?? nextItem)?.title}</h3>
+              <div className={currentItem ? "mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-white/90" : "mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-ink-600"}>
+                <span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{formatTime((currentItem ?? nextItem)!.startTime)}{(currentItem ?? nextItem)?.endTime ? ' – ' + formatTime((currentItem ?? nextItem)!.endTime) : ''}</span>
+                {(currentItem ?? nextItem)?.location && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{(currentItem ?? nextItem)?.location}</span>}
               </div>
-              {summary.nextClass && <p className="mt-3 border-t border-white/20 pt-2 text-[10px] text-white/85">Next: {summary.nextClass.title} · {formatTime(summary.nextClass.startTime)}</p>}
-            </div>
-          ) : summary.nextClass ? (
-            <div className="rounded-[17px] bg-brand-50 p-3.5">
-              <p className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-brand-700">Up next</p>
-              <h3 className="mt-1 text-[19px] font-extrabold leading-tight text-ink-900">{summary.nextClass.title}</h3>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold text-ink-600">
-                <span className="flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{formatTime(summary.nextClass.startTime)}{summary.nextClass.endTime ? ` – ${formatTime(summary.nextClass.endTime)}` : ''}</span>
-                {summary.nextClass.room && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{summary.nextClass.room}</span>}
-              </div>
+              {currentItem && nextItem && <p className="mt-3 border-t border-white/20 pt-2 text-[10px] text-white/85">Next: {nextItem.title} · {formatTime(nextItem.startTime)}</p>}
             </div>
           ) : (
             <div className="rounded-[17px] bg-[var(--app-soft-surface)] px-4 py-5 text-center">
               <BookOpen className="mx-auto h-7 w-7 text-brand-600" />
-              <p className="mt-2 text-[13px] font-bold text-[var(--app-text)]">{classCount ? 'You are done with classes today' : 'No classes scheduled today'}</p>
-              <p className="mt-1 text-[10px] text-[var(--app-muted)]">{classCount ? 'Use the time for tasks, rest, or personal plans.' : 'Add your timetable to see classes here.'}</p>
-              {!classCount && <button onClick={() => navigate('/schedule/classes')} className="mt-3 rounded-full bg-brand-600 px-4 py-2 text-[11px] font-bold text-white">Add your classes</button>}
+              <p className="mt-2 text-[13px] font-bold text-[var(--app-text)]">No classes or events scheduled today</p>
+              <p className="mt-1 text-[10px] text-[var(--app-muted)]">Your day is open. Add a class or event whenever you need to.</p>
+              <button onClick={() => navigate('/schedule/classes')} className="mt-3 rounded-full bg-brand-600 px-4 py-2 text-[11px] font-bold text-white">Open schedule</button>
             </div>
           )}
-
-          {summary.remainingClasses.length > 0 && (
-            <div className="mt-3">
-              <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--app-muted)]">{summary.currentClass ? 'Later today' : 'Classes today'}</p>
-              <div className="divide-y divide-[var(--app-border)]">
-                {summary.remainingClasses.slice(0, 4).map((item, index) => (
-                  <div key={`${item.title}-${item.startTime}-${index}`} className="flex items-center gap-2 py-2">
-                    <span className="w-[70px] shrink-0 text-[10px] font-bold tabular-nums text-brand-700">{formatTime(item.startTime)}</span>
-                    <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[var(--app-text)]">{item.title}</span>
-                    <span className="max-w-[90px] truncate text-[10px] text-[var(--app-muted)]">{item.room}</span>
-                  </div>
-                ))}
-              </div>
-              {summary.remainingClasses.length > 4 && <p className="pt-1 text-right text-[10px] text-[var(--app-muted)]">+{summary.remainingClasses.length - 4} more classes</p>}
+          {todayItems.length > 0 && <div className="mt-3">
+            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--app-muted)]">Today's classes and events</p>
+            <div className="divide-y divide-[var(--app-border)]">
+              {todayItems.slice(0, 5).map((item) => <div key={item.kind + '-' + item.id + '-' + item.startTime} className="flex items-center gap-2 py-2">
+                <span className="w-[70px] shrink-0 text-[10px] font-bold tabular-nums text-brand-700">{formatTime(item.startTime)}</span>
+                <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-[var(--app-text)]">{item.title}</span>
+                <span className="max-w-[90px] truncate text-[9px] font-semibold text-[var(--app-muted)]">{item.kind === 'class' ? 'Class' : 'Event'}</span>
+              </div>)}
             </div>
-          )}
+            {todayItems.length > 5 && <p className="pt-1 text-right text-[10px] text-[var(--app-muted)]">+{todayItems.length - 5} more</p>}
+          </div>}
         </div>
       </section>
-
       <section className="mb-4 rounded-[18px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3.5 shadow-card">
         <div className="mb-2.5 flex items-center justify-between gap-2">
           <div><p className="text-[10px] font-bold text-[var(--app-muted)]">{financialRange.label}</p><h2 className="text-[13px] font-extrabold text-[var(--app-text)]">Total Expenses</h2></div>
@@ -210,7 +209,7 @@ export default function DashboardScreen() {
             <div className="divide-y divide-[var(--app-border)]">
               {activityLog.slice(0, 4).map((activity) => (
                 <button key={activity.id} onClick={() => navigate(activityRoutes[activity.type])} className="flex w-full items-center gap-2.5 rounded-lg py-2.5 text-left">
-                  <span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-bold text-[var(--app-text)]">{activity.title}</span><span className="mt-0.5 block truncate text-[9px] text-[var(--app-muted)]">{activity.subtitle}</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-bold text-[var(--app-text)]">{activity.title}</span><span className="mt-0.5 block truncate text-[9px] text-[var(--app-muted)]">{formatActivityDate(activity.createdAt)}{activity.subtitle ? " · " + activity.subtitle : ""}</span></span>
                   <ArrowRight className="h-3.5 w-3.5 text-[var(--app-muted)]" />
                 </button>
               ))}
