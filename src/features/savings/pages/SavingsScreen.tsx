@@ -82,23 +82,15 @@ export default function SavingsScreen() {
                 aria-label={`Add money to ${goal.title} savings goal`}
                 className="bg-white rounded-[20px] border border-[#ECE8FA] p-4 shadow-card cursor-pointer transition-all active:scale-[0.99] hover:border-brand-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      openModal('savings', goal.id, 'savings');
-                    }}
-                    className="p-2 -ml-1 rounded-lg text-ink-500 hover:text-brand-600 hover:bg-brand-50/60 shrink-0"
-                    aria-label={`Edit ${goal.title} goal`}
-                  >
-                    <Edit className="w-4 h-4" />
-                  </button>
+                <div className="flex items-center gap-2 mb-3">
                   <div className="w-10 h-10 rounded-xl bg-[#F4F1FE] flex items-center justify-center shrink-0 text-brand-600">
                     <Target className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0 text-[15px] font-semibold text-ink-900 truncate">{goal.title}</div>
-                  <div className="text-[11px] font-bold text-brand-600 shrink-0">Add +</div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button type="button" onClick={(event) => { event.stopPropagation(); openModal('savings-contribution', goal.id, 'savings'); }} className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white" aria-label={`Add to ${goal.title}`} title="Add savings"><PlusCircle className="h-4 w-4"/></button>
+                    <button type="button" onClick={(event) => { event.stopPropagation(); openModal('savings', goal.id, 'savings'); }} className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#ECE8FA] bg-white text-ink-500 hover:text-brand-600" aria-label={`Edit ${goal.title} goal`} title="Edit goal"><Edit className="w-4 h-4" /></button>
+                  </div>
                 </div>
                 <div className="flex items-baseline justify-between mb-1">
                   <div>
