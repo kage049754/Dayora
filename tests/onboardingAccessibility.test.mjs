@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const onboarding = readFileSync(new URL('../src/features/onboarding/OnboardingExperience.tsx', import.meta.url), 'utf8');
+const profile = readFileSync(new URL('../src/features/profile/pages/ProfileScreen.tsx', import.meta.url), 'utf8');
 
 test('first-run onboarding uses the installed app icon and keeps each step compact', () => {
   assert.match(onboarding, /import appLogo from '@\/assets\/logo\/appLogo\.svg'/);
@@ -34,4 +35,15 @@ test('optional permissions do not block setup and completion summarizes preferen
   assert.match(onboarding, /You can skip optional access/);
   assert.match(onboarding, /Your preferences/);
   assert.match(onboarding, /Open DayFlow/);
+});
+
+
+test('About DayFlow exposes readable Privacy Policy and Terms of Use screens', () => {
+  assert.match(profile, /onClick=\{\(\) => setSection\('privacy'\)\}/);
+  assert.match(profile, /onClick=\{\(\) => setSection\('terms'\)\}/);
+  assert.match(profile, /Privacy Policy/);
+  assert.match(profile, /Terms of Use/);
+  assert.match(profile, /Information stored on your device/);
+  assert.match(profile, /Backups and sharing/);
+  assert.match(profile, /Reminders and availability/);
 });
