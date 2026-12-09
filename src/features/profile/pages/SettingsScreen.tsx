@@ -18,6 +18,12 @@ interface BackupFilePlugin {
 const BackupFile = registerPlugin<BackupFilePlugin>('BackupFile');
 
 type NavigationTab = 'home' | 'schedule' | 'tasks' | 'wallet';
+
+interface DisplayModePlugin {
+  setEdgeToEdge(options: { enabled: boolean; dark: boolean }): Promise<{ enabled: boolean }>;
+}
+
+const DisplayMode = registerPlugin<DisplayModePlugin>('DisplayMode');
 type SettingsTab = 'appearance' | 'recovery' | 'classes' | 'activity';
 const DEFAULT_NAVIGATION_ORDER: NavigationTab[] = ['home', 'schedule', 'tasks', 'wallet'];
 
@@ -25,6 +31,8 @@ export default function SettingsScreen() {
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
   const [activeSettingsTab, setActiveSettingsTab] = useState<SettingsTab>('appearance');
+  const [edgeToEdgeEnabled, setEdgeToEdgeEnabled] = useState(false);
+  const [displayModeBusy, setDisplayModeBusy] = useState(false);
   const [gridStartHour, setGridStartHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-start'); const value = raw === null ? 7 : Number(raw); return Number.isInteger(value) && value >= 0 && value <= 22 ? value : 7; });
   const [gridEndHour, setGridEndHour] = useState(() => { const raw = window.localStorage.getItem('dayflow-week-grid-end'); const value = raw === null ? 19 : Number(raw); return Number.isInteger(value) && value > gridStartHour && value <= 24 ? value : Math.min(24, gridStartHour + 12); });
   const [backupBusy, setBackupBusy] = useState(false);
@@ -112,6 +120,42 @@ export default function SettingsScreen() {
     }).catch((error) => console.warn('Could not load navigation preferences:', error));
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void getPreference('edge_to_edge_display').then(async (preference) => {
+      const enabled = preference?.value === 'true';
+      if (!active) return;
+      setEdgeToEdgeEnabled(enabled);
+      document.documentElement.dataset.edgeToEdge = String(enabled);
+      if (Capacitor.isNativePlatform()) {
+        await DisplayMode.setEdgeToEdge({ enabled, dark: theme.mode === 'dark' });
+      }
+    }).catch((error) => console.warn('Could not load display mode:', error));
+    return () => { active = false; };
+  }, [theme.mode]);
+
+  const updateEdgeToEdge = async (enabled: boolean) => {
+    if (displayModeBusy) return;
+    setDisplayModeBusy(true);
+    try {
+      if (!await savePreference('edge_to_edge_display', String(enabled))) {
+        throw new Error('Display setting could not be saved.');
+      }
+      if (Capacitor.isNativePlatform()) {
+        await DisplayMode.setEdgeToEdge({ enabled, dark: theme.mode === 'dark' });
+      }
+      document.documentElement.dataset.edgeToEdge = String(enabled);
+      setEdgeToEdgeEnabled(enabled);
+      showToast(enabled
+        ? 'Edge-to-edge enabled. DayFlow can use the area around your phone notch.'
+        : 'Safe display enabled. DayFlow stays below the status bar.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not update display mode.');
+    } finally {
+      setDisplayModeBusy(false);
+    }
+  };
 
   const updateGridStartHour = (value: number) => {
     const next = Math.min(22, Math.max(0, Math.min(value, gridEndHour - 1)));
@@ -389,6 +433,29 @@ export default function SettingsScreen() {
 
 
       {activeSettingsTab === 'appearance' && <>
+      <section className="mb-5 rounded-[20px] border border-[var(--app-border)] bg-[var(--surface-background)] p-4 shadow-card">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-brand-50 text-brand-700"><Smartphone className="h-5 w-5" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-bold text-ink-900">Screen display</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-ink-500">Choose whether DayFlow can extend into the status-bar and notch area at the top of your phone.</p>
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <button type="button" role="radio" aria-checked={!edgeToEdgeEnabled} disabled={displayModeBusy} onClick={() => void updateEdgeToEdge(false)} className={`flex min-h-[66px] items-center gap-3 rounded-xl border p-3 text-left ${!edgeToEdgeEnabled ? 'border-brand-400 bg-brand-50' : 'border-[var(--app-border)] bg-[var(--app-background)]'} disabled:opacity-50`}>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-background)] text-brand-700"><Smartphone className="h-4 w-4" /></span>
+            <span className="min-w-0"><span className="block text-[11px] font-bold text-ink-900">Safe display</span><span className="mt-0.5 block text-[9px] text-ink-500">Keep content below the notch</span></span>
+            <span className={`ml-auto h-3 w-3 shrink-0 rounded-full border-2 ${!edgeToEdgeEnabled ? 'border-brand-600 bg-brand-600' : 'border-ink-300'}`} />
+          </button>
+          <button type="button" role="radio" aria-checked={edgeToEdgeEnabled} disabled={displayModeBusy} onClick={() => void updateEdgeToEdge(true)} className={`flex min-h-[66px] items-center gap-3 rounded-xl border p-3 text-left ${edgeToEdgeEnabled ? 'border-brand-400 bg-brand-50' : 'border-[var(--app-border)] bg-[var(--app-background)]'} disabled:opacity-50`}>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-background)] text-brand-700"><LayoutGrid className="h-4 w-4" /></span>
+            <span className="min-w-0"><span className="block text-[11px] font-bold text-ink-900">Use notch area</span><span className="mt-0.5 block text-[9px] text-ink-500">Edge-to-edge at the top</span></span>
+            <span className={`ml-auto h-3 w-3 shrink-0 rounded-full border-2 ${edgeToEdgeEnabled ? 'border-brand-600 bg-brand-600' : 'border-ink-300'}`} />
+          </button>
+        </div>
+        <p className="mt-2 text-[9px] leading-relaxed text-ink-400">The status icons remain visible. DayFlow keeps interactive content clear of the camera cutout where Android reports safe-area insets.</p>
+      </section>
+
       <section className="mb-5">
         <div className="mb-2 flex items-center justify-between px-1">
           <div>
