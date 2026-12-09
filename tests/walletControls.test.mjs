@@ -184,3 +184,11 @@ test('savings contributions deduct the allowance balance only once through the S
   assert.doesNotMatch(contribution, /setCurrentBalance\(balanceBefore - amountCentavos\)/);
   assert.doesNotMatch(contribution, /setCurrentBalance\(balanceBefore\)/);
 });
+
+
+test('savings contributions use the phone local date so Today matches the selected calendar day', () => {
+  assert.match(store, /const localDateKey = \(date: Date = new Date\(\)\)/);
+  assert.match(store, /const expenseDate = localDateKey\(\)/);
+  assert.match(store, /activity_date: localDateKey\(\)/);
+  assert.doesNotMatch(store, /const expenseDate = new Date\(\)\.toISOString\(\)\.slice\(0, 10\)/);
+});
