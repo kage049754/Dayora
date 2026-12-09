@@ -5,4 +5,9 @@
     <string name="package_name">com.dayflow.app</string>
     <string name="custom_url_scheme">com.dayflow.app</string>
     <string name="dayora_widget_description">DayFlow daily plan, budget and savings overview</string>
+    <string name="dayora_widget_overview_description">DayFlow overview: classes, tasks, wallet and savings</string>
+    <string name="dayora_widget_classes_description">DayFlow class schedule</string>
+    <string name="dayora_widget_tasks_description">DayFlow pending tasks</string>
+    <string name="dayora_widget_wallet_description">DayFlow wallet and spending summary</string>
+    <string name="dayora_widget_savings_description">DayFlow savings goal progress</string>
 </resources>
