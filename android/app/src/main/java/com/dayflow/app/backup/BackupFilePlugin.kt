@@ -24,7 +24,7 @@ class BackupFilePlugin : Plugin() {
     @PluginMethod
     fun start(call: PluginCall) {
         val filename = call.getString("filename")
-        if (filename == null || !filename.matches(Regex("^dayflow-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\\\\.json$"))) {
+        if (filename == null || !filename.matches(Regex("""^dayflow-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$"""))) {
             call.reject("Invalid backup filename.")
             return
         }
@@ -58,6 +58,7 @@ class BackupFilePlugin : Plugin() {
                 put("path", uri.lastPathSegment ?: "DayFlow backup")
             })
         } catch (error: Exception) {
+            runCatching { context.contentResolver.delete(uri, null, null) }
             call.reject("Could not prepare the selected backup file.", error)
         }
     }
@@ -85,6 +86,7 @@ class BackupFilePlugin : Plugin() {
         } catch (error: Exception) {
             sessions.remove(sessionId)
             session.writer.cancel()
+            runCatching { context.contentResolver.delete(session.uri, null, null) }
             call.reject("Could not write a backup data chunk.", error)
         }
     }
@@ -110,6 +112,7 @@ class BackupFilePlugin : Plugin() {
             })
         } catch (error: Exception) {
             session.writer.cancel()
+            runCatching { context.contentResolver.delete(session.uri, null, null) }
             call.reject("Could not finish or verify the DayFlow backup file.", error)
         }
     }
@@ -117,7 +120,12 @@ class BackupFilePlugin : Plugin() {
     @PluginMethod
     fun cancel(call: PluginCall) {
         val sessionId = call.getString("sessionId")
-        if (sessionId != null) sessions.remove(sessionId)?.writer?.cancel()
+        if (sessionId != null) {
+            sessions.remove(sessionId)?.let { session ->
+                session.writer.cancel()
+                runCatching { context.contentResolver.delete(session.uri, null, null) }
+            }
+        }
         call.resolve()
     }
 
