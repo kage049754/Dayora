@@ -19,21 +19,21 @@ test('profile setup supports a name and locally saved cropped profile picture', 
   assert.match(onboarding, /dayflow-profile-name/);
   assert.match(onboarding, /profile_photo_data_url/);
   assert.match(onboarding, /ImageCropper/);
-  assert.match(onboarding, /Your name and profile picture appear in the top area/);
+  assert.match(onboarding, /Your name and picture appear at the top of DayFlow/);
 });
 
 test('appearance choices apply the selected color and font immediately', () => {
   assert.match(onboarding, /onClick=\{\(\) => updateAppearance\(item\.color, theme\.fontFamily\)\}/);
   assert.match(onboarding, /onClick=\{\(\) => updateAppearance\(theme\.primaryColor, font\)\}/);
-  assert.match(onboarding, /LIVE PREVIEW · APPLIES IMMEDIATELY/);
+  assert.match(onboarding, /Your choices apply immediately/);
   assert.match(onboarding, /applyTheme\('light', color, font, false\)/);
 });
 
 test('optional permissions do not block setup and completion summarizes preferences', () => {
   assert.match(onboarding, /Notifications · optional/);
   assert.match(onboarding, /Photos and files · when used/);
-  assert.match(onboarding, /You can skip optional access/);
-  assert.match(onboarding, /Your preferences/);
+  assert.match(onboarding, /These permissions are optional/);
+  assert.match(onboarding, /Setup summary/);
   assert.match(onboarding, /Open DayFlow/);
 });
 
