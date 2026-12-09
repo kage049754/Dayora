@@ -13,8 +13,8 @@ import { getPreference } from '@/database/repositories/preferenceRepository';
 import { EXPENSE_CATEGORIES, calculateCategorySpending } from '@/features/wallet/utils/expenseCategories';
 
 const BUDGET_CATEGORIES: BudgetCategory[] = EXPENSE_CATEGORIES
-  .map((category) => category.value)
-  .filter((category): category is BudgetCategory => category !== 'Saving');
+  .filter((category) => category.value !== 'Saving')
+  .map((category) => category.value as BudgetCategory);
 
 const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = Object.fromEntries(EXPENSE_CATEGORIES.map((category) => [category.value, { bg: `${category.color}22`, text: category.color }]));
 
