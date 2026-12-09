@@ -12,7 +12,7 @@ export interface PeriodBudget {
 }
 
 const STORAGE_KEY = 'period_budgets_v1';
-const CATEGORIES: BudgetCategory[] = ['Overall', 'Food & Drinks', 'Transport', 'School & Education', 'Bills & Utilities', 'Shopping', 'Health & Personal Care', 'Entertainment', 'Others'];
+const CATEGORIES: BudgetCategory[] = ['Food & Drinks', 'Transport', 'School & Education', 'Bills & Utilities', 'Shopping', 'Health & Personal Care', 'Entertainment', 'Others'];
 
 function isValidPeriodKey(periodType: BudgetPeriodType, periodKey: string): boolean {
   if (periodType === 'month') return /^\d{4}-(0[1-9]|1[0-2])$/.test(periodKey);
@@ -52,6 +52,7 @@ export async function getPeriodBudgets(periodType: BudgetPeriodType, periodKey: 
   if (periodType === 'month') {
     const legacy = await getMonthlyBudgets(periodKey);
     for (const item of legacy) {
+      if (item.category === 'Overall') continue;
       if (!saved.some((existing) => existing.category === item.category)) {
         saved.push({
           periodType: 'month',
@@ -100,13 +101,14 @@ export async function savePeriodBudget(
 
 export async function getPeriodBudgetHistory(periodType: BudgetPeriodType): Promise<PeriodBudget[]> {
   const all = await readAllBudgets();
-  const matching = all.filter((item) => item.periodType === periodType);
+  const matching = all.filter((item) => item.periodType === periodType && item.category !== 'Overall');
   if (periodType === 'month') {
     const legacy = await executeQuery({
       query: 'SELECT month, category, amount, updated_at FROM monthly_budgets ORDER BY month DESC',
       params: [],
     });
     for (const row of (legacy.results ?? []) as Array<{ month: string; category: BudgetCategory; amount: number; updated_at: string }>) {
+      if (row.category === 'Overall') continue;
       if (!matching.some((item) => item.periodKey === row.month && item.category === row.category)) {
         matching.push({ periodType: 'month', periodKey: row.month, category: row.category, amount: row.amount, updatedAt: row.updated_at });
       }
