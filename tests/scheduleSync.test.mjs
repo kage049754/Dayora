@@ -21,8 +21,9 @@ test('adding a class updates the shared store used by the schedule grid', async 
   assert.match(schedule, /const items=\[\.\.\.dayClasses,\.\.\.dayEvents\]/);
   assert.match(schedule, /freeTime:getFreeTimeSlots\(items,visibleStartHour,visibleEndHour\)/);
   assert.doesNotMatch(schedule, /timedTasks/);
-  assert.match(schedule, /day\.tasks\.map\(\(task\)/);
-  assert.match(schedule, /sticky left-0 z-20/);
+  assert.match(schedule, /const weeklyColumns = weekDays\.map/);
+  assert.doesNotMatch(schedule, /const weeklyColumns[\s\S]*?tasks\.map/);
+  assert.match(schedule, /sticky left-0 z-30 border-r/);
   assert.match(schedule, /loadFromDatabase\(true\)/);
 });
 
