@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, Wallet, PiggyBank, ListTodo, CalendarDays, BookOpen, Settings2 } from 'lucide-react';
-import appLogo from '@/assets/logo/appLogo.png';
+import { BenjuAvatar } from '@/components/ui/BrandAssets';
+import { getPreference } from '@/database/repositories/preferenceRepository';
 import { useDayflowStore } from '@/store/useDayflowStore';
 
 interface ApplicationHeaderProps {
@@ -21,6 +22,16 @@ export function ApplicationHeader({ centerBranding = false }: ApplicationHeaderP
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const profileName = useDayflowStore((state) => state.profileName);
+  const [profilePhoto, setProfilePhoto] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    void getPreference('profile_photo_data_url').then((preference) => {
+      if (active && preference?.value?.startsWith('data:image/')) setProfilePhoto(preference.value);
+    }).catch((error) => console.warn('Could not load profile photo:', error));
+    return () => { active = false; };
+  }, []);
   const expenses = useDayflowStore((state) => state.expenses);
   const savingsGoals = useDayflowStore((state) => state.savingsGoals);
   const tasks = useDayflowStore((state) => state.tasks);
@@ -69,13 +80,19 @@ export function ApplicationHeader({ centerBranding = false }: ApplicationHeaderP
   return (
     <>
       <header className={`box-border flex h-[calc(60px+env(safe-area-inset-top))] shrink-0 items-center bg-[var(--app-background)] px-4 pt-[env(safe-area-inset-top)] ${centerBranding ? 'justify-center' : 'justify-between'}`}>
-        <div className={`flex min-w-0 items-center gap-2.5 ${centerBranding ? 'text-center' : ''}`}>
-          <img src={appLogo} alt="" className="block h-10 w-10 shrink-0 rounded-[14px] object-cover" />
-          <div className="flex min-w-0 flex-col leading-none">
-            <span className="text-[16px] font-bold text-ink-900 dark:text-[#F4F1FE]">DayFlow</span>
-            <span className="mt-1 text-[9px] text-ink-500 dark:text-[#B7B1C9]">Plan · Track · Achieve</span>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/profile')}
+          aria-label="Open profile"
+          className={`flex min-w-0 items-center gap-2.5 rounded-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 ${centerBranding ? 'text-center' : ''}`}
+        >
+          <span className="block h-10 w-10 shrink-0 overflow-hidden rounded-full bg-brand-50 ring-2 ring-brand-100">
+            {profilePhoto ? <img src={profilePhoto} alt="" className="h-full w-full object-cover" /> : <BenjuAvatar className="h-full w-full" />}
+          </span>
+          <span className="min-w-0 truncate text-[15px] font-bold text-ink-900 dark:text-[#F4F1FE]">
+            {profileName.trim() || 'Your profile'}
+          </span>
+        </button>
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
