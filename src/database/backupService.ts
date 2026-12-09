@@ -166,7 +166,17 @@ export async function* createBackupJsonChunks(): AsyncGenerator<string> {
       throw new Error('Timetable photos exceed the 120 MB total backup limit. Remove unused photos or export them separately.');
     }
     if (index > 0) yield ',';
-    yield JSON.stringify(file);
+    // dataBase64 is already JSON-safe; yield it in pieces instead of creating
+    // another full-size JSON string for each photo.
+    yield '{"imageId":' + file.imageId
+      + ',"mimeType":' + JSON.stringify(file.mimeType)
+      + ',"size":' + file.size
+      + ',"checksum":' + JSON.stringify(file.checksum)
+      + ',"dataBase64":"';
+    for (let offset = 0; offset < file.dataBase64.length; offset += 48 * 1024) {
+      yield file.dataBase64.slice(offset, offset + 48 * 1024);
+    }
+    yield '"}';
   }
   yield ']}';
 }
