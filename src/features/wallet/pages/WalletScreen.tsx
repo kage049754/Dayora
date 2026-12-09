@@ -144,7 +144,12 @@ export default function WalletScreen() {
   const allowanceForPeriod = recurringAllowance + additionalAllowance;
   const allowanceSpent = calculatePeriodBudgetSpent(expenses, allowanceRange.startDate, allowanceRange.endExclusive, 'Overall');
   const allowanceWindow = { allowance: allowanceForPeriod, spent: allowanceSpent, balance: allowanceForPeriod - allowanceSpent };
-  const budgetHistoryPeriods = [...new Set(budgetHistory.map((item) => item.periodKey))]
+  // The previous period's history remains in state briefly while the next period loads.
+  // Filter by periodType before rendering so month keys (YYYY-MM) are never parsed as
+  // day/week keys (YYYY-MM-DD) during a month-to-week/day switch.
+  const budgetHistoryPeriods = [...new Set(budgetHistory
+    .filter((item) => item.periodType === budgetPeriod)
+    .map((item) => item.periodKey))]
     .filter((periodKey) => periodKey !== budgetPeriodKey)
     .slice(0, 6);
   useEffect(() => {
@@ -451,8 +456,13 @@ export default function WalletScreen() {
           <summary className="cursor-pointer text-[10px] font-bold text-ink-700">Previous {budgetPeriod} budgets ({budgetHistoryPeriods.length})</summary>
           <div className="mt-2 space-y-2">
             {budgetHistoryPeriods.map((periodKey) => {
-              const range = getBudgetPeriodRangeForKey(budgetPeriod, periodKey);
-              const historicalLimits = budgetHistory.filter((item) => item.periodKey === periodKey && item.category !== 'Overall');
+              let range;
+              try {
+                range = getBudgetPeriodRangeForKey(budgetPeriod, periodKey);
+              } catch {
+                return null;
+              }
+              const historicalLimits = budgetHistory.filter((item) => item.periodType === budgetPeriod && item.periodKey === periodKey && item.category !== 'Overall');
               const combinedLimit = historicalLimits.reduce((sum, item) => sum + item.amount, 0);
               const spent = calculatePeriodBudgetSpent(expenses, range.startDate, range.endExclusive, 'Overall');
               return <div key={periodKey} className="flex items-center justify-between gap-2 border-t border-[#ECE8FA] pt-2 text-[10px]">
