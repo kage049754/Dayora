@@ -4,8 +4,8 @@ import { ArrowRight, BookOpen, Clock3, MapPin } from 'lucide-react';
 import { useDayflowStore, type ActivityType } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
 import { getPeriodBudgets, type PeriodBudget } from '@/database/repositories/periodBudgetRepository';
-import { getAllowanceSettings, type AllowanceFrequency } from '@/database/repositories/allowanceRepository';
-import { calculateAllowanceForPeriod, calculatePeriodBudgetSpent, getBudgetPeriodRange, type BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
+import { getCurrentBalance } from '@/database/repositories/allowanceRepository';
+import { getBudgetPeriodRange, type BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
 import { buildDashboardSummary } from '@/features/dashboard/utils/dashboardSummary';
 import { calculateCategorySpending } from '@/features/wallet/utils/expenseCategories';
 import { occursOnDate } from '@/utils/recurrence';
@@ -28,7 +28,7 @@ export default function DashboardScreen() {
   const { expenses, tasks, scheduleEvents, savingsGoals, activityLog, totalSavings, completedTasks, classSchedule, rotationAnchorDate, profileName } = useDayflowStore();
   const [now, setNow] = useState(() => new Date());
   const [periodBudgets, setPeriodBudgets] = useState<PeriodBudget[]>([]);
-  const [allowanceSettings, setAllowanceSettings] = useState<{ amountCentavos: number; frequency: AllowanceFrequency } | null>(null);
+  const [currentBalance, setCurrentBalance] = useState<number | null>(null);
   const [financialPeriod, setFinancialPeriod] = useState<BudgetPeriodType>('month');
 
   useEffect(() => {
@@ -40,10 +40,10 @@ export default function DashboardScreen() {
   useEffect(() => {
     let active = true;
     const refreshFinancialSettings = () => {
-      Promise.all([getPeriodBudgets(financialPeriod, budgetPeriodKey), getAllowanceSettings()]).then(([budgets, allowance]) => {
+      Promise.all([getPeriodBudgets(financialPeriod, budgetPeriodKey), getCurrentBalance()]).then(([budgets, balance]) => {
         if (!active) return;
         setPeriodBudgets(budgets);
-        setAllowanceSettings(allowance);
+        setCurrentBalance(balance);
       }).catch((error) => console.error('Dashboard financial settings refresh failed:', error));
     };
     refreshFinancialSettings();
@@ -59,16 +59,10 @@ export default function DashboardScreen() {
   }, [budgetPeriodKey, financialPeriod]);
 
   const overallBudgetLimit = periodBudgets.filter((budget) => budget.category !== 'Overall').reduce((sum, budget) => sum + budget.amount, 0);
-  const configuredAllowancePeriod: BudgetPeriodType | null = allowanceSettings
-    ? allowanceSettings.frequency === 'daily' ? 'day' : allowanceSettings.frequency === 'weekly' ? 'week' : 'month'
-    : null;
   const financialRange = getBudgetPeriodRange(now, financialPeriod);
   const periodExpenses = expenses.filter((expense) => expense.date >= financialRange.startDate && expense.date < financialRange.endExclusive);
   const periodCategorySpending = calculateCategorySpending(periodExpenses);
   const periodExpenseTotal = periodExpenses.reduce((sum, expense) => sum + expense.amountCentavos, 0);
-  const allowanceForPeriod = allowanceSettings && configuredAllowancePeriod ? calculateAllowanceForPeriod(allowanceSettings.amountCentavos, configuredAllowancePeriod, financialPeriod, now) : null;
-  const allowanceSpent = calculatePeriodBudgetSpent(expenses, financialRange.startDate, financialRange.endExclusive, 'Overall');
-  const allowanceRemaining = allowanceForPeriod === null ? null : allowanceForPeriod - allowanceSpent;
   const cycleFinancialPeriod = () => setFinancialPeriod((period) => period === 'day' ? 'week' : period === 'week' ? 'month' : 'day');
   const periodLabel = financialPeriod === 'day' ? 'Day' : financialPeriod === 'week' ? 'Week' : 'Month';
   const periodBudgetSpent = periodExpenses.reduce((sum, expense) => sum + expense.amountCentavos, 0);
@@ -191,13 +185,11 @@ export default function DashboardScreen() {
           <span className={`mt-1 block truncate text-[17px] font-extrabold tabular-nums ${summary.budgetUsage.overBudget ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{combinedBudgetRemaining === null ? 'No limit' : formatPesoFromCentavos(Math.abs(combinedBudgetRemaining))}</span>
           <span className="mt-0.5 block text-[9px] text-[var(--app-muted)]">{combinedBudgetRemaining === null ? 'Set category limits in Wallet' : combinedBudgetRemaining < 0 ? 'Over budget' : `Remaining this ${financialPeriod}`}</span>
         </button>
-        <div className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
-          <button type="button" onClick={cycleFinancialPeriod} className="flex w-full items-center justify-between gap-1 text-left"><span className="block text-[10px] font-semibold text-[var(--app-muted)]">Allowance balance</span><span className="rounded-lg bg-brand-50 px-2 py-1 text-[9px] font-extrabold text-brand-700">{periodLabel}</span></button>
-          <button type="button" onClick={() => navigate('/wallet')} className="mt-1 block w-full text-left">
-            <span className={`block truncate text-[17px] font-extrabold tabular-nums ${allowanceRemaining !== null && allowanceRemaining < 0 ? 'text-rose-600' : 'text-[var(--app-text)]'}`}>{allowanceRemaining === null ? 'Not set' : formatPesoFromCentavos(allowanceRemaining)}</span>
-            <span className="mt-0.5 block truncate text-[9px] text-[var(--app-muted)]">{allowanceSettings ? `Spent: ${formatPesoFromCentavos(allowanceSpent)} · Remaining balance` : 'Set in Wallet'}</span>
-          </button>
-        </div>
+        <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
+          <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Current Balance</span>
+          <span className="mt-1 block truncate text-[17px] font-extrabold tabular-nums text-[var(--app-text)]">{currentBalance === null ? 'Not set' : formatPesoFromCentavos(currentBalance)}</span>
+          <span className="mt-0.5 block truncate text-[9px] text-[var(--app-muted)]">{currentBalance === null ? 'Set in Wallet' : 'Available wallet balance'}</span>
+        </button>
         <button onClick={() => navigate('/wallet')} className="min-w-0 rounded-[17px] border border-[var(--app-border)] bg-[var(--surface-background)] p-3 text-left shadow-card">
           <span className="block text-[10px] font-semibold text-[var(--app-muted)]">Total saved</span>
           <span className="mt-1 block truncate text-[17px] font-extrabold tabular-nums text-[var(--app-text)]">{formatPesoFromCentavos(totalSavings)}</span>
