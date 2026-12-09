@@ -52,3 +52,31 @@ test('rejects a saved file whose byte count does not match the backup', async ()
   };
   await assert.rejects(() => writeBackupInChunks(plugin, 'backup.json', 'backup-data'), /size verification/);
 });
+
+test('streams async JSON segments without joining them into one backup string', async () => {
+  const parts = ['{"format":"dayora-backup",', '"version":2,', '"data":{"expenses":[]}}'];
+  const received = [];
+  const expected = parts.join('');
+  const plugin = {
+    async start() { return { sessionId: 'stream-session', path: 'stream.json' }; },
+    async writeChunk({ chunk }) { received.push(chunk); },
+    async finish() { return { uri: 'content://stream', size: new TextEncoder().encode(expected).byteLength, sha256: 'stream-hash' }; },
+    async cancel() {},
+  };
+  async function* segments() { for (const part of parts) yield part; }
+  await writeBackupInChunks(plugin, 'stream.json', segments());
+  assert.equal(received.join(''), expected);
+});
+
+test('cancels the save session if an async generator produces no data', async () => {
+  const calls = [];
+  const plugin = {
+    async start() { calls.push('start'); return { sessionId: 'empty-stream', path: 'empty.json' }; },
+    async writeChunk() {},
+    async finish() { throw new Error('must not finish'); },
+    async cancel() { calls.push('cancel'); },
+  };
+  async function* emptySegments() {}
+  await assert.rejects(() => writeBackupInChunks(plugin, 'empty.json', emptySegments()), /contains no data/);
+  assert.deepEqual(calls, ['start', 'cancel']);
+});
