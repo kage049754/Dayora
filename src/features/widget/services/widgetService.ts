@@ -15,7 +15,7 @@ interface DayoraWidgetPlugin {
     savings: string;
     updatedAt: string;
   }): Promise<void>;
-  configureWidget(options: { mode: 'overview' | 'classes' | 'tasks' | 'wallet' | 'savings'; hideMoney: boolean }): Promise<void>;
+  configureWidget(options: { hideMoney: boolean }): Promise<void>;
 }
 
 const DayoraWidget = registerPlugin<DayoraWidgetPlugin>('DayoraWidget');
@@ -27,8 +27,6 @@ interface WidgetData {
   savingsGoals: readonly SavingsGoal[];
   rotationAnchorDate: string;
 }
-
-export type DayflowWidgetMode = 'overview' | 'classes' | 'tasks' | 'wallet' | 'savings';
 
 /** Refresh the native home-screen widget using the same local summary as the dashboard. */
 export async function syncDayoraWidget(data: WidgetData): Promise<boolean> {
@@ -95,8 +93,8 @@ export async function syncDayoraWidget(data: WidgetData): Promise<boolean> {
   return true;
 }
 
-export async function configureDayflowWidget(mode: DayflowWidgetMode, hideMoney: boolean): Promise<boolean> {
+export async function configureDayflowWidget(hideMoney: boolean): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return false;
-  await DayoraWidget.configureWidget({ mode, hideMoney });
+  await DayoraWidget.configureWidget({ hideMoney });
   return true;
 }
