@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/dayora_widget_background"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="14dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,9 +15,9 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="DAYORA"
+            android:text="DAYFLOW"
             android:textColor="#1B6B50"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:letterSpacing="0.12" />
         <TextView
@@ -28,40 +28,62 @@
             android:gravity="end"
             android:text="Updated today"
             android:textColor="#718277"
-            android:textSize="10sp" />
+            android:textSize="9sp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/widget_headline"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="13dp"
+        android:layout_marginTop="9dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="2 classes today · 3 tasks due"
+        android:text="Your day at a glance"
         android:textColor="#173A2A"
-        android:textSize="14sp"
+        android:textSize="13sp"
         android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_classes"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="Next class · 8:00 AM Information Management"
+        android:textColor="#345C46"
+        android:textSize="10sp" />
+
+    <TextView
+        android:id="@+id/widget_tasks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Tasks · 2 due today · 1 overdue"
+        android:textColor="#345C46"
+        android:textSize="10sp" />
 
     <TextView
         android:id="@+id/widget_finances"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
+        android:layout_marginTop="4dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="₱850 spent · ₱1,200 left"
+        android:text="Spent ₱850 · ₱1,200 budget left"
         android:textColor="#506B5B"
-        android:textSize="11sp" />
+        android:textSize="10sp" />
 
     <TextView
         android:id="@+id/widget_savings"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="4dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Savings 45% · ₱900 of ₱2,000"
+        android:text="Savings · 45% · ₱900 of ₱2,000"
         android:textColor="#506B5B"
-        android:textSize="11sp" />
+        android:textSize="10sp" />
 </LinearLayout>
