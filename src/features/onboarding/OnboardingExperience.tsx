@@ -4,7 +4,8 @@ import { Bell, BookOpen, CalendarDays, Camera, Check, ChevronRight, CirclePlus, 
 import { requestLocalNotificationPermission } from '@/features/notifications/services/localNotificationService';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
-import { BrandLogo, BenjuAvatar } from '@/components/ui/BrandAssets';
+import appLogo from '@/assets/logo/appLogo.svg';
+import { BenjuAvatar } from '@/components/ui/BrandAssets';
 import ImageCropper from '@/components/ui/ImageCropper';
 import { getFontStackForTheme } from '@/utils/fontStack';
 
@@ -168,22 +169,22 @@ export default function OnboardingExperience({ ready }: { ready: boolean }) {
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#10251B]/80 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="dayflow-welcome-title">
-      <div className="max-h-[94dvh] w-full max-w-[440px] overflow-y-auto rounded-[28px] bg-[var(--surface-background)] shadow-2xl">
-        <div className="bg-brand-700 px-6 pb-5 pt-6 text-white">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white p-2"><BrandLogo className="h-10 w-10" /></div>
+      <div className="flex max-h-[calc(100dvh-16px)] w-full max-w-[440px] flex-col overflow-hidden rounded-[24px] bg-[var(--surface-background)] shadow-2xl">
+        <div className="shrink-0 bg-brand-700 px-5 pb-3 pt-4 text-white">
+          <div className="mb-2 flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5"><img src={appLogo} alt="DayFlow app icon" className="h-full w-full object-contain" /></div>
           <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/70">DAYFLOW · FIRST-TIME SETUP</p>
-          <h1 id="dayflow-welcome-title" className="mt-2 text-[24px] font-extrabold leading-tight">{headings[step]}</h1>
-          <p className="mt-2 text-[12px] leading-relaxed text-white/85">{descriptions[step]}</p>
-          <div className="mt-5 flex gap-1.5" aria-label={`Step ${step + 1} of 5`}>{[0,1,2,3,4].map((item) => <span key={item} className={`h-1.5 flex-1 rounded-full ${step >= item ? 'bg-white' : 'bg-white/25'}`} />)}</div>
-          <p className="mt-2 text-right text-[9px] font-semibold text-white/65">STEP {step + 1} OF 5</p>
+          <h1 id="dayflow-welcome-title" className="mt-1 text-[21px] font-extrabold leading-tight">{headings[step]}</h1>
+          <p className="mt-1 text-[10px] leading-snug text-white/85">{descriptions[step]}</p>
+          <div className="mt-3 flex gap-1.5" aria-label={`Step ${step + 1} of 5`}>{[0,1,2,3,4].map((item) => <span key={item} className={`h-1.5 flex-1 rounded-full ${step >= item ? 'bg-white' : 'bg-white/25'}`} />)}</div>
+          <p className="mt-1 text-right text-[8px] font-semibold text-white/65">STEP {step + 1} OF 5</p>
         </div>
 
-        <div className="space-y-4 p-5">
+        <div className="flex min-h-0 flex-1 flex-col justify-between overflow-hidden p-4">\n          <div className="min-h-0 space-y-3 overflow-hidden">
           {step === 0 && (
             <div className="space-y-3">
-              <div className="rounded-2xl bg-[var(--app-soft-surface)] p-3.5">
-                <p className="text-[12px] font-bold text-[var(--app-text)]">Everything for your day, together</p>
-                <div className="mt-3 grid grid-cols-2 gap-2 text-[10px] font-semibold text-[var(--app-text)]">
+              <div className="rounded-2xl bg-[var(--app-soft-surface)] p-3">
+                <p className="text-[12px] font-bold text-[var(--app-text)]">Plan your day in one place</p>
+                <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-[10px] font-semibold text-[var(--app-text)]">
                   <div className="flex items-center gap-2"><CalendarDays className="h-4 w-4 text-brand-600" /> Classes & events</div>
                   <div className="flex items-center gap-2"><ListTodo className="h-4 w-4 text-brand-600" /> Tasks & deadlines</div>
                   <div className="flex items-center gap-2"><Wallet className="h-4 w-4 text-brand-600" /> Budgets & expenses</div>
@@ -191,25 +192,14 @@ export default function OnboardingExperience({ ready }: { ready: boolean }) {
                   <div className="flex items-center gap-2"><BookOpen className="h-4 w-4 text-brand-600" /> Notes & lecture files</div>
                 </div>
               </div>
-              <div className="rounded-2xl border border-[var(--app-border)] p-3.5">
-                <div className="flex items-center gap-2"><CirclePlus className="h-5 w-5 text-brand-600" /><p className="text-[12px] font-bold text-[var(--app-text)]">What does the + button do?</p></div>
-                <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--app-muted)]">The large + button in the middle of the bottom navigation is a quick-add menu. It opens shortcuts so you can create a record without first opening its module.</p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <div className="rounded-xl bg-[var(--app-soft-surface)] p-2.5"><Wallet className="h-4 w-4 text-brand-600" /><p className="mt-1 text-[10px] font-bold text-[var(--app-text)]">Add Expense</p><p className="text-[9px] text-[var(--app-muted)]">Record spending.</p></div>
-                  <div className="rounded-xl bg-[var(--app-soft-surface)] p-2.5"><PiggyBank className="h-4 w-4 text-brand-600" /><p className="mt-1 text-[10px] font-bold text-[var(--app-text)]">Create Savings Goal</p><p className="text-[9px] text-[var(--app-muted)]">Set a savings target.</p></div>
-                  <div className="rounded-xl bg-[var(--app-soft-surface)] p-2.5"><ListTodo className="h-4 w-4 text-brand-600" /><p className="mt-1 text-[10px] font-bold text-[var(--app-text)]">Create Task</p><p className="text-[9px] text-[var(--app-muted)]">Add a deadline or to-do.</p></div>
-                  <div className="rounded-xl bg-[var(--app-soft-surface)] p-2.5"><CalendarPlus className="h-4 w-4 text-brand-600" /><p className="mt-1 text-[10px] font-bold text-[var(--app-text)]">Add Event</p><p className="text-[9px] text-[var(--app-muted)]">Add an event to your day.</p></div>
-                </div>
-                <p className="mt-2 text-[9px] text-[var(--app-muted)]">You can tap + anytime. It does not add anything until you choose an option and save it.</p>
-              </div>
-              <p className="text-[10px] leading-relaxed text-[var(--app-muted)]">Your planner records are stored on this device. You can start with an empty planner and add information whenever you are ready.</p>
+              <p className="text-[10px] leading-relaxed text-[var(--app-muted)]">Your planner stays on this device. Set up your profile and preferences to get started. You can change them later.</p>
             </div>
           )}
-
+          
           {step === 1 && (
-            <div className="space-y-4">
+            <div className="space-y-2">
               <div className="flex flex-col items-center">
-                <button type="button" onClick={() => photoInput.current?.click()} disabled={photoBusy} aria-label="Choose profile picture" className="relative h-24 w-24 overflow-hidden rounded-full bg-brand-50 ring-2 ring-brand-200 disabled:opacity-60">
+                <button type="button" onClick={() => photoInput.current?.click()} disabled={photoBusy} aria-label="Choose profile picture" className="relative h-16 w-16 overflow-hidden rounded-full bg-brand-50 ring-2 ring-brand-200 disabled:opacity-60">
                   {profilePhoto ? <img src={profilePhoto} alt="Selected profile" className="h-full w-full object-cover" /> : <BenjuAvatar className="h-full w-full" />}
                   <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-black/55 py-1.5 text-[9px] font-bold text-white"><Camera className="h-3 w-3" /> {photoBusy ? 'Opening…' : 'Choose photo'}</span>
                 </button>
@@ -218,14 +208,14 @@ export default function OnboardingExperience({ ready }: { ready: boolean }) {
               </div>
               <div>
                 <label className="mb-2 block text-[11px] font-bold text-[var(--app-text)]" htmlFor="dayflow-profile-name">Your name</label>
-                <div className="flex items-center gap-2 rounded-2xl border border-[var(--app-border)] px-3"><UserRound className="h-5 w-5 text-brand-600" /><input id="dayflow-profile-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={40} placeholder="Enter your name" className="min-h-12 min-w-0 flex-1 bg-transparent text-[13px] text-[var(--app-text)] outline-none" /></div>
+                <div className="flex items-center gap-2 rounded-2xl border border-[var(--app-border)] px-3"><UserRound className="h-5 w-5 text-brand-600" /><input id="dayflow-profile-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={40} placeholder="Enter your name" className="min-h-10 min-w-0 flex-1 bg-transparent text-[13px] text-[var(--app-text)] outline-none" /></div>
               </div>
-              <p className="text-[10px] leading-relaxed text-[var(--app-muted)]">Your name and profile picture appear in the top area of DayFlow. You can edit them later from Profile. Your profile stays on this device.</p>
+              <p className="text-[9px] leading-snug text-[var(--app-muted)]">Your name and picture appear at the top of DayFlow. You can change them later in Profile.</p>
             </div>
           )}
 
           {step === 2 && (
-            <div className="space-y-4">
+            <div className="space-y-2">
               <section>
                 <p className="mb-2 text-[11px] font-bold text-[var(--app-text)]">App color</p>
                 <div className="grid grid-cols-2 gap-2">
@@ -235,7 +225,7 @@ export default function OnboardingExperience({ ready }: { ready: boolean }) {
               <section>
                 <p className="mb-2 text-[11px] font-bold text-[var(--app-text)]">Font style</p>
                 <div className="grid grid-cols-3 gap-2">
-                  {fonts.map((font) => <button key={font} type="button" onClick={() => updateAppearance(theme.primaryColor, font)} aria-pressed={theme.fontFamily === font} className={`min-h-12 rounded-xl border px-2 py-2 text-[10px] font-semibold ${theme.fontFamily === font ? 'border-brand-600 bg-[var(--app-soft-surface)] text-brand-700' : 'border-[var(--app-border)] text-[var(--app-text)]'}`} style={{ fontFamily: getFontStackForTheme(font) }}>{font === 'Plus Jakarta Sans' ? 'Default' : font}</button>)}
+                  {fonts.map((font) => <button key={font} type="button" onClick={() => updateAppearance(theme.primaryColor, font)} aria-pressed={theme.fontFamily === font} className={`min-h-10 rounded-xl border px-2 py-1.5 text-[9px] font-semibold ${theme.fontFamily === font ? 'border-brand-600 bg-[var(--app-soft-surface)] text-brand-700' : 'border-[var(--app-border)] text-[var(--app-text)]'}`} style={{ fontFamily: getFontStackForTheme(font) }}>{font === 'Plus Jakarta Sans' ? 'Default' : font}</button>)}
                 </div>
               </section>
               <div className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-soft-surface)] p-3">
@@ -252,26 +242,26 @@ export default function OnboardingExperience({ ready }: { ready: boolean }) {
 
           {step === 3 && (
             <div className="space-y-3">
-              <div className="rounded-2xl border border-[var(--app-border)] p-3.5">
+              <div className="rounded-xl border border-[var(--app-border)] p-2.5">
                 <div className="flex items-center gap-2"><Bell className="h-5 w-5 text-brand-600" /><p className="text-[12px] font-bold text-[var(--app-text)]">Notifications · optional</p></div>
-                <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--app-muted)]">Notifications can remind you about upcoming classes, tasks and scheduled reminders. You can allow them now or skip and enable them later in Settings or Android app permissions.</p>
-                {notificationStatus === 'granted' ? <p className="mt-2 flex items-center gap-1 text-[11px] font-bold text-brand-700"><Check className="h-4 w-4" /> Permission granted</p> : <button type="button" onClick={enableNotifications} disabled={permissionBusy || notificationStatus === 'denied'} className="mt-3 min-h-10 rounded-full bg-brand-600 px-4 text-[11px] font-bold text-white disabled:opacity-50">{permissionBusy ? 'Requesting…' : notificationStatus === 'denied' ? 'Not enabled · change later in Settings' : 'Allow notifications'}</button>}
+                <p className="mt-1 text-[9px] leading-snug text-[var(--app-muted)]">Notifications can remind you about upcoming classes, tasks and scheduled reminders. You can allow them now or skip and enable them later in Settings or Android app permissions.</p>
+                {notificationStatus === 'granted' ? <p className="mt-2 flex items-center gap-1 text-[11px] font-bold text-brand-700"><Check className="h-4 w-4" /> Permission granted</p> : <button type="button" onClick={enableNotifications} disabled={permissionBusy || notificationStatus === 'denied'} className="mt-2 min-h-9 rounded-full bg-brand-600 px-4 text-[11px] font-bold text-white disabled:opacity-50">{permissionBusy ? 'Requesting…' : notificationStatus === 'denied' ? 'Not enabled · change later in Settings' : 'Allow notifications'}</button>}
               </div>
               <div className="rounded-2xl border border-[var(--app-border)] p-3.5">
                 <div className="flex items-center gap-2"><FileImage className="h-5 w-5 text-brand-600" /><p className="text-[12px] font-bold text-[var(--app-text)]">Photos and files · when used</p></div>
                 <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--app-muted)]">DayFlow uses Android’s photo or file picker when you choose a profile picture, timetable image or lecture file. Android lets you select the specific item; broad storage access is not required for this setup.</p>
                 <p className="mt-2 text-[9px] text-[var(--app-muted)]">No photo or file permission is requested now. Access is only requested or provided when you use the related feature.</p>
               </div>
-              <div className="rounded-xl bg-[var(--app-soft-surface)] p-3"><div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-brand-600" /><p className="text-[10px] font-bold text-[var(--app-text)]">You can skip optional access</p></div><p className="mt-1 text-[9px] leading-relaxed text-[var(--app-muted)]">Declining notifications or not choosing photos/files will not prevent you from opening or using DayFlow. No location, contacts or microphone access is needed.</p></div>
+              <div className="rounded-xl bg-[var(--app-soft-surface)] p-2.5"><div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-brand-600" /><p className="text-[10px] font-bold text-[var(--app-text)]">You can skip optional access</p></div><p className="mt-1 text-[9px] leading-relaxed text-[var(--app-muted)]">Declining notifications or not choosing photos/files will not prevent you from opening or using DayFlow. No location, contacts or microphone access is needed.</p></div>
               {!Capacitor.isNativePlatform() && <p className="text-[9px] text-[var(--app-muted)]">Android permission prompts are available in the installed app. You can also change permissions in Android Settings.</p>}
             </div>
           )}
 
           {step === 4 && (
             <div className="space-y-3">
-              <div className="flex flex-col items-center rounded-2xl bg-[var(--app-soft-surface)] p-4 text-center">
-                <div className="h-20 w-20 overflow-hidden rounded-full bg-brand-50 ring-2 ring-brand-200">{profilePhoto ? <img src={profilePhoto} alt="Your profile picture" className="h-full w-full object-cover" /> : <BenjuAvatar className="h-full w-full" />}</div>
-                <p className="mt-2 text-[15px] font-extrabold text-[var(--app-text)]">{name.trim() || profileName || 'Your profile'}</p>
+              <div className="flex flex-col items-center rounded-xl bg-[var(--app-soft-surface)] p-2.5 text-center">
+                <div className="h-14 w-14 overflow-hidden rounded-full bg-brand-50 ring-2 ring-brand-200">{profilePhoto ? <img src={profilePhoto} alt="Your profile picture" className="h-full w-full object-cover" /> : <BenjuAvatar className="h-full w-full" />}</div>
+                <p className="mt-1 text-[13px] font-extrabold text-[var(--app-text)]">{name.trim() || profileName || 'Your profile'}</p>
                 <p className="text-[10px] text-[var(--app-muted)]">Your DayFlow profile</p>
               </div>
               <div className="rounded-2xl border border-[var(--app-border)] p-3.5">
@@ -280,9 +270,9 @@ export default function OnboardingExperience({ ready }: { ready: boolean }) {
                 <div className="flex items-center justify-between py-1.5"><span className="text-[10px] text-[var(--app-muted)]">Font</span><span className="text-[10px] font-bold text-[var(--app-text)]">{theme.fontFamily}</span></div>
                 <div className="flex items-center justify-between py-1.5"><span className="text-[10px] text-[var(--app-muted)]">Notifications</span><span className="text-[10px] font-bold text-[var(--app-text)]">{notificationStatus === 'granted' ? 'Enabled' : 'Not enabled · can change later'}</span></div>
               </div>
-              <div className="rounded-2xl bg-[var(--app-soft-surface)] p-3.5">
+              <div className="rounded-xl bg-[var(--app-soft-surface)] p-2.5">
                 <p className="text-[11px] font-bold text-[var(--app-text)]">Where to find things</p>
-                <ul className="mt-2 space-y-1.5 text-[10px] leading-relaxed text-[var(--app-muted)]">
+                <ul className="mt-1.5 space-y-1 text-[9px] leading-snug text-[var(--app-muted)]">
                   <li><strong className="text-[var(--app-text)]">Home:</strong> today’s schedule and overview.</li>
                   <li><strong className="text-[var(--app-text)]">Schedule:</strong> classes, events and timetable.</li>
                   <li><strong className="text-[var(--app-text)]">Tasks:</strong> deadlines and to-do items.</li>
@@ -294,10 +284,10 @@ export default function OnboardingExperience({ ready }: { ready: boolean }) {
             </div>
           )}
 
-          <div className="flex items-center gap-2 pt-1">
-            {step > 0 && <button type="button" onClick={() => setStep(step - 1)} disabled={saving} className="min-h-11 rounded-full border border-[var(--app-border)] px-4 text-[11px] font-bold text-[var(--app-text)]">Back</button>}
-            <button type="button" onClick={() => step < 4 ? setStep(step + 1) : void finish()} disabled={saving || photoBusy} className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full bg-brand-700 px-4 text-[12px] font-bold text-white disabled:opacity-50">{saving ? 'Saving…' : step < 4 ? step === 0 ? 'Get started' : 'Continue' : 'Open DayFlow'} <ChevronRight className="h-4 w-4" /></button>
-            {step === 3 && <button type="button" onClick={() => setStep(4)} disabled={saving} className="min-h-11 px-2 text-[10px] font-semibold text-[var(--app-muted)]">Skip</button>}
+          </div>\n          <div className="mt-3 flex shrink-0 items-center gap-2 border-t border-[var(--app-border)] pt-3">
+            {step > 0 && <button type="button" onClick={() => setStep(step - 1)} disabled={saving} className="min-h-10 rounded-full border border-[var(--app-border)] px-4 text-[11px] font-bold text-[var(--app-text)]">Back</button>}
+            <button type="button" onClick={() => step < 4 ? setStep(step + 1) : void finish()} disabled={saving || photoBusy} className="flex min-h-10 flex-1 items-center justify-center gap-1 rounded-full bg-brand-700 px-4 text-[12px] font-bold text-white disabled:opacity-50">{saving ? 'Saving…' : step < 4 ? step === 0 ? 'Get started' : 'Continue' : 'Open DayFlow'} <ChevronRight className="h-4 w-4" /></button>
+            {step === 3 && <button type="button" onClick={() => setStep(4)} disabled={saving} className="min-h-10 px-2 text-[10px] font-semibold text-[var(--app-muted)]">Skip</button>}
           </div>
         </div>
       </div>
