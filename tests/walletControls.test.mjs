@@ -38,7 +38,7 @@ test('global add action is a raised center button in the bottom navigation', () 
 test('allowance and total expenses share one Money Overview card', () => {
   assert.match(wallet, /wallet-summary-card[\s\S]*Allowance &amp; Balance/);
   assert.match(wallet, /Your allowance, spending and remaining money\./);
-  assert.match(wallet, /Allowance setup history/);
+  assert.match(wallet, /Allowance history/);
   assert.match(wallet, /Total Expenses/);
 });
 
@@ -101,4 +101,40 @@ test('class add and edit forms use the same floating blurred overlay', () => {
   assert.match(classSchedule, /createPortal\(/);
   assert.ok(classSchedule.includes('backdrop-blur-[8px]'));
   assert.ok(classSchedule.includes('bg-[#141122]/35'));
+});
+
+
+test('allowance shares the Total Expenses period and exposes one-tap auto-saved frequency choices', () => {
+  assert.match(wallet, /role="group" aria-label="Allowance frequency"/);
+  assert.match(wallet, /\['daily', 'weekly', 'monthly', 'flexible'\] as const/);
+  assert.match(wallet, /Changes save automatically\. No Save button needed\./);
+  assert.doesNotMatch(wallet, /Save allowance/);
+  assert.doesNotMatch(wallet, /Allowance period:/);
+  assert.match(wallet, /const activeExpensePeriod =/);
+  assert.match(wallet, /allowanceRange = getBudgetPeriodRange\(now, activeExpensePeriod\)/);
+  assert.match(wallet, /Allowance history/);
+});
+
+test('stale history from a previous budget period cannot be parsed using the new period format', () => {
+  assert.match(wallet, /budgetHistory\s*\.filter\(\(item\) => item\.periodType === budgetPeriod\)/);
+  assert.match(wallet, /try \{\s*range = getBudgetPeriodRangeForKey\(budgetPeriod, periodKey\);\s*\} catch \{/);
+  assert.match(wallet, /item\.periodType === budgetPeriod && item\.periodKey === periodKey/);
+});
+
+test('selected chart category uses a high-contrast label and displays its exact amount', () => {
+  assert.match(wallet, /selectedCategory \? 'bg-slate-900 text-white'/);
+  assert.match(wallet, /categories\.find\(\(item\) => item\.label === selectedCategory\)\?\.amount/);
+});
+
+test('allowance deposits are added to the period balance and can be corrected or deleted', () => {
+  const allowance = readFileSync(new URL('../src/database/repositories/allowanceRepository.ts', import.meta.url), 'utf8');
+  assert.match(wallet, /addAllowanceDeposit\(/);
+  assert.match(wallet, /updateAllowanceDeposit\(/);
+  assert.match(wallet, /deleteAllowanceDeposit\(/);
+  assert.match(wallet, /additionalAllowance/);
+  assert.match(wallet, /recurringAllowance \+ additionalAllowance/);
+  assert.match(allowance, /allowance_deposits_v1/);
+  assert.match(allowance, /export async function updateAllowanceDeposit/);
+  assert.match(allowance, /export async function deleteAllowanceDeposit/);
+  assert.match(allowance, /'flexible'/);
 });
