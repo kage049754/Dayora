@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 
 const plugin = readFileSync(new URL('../android/app/src/main/java/com/dayflow/app/backup/BackupFilePlugin.kt', import.meta.url), 'utf8');
+const writer = readFileSync(new URL('../android/app/src/main/java/com/dayflow/app/backup/BackupFileDocumentWriter.kt', import.meta.url), 'utf8');
 const main = readFileSync(new URL('../android/app/src/main/java/com/dayflow/app/MainActivity.java', import.meta.url), 'utf8');
 const settings = readFileSync(new URL('../src/features/profile/pages/SettingsScreen.tsx', import.meta.url), 'utf8');
 
@@ -18,8 +19,11 @@ test('opens the Android system save picker before creating a write session', () 
 });
 
 test('writes bounded chunks and verifies the completed document by SHA-256', () => {
-  for (const expected of ['fun start(call: PluginCall)', 'fun writeChunk(call: PluginCall)', 'fun finish(call: PluginCall)', 'MAX_CHUNK_CHARACTERS = 48 * 1024', 'MessageDigest.getInstance("SHA-256")', 'expectedDigest.contentEquals(verifyDigest.digest())', 'verifiedBytes != bytesWritten', 'OpenableColumns.SIZE']) {
-    assert.ok(plugin.includes(expected), 'Missing chunked backup behavior: ' + expected);
+  for (const expected of ['fun start(call: PluginCall)', 'fun writeChunk(call: PluginCall)', 'fun finish(call: PluginCall)', 'MAX_CHUNK_CHARACTERS = 48 * 1024']) {
+    assert.ok(plugin.includes(expected), 'Missing chunked backup protocol: ' + expected);
+  }
+  for (const expected of ['MessageDigest.getInstance("SHA-256")', 'expectedDigest.contentEquals(verifyDigest.digest())', 'verifiedBytes != bytesWritten', 'OpenableColumns.SIZE', 'fun writeChunk(chunk: String)', 'fun finish(): VerifiedBackupDocument']) {
+    assert.ok(writer.includes(expected), 'Missing native file verification: ' + expected);
   }
   assert.doesNotMatch(plugin, /fun save\\(call: PluginCall\\)|getString\\("content"\\)/);
 });
