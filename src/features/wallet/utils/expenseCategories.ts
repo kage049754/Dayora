@@ -6,6 +6,7 @@ export const EXPENSE_CATEGORIES = [
   { value: 'Shopping', label: 'Shopping', color: '#A88AD5' },
   { value: 'Health & Personal Care', label: 'Health & Personal Care', color: '#69A77B' },
   { value: 'Entertainment', label: 'Entertainment', color: '#D77FA9' },
+  { value: 'Saving', label: 'Saving', color: '#4F9B78' },
   { value: 'Others', label: 'Others', color: '#8C7AAE' },
 ] as const;
 
