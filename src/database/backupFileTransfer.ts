@@ -32,6 +32,7 @@ export async function writeBackupInChunks(
   filename: string,
   content: string | AsyncIterable<string>,
 ): Promise<SavedChunkedBackup> {
+  if (typeof content === 'string' && !content.length) throw new Error('The backup contains no data and was not saved.');
   const session = await plugin.start({ filename });
   let finished = false;
   let expectedBytes = 0;
