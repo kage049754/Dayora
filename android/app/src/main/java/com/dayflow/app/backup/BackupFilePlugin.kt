@@ -3,7 +3,6 @@ package com.dayflow.app.backup
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.activity.result.ActivityResult
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
@@ -12,16 +11,12 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
 import java.io.IOException
-import java.io.OutputStream
-import java.security.MessageDigest
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 private data class BackupWriteSession(
     val uri: Uri,
-    val output: OutputStream,
-    val digest: MessageDigest,
-    var bytesWritten: Long = 0L,
+    val writer: BackupFileDocumentWriter,
 )
 
 @CapacitorPlugin(name = "BackupFile")
@@ -29,7 +24,7 @@ class BackupFilePlugin : Plugin() {
     @PluginMethod
     fun start(call: PluginCall) {
         val filename = call.getString("filename")
-        if (filename == null || !filename.matches(Regex("^dayflow-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\\.json$"))) {
+        if (filename == null || !filename.matches(Regex("^dayflow-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\\\\.json$"))) {
             call.reject("Invalid backup filename.")
             return
         }
@@ -55,15 +50,12 @@ class BackupFilePlugin : Plugin() {
             return
         }
         try {
-            val output = context.contentResolver.openOutputStream(uri, "w")
-                ?: throw IOException("Android could not open the selected file for writing.")
+            val writer = BackupFileDocumentWriter(context, uri)
             val sessionId = UUID.randomUUID().toString()
-            sessions[sessionId] = BackupWriteSession(uri, output, MessageDigest.getInstance("SHA-256"))
-            val displayName = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null } ?: "DayFlow backup"
+            sessions[sessionId] = BackupWriteSession(uri, writer)
             call.resolve(JSObject().apply {
                 put("sessionId", sessionId)
-                put("path", displayName)
+                put("path", uri.lastPathSegment ?: "DayFlow backup")
             })
         } catch (error: Exception) {
             call.reject("Could not prepare the selected backup file.", error)
@@ -88,17 +80,11 @@ class BackupFilePlugin : Plugin() {
             return
         }
         try {
-            val bytes = chunk.toByteArray(Charsets.UTF_8)
-            synchronized(session) {
-                session.output.write(bytes)
-                session.digest.update(bytes)
-                session.bytesWritten += bytes.size
-                session.output.flush()
-            }
+            session.writer.writeChunk(chunk)
             call.resolve()
         } catch (error: Exception) {
             sessions.remove(sessionId)
-            runCatching { session.output.close() }
+            session.writer.cancel()
             call.reject("Could not write a backup data chunk.", error)
         }
     }
@@ -116,44 +102,14 @@ class BackupFilePlugin : Plugin() {
             return
         }
         try {
-            val expectedDigest: ByteArray
-            val bytesWritten: Long
-            synchronized(session) {
-                session.output.flush()
-                session.output.close()
-                expectedDigest = session.digest.digest()
-                bytesWritten = session.bytesWritten
-            }
-
-            val verifyDigest = MessageDigest.getInstance("SHA-256")
-            var verifiedBytes = 0L
-            context.contentResolver.openInputStream(session.uri)?.use { input ->
-                val buffer = ByteArray(32 * 1024)
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    verifyDigest.update(buffer, 0, count)
-                    verifiedBytes += count
-                }
-            } ?: throw IOException("Android could not reopen the saved backup for verification.")
-
-            if (verifiedBytes != bytesWritten || !expectedDigest.contentEquals(verifyDigest.digest())) {
-                throw IOException("The saved backup is incomplete or changed during writing.")
-            }
-
-            val storedSize = context.contentResolver.query(session.uri, arrayOf(OpenableColumns.SIZE), null, null, null)
-                ?.use { cursor -> if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else -1L } ?: -1L
-            if (storedSize >= 0 && storedSize != bytesWritten) {
-                throw IOException("The saved backup file size does not match the exported data.")
-            }
-
+            val verified = session.writer.finish()
             call.resolve(JSObject().apply {
                 put("uri", session.uri.toString())
-                put("size", bytesWritten)
-                put("sha256", expectedDigest.joinToString("") { "%02x".format(it) })
+                put("size", verified.size)
+                put("sha256", verified.sha256)
             })
         } catch (error: Exception) {
-            runCatching { session.output.close() }
+            session.writer.cancel()
             call.reject("Could not finish or verify the DayFlow backup file.", error)
         }
     }
@@ -161,11 +117,7 @@ class BackupFilePlugin : Plugin() {
     @PluginMethod
     fun cancel(call: PluginCall) {
         val sessionId = call.getString("sessionId")
-        if (sessionId != null) {
-            sessions.remove(sessionId)?.let { session ->
-                runCatching { session.output.close() }
-            }
-        }
+        if (sessionId != null) sessions.remove(sessionId)?.writer?.cancel()
         call.resolve()
     }
 
