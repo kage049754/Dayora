@@ -26,7 +26,6 @@ export default function TasksScreen() {
     taskFilter,
     setTaskFilter,
     toggleTask,
-    deleteTask,
     openModal,
   } = useDayflowStore();
   const [searchQuery, setSearchQuery] = useState('');
