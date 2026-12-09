@@ -31,7 +31,7 @@ test('validates filenames and handles cancellation without reporting success', (
 
 test('Settings uses chunked native export and rejects empty restore files', () => {
   assert.ok(settings.includes("registerPlugin<BackupFilePlugin>('BackupFile')"));
-  assert.ok(settings.includes('writeBackupInChunks(BackupFile, filename, json)'));
+  assert.ok(settings.includes('writeBackupInChunks(BackupFile, filename, createBackupJsonChunks())'));
   assert.ok(settings.includes('file.size === 0'));
   assert.ok(settings.includes('Backup saved and verified: ${saved.path}'));
 });
