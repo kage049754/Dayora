@@ -22,7 +22,7 @@ test('wallet period control cycles Day to Week to Month and has explicit contras
   assert.match(wallet, /onClick=\{cycleExpensePeriod\}/);
   assert.match(wallet, /backgroundColor: 'rgba\(255,255,255,0\.18\)', color: '#FFFFFF'/);
   assert.match(wallet, /No expenses in this period/);
-  for (const label of ['Day', 'Week', 'Month']) assert.ok(wallet.includes(label));
+  for (const label of ['Day', 'Week', 'Month', 'Flexible']) assert.ok(wallet.includes(label));
   assert.doesNotMatch(wallet, /Expense period options|expensePeriodMenuOpen/);
 });
 
@@ -112,13 +112,13 @@ test('class add and edit forms use the same floating blurred overlay', () => {
 
 test('allowance editor sets one persistent current balance and period only filters deposits and spending', () => {
   assert.match(wallet, /const cycleAllowancePeriod = \(\) =>/);
-  assert.match(wallet, /period === 'day' \? 'week' : period === 'week' \? 'month' : 'day'/);
+  assert.match(wallet, /period === 'day' \? 'week' : period === 'week' \? 'month' : period === 'month' \? 'flexible' : 'day'/);
   assert.match(wallet, /onClick=\{cycleAllowancePeriod\}/);
   assert.match(wallet, /Set current balance/);
   assert.match(wallet, /aria-label="Current balance in pesos"/);
   assert.match(wallet, /onClick=\{\(\) => void saveBalance\(\)\}/);
   assert.match(wallet, /balance: currentBalance/);
-  assert.match(wallet, /getBudgetPeriodRange\(now, allowanceViewPeriod\)/);
+  assert.match(wallet, /allowanceViewPeriod === 'flexible' \? null : getBudgetPeriodRange\(now, allowanceViewPeriod\)/);
   assert.doesNotMatch(wallet, /Allowance schedule|allowanceFrequency|Recurring allowance amount/);
   assert.match(wallet, /Current balance/);
   assert.match(wallet, /aria-label="Add allowance"/);
@@ -159,4 +159,13 @@ test('allowance deposits adjust the saved current balance and can be corrected o
   assert.match(allowance, /adjustCurrentBalance\(amountCentavos\)/);
   assert.match(allowance, /adjustCurrentBalance\(amountCentavos - previous\.amountCentavos\)/);
   assert.match(allowance, /adjustCurrentBalance\(-removed\.amountCentavos\)/);
+});
+
+
+test('allowance period control includes Flexible and shows all recorded deposits and spending in that mode', () => {
+  assert.match(wallet, /period === 'month' \? 'flexible' : 'day'/);
+  assert.match(wallet, /allowanceViewPeriod === 'flexible' \|\|/);
+  assert.match(wallet, /allowanceViewPeriod === 'flexible' \? 'Added total'/);
+  assert.match(wallet, /allowanceViewPeriod === 'flexible' \? 'Spent total'/);
+  assert.match(wallet, /allowanceViewPeriod === 'month' \? 'Month' : 'Flexible'/);
 });
