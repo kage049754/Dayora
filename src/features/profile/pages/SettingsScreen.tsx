@@ -7,7 +7,7 @@ import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup, deleteAllLocalData } from '@/database/backupService';
 import { writeAndVerifyBackupFile } from '@/database/backupFileWriter';
 import { requestLocalNotificationPermission, sendTestNotification } from '@/features/notifications/services/localNotificationService';
-import { syncDayoraWidget } from '@/features/widget/services/widgetService';
+import { configureDayflowWidget, syncDayoraWidget, type DayflowWidgetMode } from '@/features/widget/services/widgetService';
 import { clearActivityLog, pruneActivityLog } from '@/database/repositories/activityLogRepository';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 
@@ -39,6 +39,8 @@ export default function SettingsScreen() {
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [notificationBusy, setNotificationBusy] = useState(false);
   const [widgetBusy, setWidgetBusy] = useState(false);
+  const [widgetMode, setWidgetMode] = useState<DayflowWidgetMode>('overview');
+  const [widgetHideMoney, setWidgetHideMoney] = useState(false);
   const [confirmBeforeExit, setConfirmBeforeExit] = useState(true);
   const [exitSettingBusy, setExitSettingBusy] = useState(false);
   const [activityRetention, setActivityRetention] = useState('500');
@@ -61,6 +63,36 @@ export default function SettingsScreen() {
     }).catch((error) => console.warn('Could not load exit confirmation setting:', error));
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([getPreference('widget_mode'), getPreference('widget_hide_money')]).then(([mode, hideMoney]) => {
+      if (!active) return;
+      const allowed: DayflowWidgetMode[] = ['overview', 'classes', 'tasks', 'wallet', 'savings'];
+      const savedMode = allowed.includes(mode?.value as DayflowWidgetMode) ? mode!.value as DayflowWidgetMode : 'overview';
+      const savedHideMoney = hideMoney?.value === 'true';
+      setWidgetMode(savedMode);
+      setWidgetHideMoney(savedHideMoney);
+      void configureDayflowWidget(savedMode, savedHideMoney).catch((error) => console.warn('Could not restore widget options:', error));
+    }).catch((error) => console.warn('Could not load widget options:', error));
+    return () => { active = false; };
+  }, []);
+
+  const updateWidgetOptions = async (mode: DayflowWidgetMode, hideMoney: boolean) => {
+    try {
+      const [modeSaved, privacySaved] = await Promise.all([
+        savePreference('widget_mode', mode),
+        savePreference('widget_hide_money', String(hideMoney)),
+      ]);
+      if (!modeSaved || !privacySaved) throw new Error('Widget settings could not be saved.');
+      await configureDayflowWidget(mode, hideMoney);
+      setWidgetMode(mode);
+      setWidgetHideMoney(hideMoney);
+      showToast('Home-screen widget settings updated.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Could not update widget settings.');
+    }
+  };
 
   const updateExitConfirmation = async (enabled: boolean) => {
     setExitSettingBusy(true);
@@ -610,6 +642,30 @@ export default function SettingsScreen() {
         </div>
         <div className="mt-3 rounded-[14px] bg-[var(--app-soft-surface)] p-3 text-[10px] leading-relaxed text-ink-500">
           Add it from Android: long-press an empty area on your home screen, open Widgets, find DayFlow, then drag the widget onto your screen. It refreshes when your planner data changes.
+        </div>
+        <div className="mt-3">
+          <p className="mb-2 text-[10px] font-bold text-ink-700">Widget content</p>
+          <div className="grid grid-cols-2 gap-2">
+            {([
+              ['overview', 'Overview'],
+              ['classes', 'Class schedule'],
+              ['tasks', 'Tasks'],
+              ['wallet', 'Wallet'],
+              ['savings', 'Savings'],
+            ] as const).map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={widgetMode === value}
+                onClick={() => void updateWidgetOptions(value, widgetHideMoney)}
+                className={`min-h-[38px] rounded-xl border px-3 text-[10px] font-bold transition-colors ${widgetMode === value ? 'border-brand-400 bg-brand-50 text-brand-800' : 'border-[var(--app-border)] bg-[var(--surface-background)] text-ink-600'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <button type="button" role="switch" aria-checked={widgetHideMoney} onClick={() => void updateWidgetOptions(widgetMode, !widgetHideMoney)}
+            className="mt-3 flex min-h-[42px] w-full items-center justify-between rounded-xl border border-[var(--app-border)] px-3 text-left">
+            <span><span className="block text-[10px] font-bold text-ink-800">Hide money amounts</span><span className="mt-0.5 block text-[9px] text-ink-500">Keep wallet and savings values private on your home screen.</span></span>
+            <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${widgetHideMoney ? 'bg-brand-600' : 'bg-[#D9D5E4]'}`}><span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${widgetHideMoney ? 'translate-x-5' : 'translate-x-0.5'}`} /></span>
+          </button>
+          <p className="mt-2 text-[9px] leading-relaxed text-ink-500">Resize the widget from your Android home screen. Smaller sizes show fewer details; larger sizes show more of your selected summary.</p>
         </div>
         <button type="button" onClick={() => void refreshWidget()} disabled={widgetBusy} className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-[11px] font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-50">
           <RefreshCw className="h-4 w-4" /> {widgetBusy ? 'Refreshing…' : 'Refresh widget data'}
