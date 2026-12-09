@@ -21,7 +21,7 @@ class BackupFileStorageTest {
         assumeTrue("Shared MediaStore Documents path requires Android 10+", Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val filename = "dayflow-backup-2026-12-08-12-34-56.json"
-        val json = "{\\"format\\":\\"dayora-backup\\",\\"version\\":2,\\"data\\":{}}"
+        val json = """{"format":"dayora-backup","version":2,"data":{}}"""
         val saved = BackupFileStorage.save(context, filename, json)
 
         try {
@@ -53,7 +53,7 @@ class BackupFileStorageTest {
         val filename = "dayflow-backup-2026-12-08-12-35-56.json"
         val uri = createTestDocument(context, filename)
         val writer = BackupFileDocumentWriter(context, uri)
-        val json = ("{\\"note\\":\\"DayFlow backup 😀 café\\",\\"payload\\":\\"" + "x".repeat(1024) + "\\"},").repeat(1500)
+        val json = ("{\"note\":\"DayFlow backup 😀 café\",\"payload\":\"" + "x".repeat(1024) + "\"},").repeat(1500)
 
         try {
             var offset = 0
