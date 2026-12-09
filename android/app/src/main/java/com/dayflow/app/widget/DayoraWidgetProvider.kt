@@ -12,7 +12,9 @@ import android.widget.RemoteViews
 import com.dayflow.app.MainActivity
 import com.dayflow.app.R
 
-class DayoraWidgetProvider : AppWidgetProvider() {
+abstract class DayoraWidgetProvider : AppWidgetProvider() {
+    protected abstract val widgetMode: String
+
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         appWidgetIds.forEach { id -> renderWidget(context, manager, id) }
     }
@@ -29,36 +31,39 @@ class DayoraWidgetProvider : AppWidgetProvider() {
         val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120)
         val compact = minWidth < 220 || minHeight < 110
         val medium = !compact && (minWidth < 300 || minHeight < 170)
-        val mode = preferences.getString(KEY_MODE, "overview") ?: "overview"
         val hideMoney = preferences.getBoolean(KEY_HIDE_MONEY, false)
 
         val headline = preferences.getString(KEY_HEADLINE, "Open DayFlow to sync today's plan").orEmpty()
         val classes = preferences.getString(KEY_CLASSES, "No classes scheduled today").orEmpty()
         val tasks = preferences.getString(KEY_TASKS, "No pending tasks").orEmpty()
-        val finances = if (hideMoney) "Money details hidden" else preferences.getString(KEY_FINANCES, "Your spending summary appears here").orEmpty()
-        val savings = if (hideMoney) "Savings details hidden" else preferences.getString(KEY_SAVINGS, "Track your savings goals").orEmpty()
+        val finances = if (hideMoney) "Wallet amounts hidden" else preferences.getString(KEY_FINANCES, "Your spending summary appears here").orEmpty()
+        val savings = if (hideMoney) "Savings amounts hidden" else preferences.getString(KEY_SAVINGS, "Track your savings goals").orEmpty()
 
-        views.setTextViewText(R.id.widget_headline, headline)
+        views.setTextViewText(R.id.widget_headline, when (widgetMode) {
+            "classes" -> "Class Schedule"
+            "tasks" -> "Tasks"
+            "wallet" -> "Wallet"
+            "savings" -> "Savings"
+            else -> headline
+        })
         views.setTextViewText(R.id.widget_classes, classes)
         views.setTextViewText(R.id.widget_tasks, tasks)
         views.setTextViewText(R.id.widget_finances, finances)
         views.setTextViewText(R.id.widget_savings, savings)
         views.setTextViewText(R.id.widget_updated, "Updated " + preferences.getString(KEY_UPDATED_AT, "when app opens"))
 
-        val showClasses = mode == "overview" || mode == "classes"
-        val showTasks = mode == "overview" || mode == "tasks"
-        val showFinances = mode == "overview" || mode == "wallet"
-        val showSavings = mode == "overview" || mode == "savings"
-        views.setViewVisibility(R.id.widget_classes, if (showClasses) View.VISIBLE else View.GONE)
-        views.setViewVisibility(R.id.widget_tasks, if (showTasks) View.VISIBLE else View.GONE)
-        views.setViewVisibility(R.id.widget_finances, if (showFinances) View.VISIBLE else View.GONE)
-        views.setViewVisibility(R.id.widget_savings, if (showSavings) View.VISIBLE else View.GONE)
-        views.setViewVisibility(R.id.widget_headline, if (mode == "overview" || mode == "classes") View.VISIBLE else View.GONE)
-        if (compact) {
+        views.setViewVisibility(R.id.widget_headline, View.VISIBLE)
+        views.setViewVisibility(R.id.widget_classes, if (widgetMode == "overview" || widgetMode == "classes") View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_tasks, if (widgetMode == "overview" || widgetMode == "tasks") View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_finances, if (widgetMode == "overview" || widgetMode == "wallet") View.VISIBLE else View.GONE)
+        views.setViewVisibility(R.id.widget_savings, if (widgetMode == "overview" || widgetMode == "savings") View.VISIBLE else View.GONE)
+
+        // Keep the selected widget's primary information visible at every size.
+        if (widgetMode == "overview" && compact) {
             views.setViewVisibility(R.id.widget_tasks, View.GONE)
             views.setViewVisibility(R.id.widget_finances, View.GONE)
             views.setViewVisibility(R.id.widget_savings, View.GONE)
-        } else if (medium && mode == "overview") {
+        } else if (widgetMode == "overview" && medium) {
             views.setViewVisibility(R.id.widget_savings, View.GONE)
         }
 
@@ -83,14 +88,41 @@ class DayoraWidgetProvider : AppWidgetProvider() {
         const val KEY_FINANCES = "finances"
         const val KEY_SAVINGS = "savings"
         const val KEY_UPDATED_AT = "updated_at"
-        const val KEY_MODE = "mode"
         const val KEY_HIDE_MONEY = "hide_money"
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            val component = ComponentName(context, DayoraWidgetProvider::class.java)
-            val ids = manager.getAppWidgetIds(component)
-            if (ids.isNotEmpty()) DayoraWidgetProvider().onUpdate(context, manager, ids)
+            listOf(
+                DayoraOverviewWidgetProvider::class.java to DayoraOverviewWidgetProvider(),
+                DayoraClassScheduleWidgetProvider::class.java to DayoraClassScheduleWidgetProvider(),
+                DayoraTasksWidgetProvider::class.java to DayoraTasksWidgetProvider(),
+                DayoraWalletWidgetProvider::class.java to DayoraWalletWidgetProvider(),
+                DayoraSavingsWidgetProvider::class.java to DayoraSavingsWidgetProvider(),
+            ).forEach { (providerClass, provider) ->
+                val component = ComponentName(context, providerClass)
+                val ids = manager.getAppWidgetIds(component)
+                if (ids.isNotEmpty()) provider.onUpdate(context, manager, ids)
+            }
         }
     }
+}
+
+class DayoraOverviewWidgetProvider : DayoraWidgetProvider() {
+    override val widgetMode = "overview"
+}
+
+class DayoraClassScheduleWidgetProvider : DayoraWidgetProvider() {
+    override val widgetMode = "classes"
+}
+
+class DayoraTasksWidgetProvider : DayoraWidgetProvider() {
+    override val widgetMode = "tasks"
+}
+
+class DayoraWalletWidgetProvider : DayoraWidgetProvider() {
+    override val widgetMode = "wallet"
+}
+
+class DayoraSavingsWidgetProvider : DayoraWidgetProvider() {
+    override val widgetMode = "savings"
 }
