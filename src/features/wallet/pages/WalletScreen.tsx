@@ -4,7 +4,7 @@ import { PiggyBank, Target, Edit, PlusCircle } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { formatPesoFromCentavos } from '@/utils/format';
 import { type BudgetCategory } from '@/database/repositories/monthlyBudgetRepository';
-import { getPeriodBudgets, savePeriodBudget, getPeriodBudgetHistory, type PeriodBudget } from '@/database/repositories/periodBudgetRepository';
+import { getPeriodBudgets, savePeriodBudget, clearPeriodBudget, clearPeriodBudgets, getPeriodBudgetHistory, type PeriodBudget } from '@/database/repositories/periodBudgetRepository';
 import { calculateBudgetUsage } from '@/features/wallet/utils/budgetCalculations';
 import { calculateAllowanceForPeriod, calculatePeriodBudgetSpent, getBudgetPeriodKey, getBudgetPeriodRange, getBudgetPeriodRangeForKey, type BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
 import { addAllowanceDeposit, deleteAllowanceDeposit, getAllowanceDeposits, getCurrentBalance, setCurrentBalance, updateAllowanceDeposit, type AllowanceDeposit } from '@/database/repositories/allowanceRepository';
@@ -278,6 +278,24 @@ export default function WalletScreen() {
     }
   };
 
+  const clearAllBudgets = async () => {
+    if (!window.confirm(`Clear all ${budgetPeriod} budgets for ${budgetRange.label}? This cannot be undone.`)) return;
+    setSavingBudget('clear');
+    try {
+      await clearPeriodBudgets(budgetPeriod, budgetPeriodKey);
+      setSavedBudgets([]);
+      setBudgetInputs({});
+      const history = await getPeriodBudgetHistory(budgetPeriod);
+      setBudgetHistory(history);
+      showToast('All budgets for this period cleared.');
+    } catch (error) {
+      console.error('Unable to clear spending budgets:', error);
+      showToast('Could not clear all budgets. Try again.');
+    } finally {
+      setSavingBudget(null);
+    }
+  };
+
   const exportReport = async () => {
     const period = selectedRange === 'Today' || selectedRange === 'This Week' || selectedRange === 'All Time' ? selectedRange : budgetMonth;
     const csv = buildSpendingReportCsv({
@@ -442,7 +460,11 @@ export default function WalletScreen() {
           {BUDGET_CATEGORIES.filter((category) => category !== 'Overall').map((category) => {
             const saved = savedBudgets.find((item) => item.category === category);
             const spent = spentForBudgetCategory(category);
-            const limit = saved?.amount ?? 0;
+            const rawLimit = (budgetInputs[category] ?? '').trim();
+            const parsedLimit = Number(rawLimit);
+            const limit = rawLimit && Number.isFinite(parsedLimit) && parsedLimit > 0
+              ? Math.round(parsedLimit * 100)
+              : 0;
             const usage = calculateBudgetUsage(spent, limit);
             const remaining = usage.remaining ?? 0;
             const progress = usage.progressPercent;            return (
@@ -461,7 +483,10 @@ export default function WalletScreen() {
             );
           })}
         </div>
-        <button type="button" onClick={() => void saveAllBudgets()} disabled={savingBudget !== null} className="mt-3 min-h-10 w-full rounded-[11px] bg-brand-600 text-[11px] font-bold text-white disabled:opacity-50">{savingBudget === 'all' ? 'Saving all budgets…' : 'Save all budgets'}</button>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" onClick={() => void saveAllBudgets()} disabled={savingBudget !== null} className="min-h-10 rounded-[11px] bg-brand-600 px-2 text-[10px] font-bold text-white disabled:opacity-50">{savingBudget === 'all' ? 'Saving…' : 'Save all budgets'}</button>
+          <button type="button" onClick={() => void clearAllBudgets()} disabled={savingBudget !== null || savedBudgets.length === 0} className="min-h-10 rounded-[11px] border border-rose-200 bg-rose-50 px-2 text-[10px] font-bold text-rose-700 disabled:opacity-50">{savingBudget === 'clear' ? 'Clearing…' : 'Clear all budgets'}</button>
+        </div>
         {budgetHistoryPeriods.length > 0 && <details className="mt-3 rounded-[12px] border border-[#ECE8FA] bg-[#FAF9FD] px-3 py-2">
           <summary className="cursor-pointer text-[10px] font-bold text-ink-700">Previous {budgetPeriod} budgets ({budgetHistoryPeriods.length})</summary>
           <div className="mt-2 space-y-2">
