@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { CalendarClock, Check, Circle, ListTodo, Pencil, Plus, Search, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { CalendarClock, Check, Circle, ListTodo, Pencil, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import { useDayflowStore, type TaskFilter } from '@/store/useDayflowStore';
 
 type TaskSortBy = 'priority' | 'dueDate' | 'title';
@@ -178,14 +178,6 @@ export default function TasksScreen() {
                 <div className="flex shrink-0 items-center gap-0.5">
                   <button type="button" onClick={() => openModal('task', task.id, 'task')} aria-label={`Edit ${task.title}`} className="flex h-9 w-9 items-center justify-center rounded-xl text-brand-700 hover:bg-[var(--app-soft-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
                     <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => { if (window.confirm(`Delete “${task.title}”? This cannot be undone.`)) void deleteTask(task.id); }}
-                    aria-label={`Delete ${task.title}`}
-                    className="flex h-9 w-9 items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-                  >
-                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               </div>
