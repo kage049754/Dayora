@@ -22,6 +22,8 @@ test('writes to the selected URI and verifies the saved file size', () => {
   const verifyIndex = plugin.indexOf('OpenableColumns.SIZE');
   assert.ok(writeIndex >= 0 && verifyIndex > writeIndex);
   assert.ok(plugin.includes('storedSize >= 0 && storedSize < bytes.size'));
+  assert.ok(plugin.includes('openInputStream(uri)'));
+  assert.ok(plugin.includes('savedBytes.contentEquals(bytes)'));
 });
 
 test('validates filenames and handles cancellation without reporting success', () => {
