@@ -476,7 +476,7 @@ export default function WalletScreen() {
               <div key={category} className="min-w-0 rounded-[13px] bg-[#F8F7FC] p-2.5">
                 <div className="mb-1.5 flex min-h-[28px] items-start justify-between gap-1">
                   <span className="min-w-0 text-[10px] font-bold leading-tight text-ink-900">{EXPENSE_CATEGORIES.find((item) => item.value === category)?.label ?? category}</span>
-                  {saved && <span className={`shrink-0 text-[9px] font-semibold ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{remaining < 0 ? 'Over' : 'Left'} {formatPesoFromCentavos(Math.abs(remaining), true)}</span>}
+                  {limit > 0 && <span className={`shrink-0 text-[9px] font-semibold ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{remaining < 0 ? 'Over' : 'Left'} {formatPesoFromCentavos(Math.abs(remaining), true)}</span>}
                 </div>
                 <label className="flex min-w-0 items-center rounded-[9px] border border-[#E8E3F4] bg-white px-2">
                   <span className="mr-1 text-[10px] text-ink-500">₱</span>
