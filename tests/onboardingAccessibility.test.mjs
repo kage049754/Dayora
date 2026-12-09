@@ -25,7 +25,7 @@ test('appearance choices apply the selected color and font immediately', () => {
   assert.match(onboarding, /onClick=\{\(\) => updateAppearance\(item\.color, theme\.fontFamily\)\}/);
   assert.match(onboarding, /onClick=\{\(\) => updateAppearance\(theme\.primaryColor, font\)\}/);
   assert.match(onboarding, /LIVE PREVIEW · APPLIES IMMEDIATELY/);
-  assert.match(onboarding, /applyTheme\('light', color, font\)/);
+  assert.match(onboarding, /applyTheme\('light', color, font, false\)/);
 });
 
 test('optional permissions do not block setup and completion summarizes preferences', () => {
