@@ -545,7 +545,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
       const expenseDate = new Date().toISOString().slice(0, 10);
       const previousExpenseIds = new Set(get().expenses.map((expense) => expense.id));
       await setCurrentBalance(balanceBefore - amountCentavos);
-      const expenseSaved = await get().addExpense(expenseTitle, addedPesos, 'Others', expenseDate);
+      const expenseSaved = await get().addExpense(expenseTitle, addedPesos, 'Saving', expenseDate);
       if (!expenseSaved) {
         await setCurrentBalance(balanceBefore);
         throw new Error('Savings transaction could not be recorded');
