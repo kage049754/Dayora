@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { useNavigate } from 'react-router-dom';
-import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw, ArrowUp, ArrowDown, Eye, EyeOff, LayoutGrid, Activity } from 'lucide-react';
+import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, Bell, ShieldCheck, Smartphone, RefreshCw, ArrowUp, ArrowDown, Eye, EyeOff, LayoutGrid, Activity, Trash2 } from 'lucide-react';
 import { useDayflowStore } from '@/store/useDayflowStore';
-import { createBackup, restoreBackup, validateBackup } from '@/database/backupService';
+import { createBackup, restoreBackup, validateBackup, deleteAllLocalData } from '@/database/backupService';
 import { writeAndVerifyBackupFile } from '@/database/backupFileWriter';
 import { requestLocalNotificationPermission, sendTestNotification } from '@/features/notifications/services/localNotificationService';
 import { syncDayoraWidget } from '@/features/widget/services/widgetService';
-import { clearActivityLog, pruneActivityLog } from '@/database/repositories/activityLogRepository';
+import { pruneActivityLog } from '@/database/repositories/activityLogRepository';
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 
 interface BackupFilePlugin {
@@ -35,6 +35,8 @@ export default function SettingsScreen() {
   const [exitSettingBusy, setExitSettingBusy] = useState(false);
   const [activityRetention, setActivityRetention] = useState('500');
   const [activityBusy, setActivityBusy] = useState(false);
+  const [deleteAllCountdown, setDeleteAllCountdown] = useState<number | null>(null);
+  const [deleteAllBusy, setDeleteAllBusy] = useState(false);
   const [navigationOrder, setNavigationOrder] = useState<NavigationTab[]>(DEFAULT_NAVIGATION_ORDER);
   const [hiddenNavigationTabs, setHiddenNavigationTabs] = useState<NavigationTab[]>([]);
   const [navigationBusy, setNavigationBusy] = useState(false);
@@ -63,6 +65,14 @@ export default function SettingsScreen() {
       showToast(error instanceof Error ? error.message : 'Could not update exit preference.');
     } finally { setExitSettingBusy(false); }
   };
+
+  useEffect(() => {
+    if (deleteAllCountdown === null || deleteAllCountdown <= 0) return;
+    const timeout = window.setTimeout(() => {
+      setDeleteAllCountdown((current) => current === null ? null : Math.max(0, current - 1));
+    }, 1000);
+    return () => window.clearTimeout(timeout);
+  }, [deleteAllCountdown]);
 
   useEffect(() => {
     let active = true;
@@ -177,16 +187,31 @@ export default function SettingsScreen() {
     } finally { setActivityBusy(false); }
   };
 
-  const clearHistory = async () => {
-    if (!window.confirm('Delete all activity history? This does not delete your classes, tasks, expenses, savings goals or events. This cannot be undone.')) return;
-    setActivityBusy(true);
+  const beginDeleteAllData = () => {
+    if (deleteAllBusy || backupBusy || restoreBusy) return;
+    setDeleteAllCountdown(3);
+  };
+
+  const cancelDeleteAllData = () => {
+    if (!deleteAllBusy) setDeleteAllCountdown(null);
+  };
+
+  const confirmDeleteAllData = async () => {
+    if (deleteAllCountdown !== 0 || deleteAllBusy) return;
+    setDeleteAllBusy(true);
     try {
-      const removed = await clearActivityLog();
-      showToast(`${removed} activity history entr${removed === 1 ? 'y' : 'ies'} deleted.`);
+      await deleteAllLocalData();
+      window.localStorage.removeItem('dayflow-week-grid-start');
+      window.localStorage.removeItem('dayflow-week-grid-end');
+      await loadFromDatabase(true);
+      setDeleteAllCountdown(null);
+      showToast('All DayFlow data was deleted from this device.');
     } catch (error) {
-      console.error('Unable to clear activity history:', error);
-      showToast('Could not clear activity history.');
-    } finally { setActivityBusy(false); }
+      console.error('Unable to delete all local data:', error);
+      showToast(error instanceof Error ? error.message : 'Could not delete all data. Your remaining records were not intentionally cleared.');
+    } finally {
+      setDeleteAllBusy(false);
+    }
   };
 
   const toggleNotifications = async () => {
@@ -406,6 +431,20 @@ export default function SettingsScreen() {
       
 
       </>}
+      {deleteAllCountdown !== null && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 px-5 py-6" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) cancelDeleteAllData(); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="delete-all-title" className="w-full max-w-sm rounded-[22px] border border-red-100 bg-white p-5 shadow-2xl">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-red-50 text-red-700"><Trash2 className="h-5 w-5" /></div>
+            <h2 id="delete-all-title" className="text-[15px] font-extrabold text-ink-900">Delete all DayFlow data?</h2>
+            <p className="mt-2 text-[11px] leading-relaxed text-ink-600">This permanently deletes your classes, events, tasks, expenses, savings goals, budgets, activity history, settings and saved timetable photos from this device. Export a backup first if you may need these records later.</p>
+            <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-center text-[11px] font-bold text-red-700">{deleteAllCountdown > 0 ? `Please wait ${deleteAllCountdown} second${deleteAllCountdown === 1 ? '' : 's'} before confirming.` : 'The cooldown is complete. Confirm only if you want to erase everything.'}</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" onClick={cancelDeleteAllData} disabled={deleteAllBusy} className="min-h-[44px] rounded-xl border border-[var(--app-border)] px-3 text-[11px] font-bold text-ink-700 disabled:opacity-50">Cancel</button>
+              <button type="button" onClick={() => void confirmDeleteAllData()} disabled={deleteAllCountdown > 0 || deleteAllBusy} className="min-h-[44px] rounded-xl bg-red-700 px-3 text-[11px] font-bold text-white disabled:opacity-40">{deleteAllBusy ? 'Deleting…' : deleteAllCountdown > 0 ? `Confirm (${deleteAllCountdown})` : 'Delete permanently'}</button>
+            </div>
+          </section>
+        </div>
+      )}
       {activeSettingsTab === 'recovery' && <>
       <section className="mb-5">
         <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-500">Recovery &amp; Security · Data Protection</p>
@@ -428,6 +467,12 @@ export default function SettingsScreen() {
               <Upload className="h-4 w-4 text-ink-400" />
             </button>
             <input ref={fileInput} type="file" accept="application/json,.json" className="hidden" onChange={(event) => void importBackup(event.target.files?.[0])} />
+            <div className="border-t border-[#F0EDF8] px-2.5 py-3">
+              <button type="button" onClick={beginDeleteAllData} disabled={backupBusy || restoreBusy || deleteAllBusy} className="flex min-h-[48px] w-full items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-left text-red-700 disabled:opacity-50">
+                <Trash2 className="h-[18px] w-[18px]" />
+                <span className="flex-1"><span className="block text-[12px] font-bold">Delete all data</span><span className="mt-0.5 block text-[10px] text-red-600">Permanently remove all records, history and timetable photos from this device</span></span>
+              </button>
+            </div>
           </div>
         </div>
         <p className="mt-2 px-1 text-[10px] leading-relaxed text-ink-500">Version 2 backups include timetable photos, OCR scan history and monthly budgets. Legacy version 1 backups restore core records only and leave those newer records unchanged. Restore replaces the records covered by the selected backup.</p>
@@ -465,8 +510,7 @@ export default function SettingsScreen() {
         <select id="activity-retention" value={activityRetention} disabled={activityBusy} onChange={(event) => void updateActivityRetention(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--app-border)] bg-[var(--surface-background)] px-3 text-[12px] text-ink-900 disabled:opacity-50">
           <option value="100">100 entries</option><option value="250">250 entries</option><option value="500">500 entries</option><option value="1000">1,000 entries</option>
         </select>
-        <button type="button" onClick={() => void clearHistory()} disabled={activityBusy} className="mt-3 min-h-[44px] w-full rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-bold text-red-700 disabled:opacity-50">Clear all activity history</button>
-        <p className="mt-2 text-[9px] leading-relaxed text-ink-500">Clearing history does not remove planner records. This action cannot be undone.</p>
+        <p className="mt-3 text-[9px] leading-relaxed text-ink-500">Activity history is included in the single Delete all data action under Recovery &amp; Security.</p>
       </section>
 
 
