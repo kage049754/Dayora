@@ -9,10 +9,13 @@ import { formatPesoFromCentavos } from '@/utils/format';
 interface DayoraWidgetPlugin {
   updateWidget(options: {
     headline: string;
+    classes: string;
+    tasks: string;
     finances: string;
     savings: string;
     updatedAt: string;
   }): Promise<void>;
+  configureWidget(options: { mode: 'overview' | 'classes' | 'tasks' | 'wallet' | 'savings'; hideMoney: boolean }): Promise<void>;
 }
 
 const DayoraWidget = registerPlugin<DayoraWidgetPlugin>('DayoraWidget');
@@ -24,6 +27,8 @@ interface WidgetData {
   savingsGoals: readonly SavingsGoal[];
   rotationAnchorDate: string;
 }
+
+export type DayflowWidgetMode = 'overview' | 'classes' | 'tasks' | 'wallet' | 'savings';
 
 /** Refresh the native home-screen widget using the same local summary as the dashboard. */
 export async function syncDayoraWidget(data: WidgetData): Promise<boolean> {
@@ -46,9 +51,19 @@ export async function syncDayoraWidget(data: WidgetData): Promise<boolean> {
     overallBudgetLimit,
   });
 
-  const headline = summary.nextClass
-    ? 'Next: ' + summary.nextClass.startTime + ' · ' + summary.nextClass.title
-    : summary.classesToday.length + ' classes today · ' + summary.dueToday + ' tasks due';
+  const headline = summary.currentClass
+    ? 'Now: ' + summary.currentClass.title
+    : summary.nextClass
+      ? 'Next class: ' + summary.nextClass.startTime + ' · ' + summary.nextClass.title
+      : summary.classesToday.length + ' classes today · ' + summary.dueToday + ' tasks due';
+  const nextClass = summary.currentClass ?? summary.nextClass;
+  const classes = nextClass
+    ? (summary.currentClass ? 'In class · ' : 'Next · ') + nextClass.startTime + ' ' + nextClass.title + (nextClass.room ? ' · ' + nextClass.room : '')
+    : summary.classesToday.length
+      ? summary.classesToday.length + ' classes today · No upcoming class'
+      : 'No classes scheduled today';
+  const tasks = summary.overdueTasks + ' overdue · ' + summary.dueToday + ' due today · '
+    + data.tasks.filter((task) => !task.completed).length + ' pending total';
   const budgetLine = summary.budgetUsage.remaining === null
     ? formatPesoFromCentavos(summary.monthSpent) + ' spent this month · No limit set'
     : formatPesoFromCentavos(summary.monthSpent) + ' spent · '
@@ -71,9 +86,17 @@ export async function syncDayoraWidget(data: WidgetData): Promise<boolean> {
 
   await DayoraWidget.updateWidget({
     headline,
+    classes,
+    tasks,
     finances,
     savings,
     updatedAt: now.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' }),
   });
+  return true;
+}
+
+export async function configureDayflowWidget(mode: DayflowWidgetMode, hideMoney: boolean): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  await DayoraWidget.configureWidget({ mode, hideMoney });
   return true;
 }
