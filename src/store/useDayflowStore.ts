@@ -27,6 +27,7 @@ import { getPreference, savePreference } from '@/database/repositories/preferenc
 import { getTimetableImages } from '@/database/repositories/timetableImageRepository';
 import type { TimetableImage } from '@/database/models';
 import { normalizeExpenseCategory, type ExpenseCategory } from '@/features/wallet/utils/expenseCategories';
+import { getCurrentBalance, setCurrentBalance } from '@/database/repositories/allowanceRepository';
 
 export type Tab = 'home' | 'wallet' | 'savings' | 'tasks' | 'schedule' | 'profile';
 export type TaskFilter = 'All' | 'Pending' | 'Completed';
@@ -528,11 +529,37 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         get().showToast('Enter an amount greater than ₱0.');
         return false;
       }
-      const newCurrentCentavos = await addSavingsGoalContribution(id, amountCentavos);
-      if (newCurrentCentavos == null) throw new Error('Savings contribution did not update a goal');
       const goal = get().savingsGoals.find((item) => item.id === id);
       if (!goal) throw new Error('Savings goal is unavailable');
+      const balanceBefore = await getCurrentBalance();
+      if (balanceBefore === null) {
+        get().showToast('Set your current allowance balance before adding savings.');
+        return false;
+      }
+      if (balanceBefore < amountCentavos) {
+        get().showToast('Not enough allowance balance for this savings contribution.');
+        return false;
+      }
       const addedPesos = amountCentavos / 100;
+      const expenseTitle = `Savings contribution: ${goal.title}`;
+      const expenseDate = new Date().toISOString().slice(0, 10);
+      const previousExpenseIds = new Set(get().expenses.map((expense) => expense.id));
+      await setCurrentBalance(balanceBefore - amountCentavos);
+      const expenseSaved = await get().addExpense(expenseTitle, addedPesos, 'Others', expenseDate);
+      if (!expenseSaved) {
+        await setCurrentBalance(balanceBefore);
+        throw new Error('Savings transaction could not be recorded');
+      }
+      const transactionExpense = get().expenses.find((expense) => !previousExpenseIds.has(expense.id));
+      try {
+        const newCurrentCentavos = await addSavingsGoalContribution(id, amountCentavos);
+        if (newCurrentCentavos == null) throw new Error('Savings contribution did not update a goal');
+      } catch (contributionError) {
+        if (transactionExpense) await get().deleteExpense(transactionExpense.id);
+        await setCurrentBalance(balanceBefore);
+        throw contributionError;
+      }
+      const newCurrentCentavos = (get().savingsGoals.find((item) => item.id === id)?.currentCentavos ?? 0) + amountCentavos;
       set((state) => ({
         savingsGoals: state.savingsGoals.map((item) =>
           item.id === id ? { ...item, currentCentavos: newCurrentCentavos } : item
@@ -544,7 +571,7 @@ export const useDayflowStore = create<DayflowState>()(persist((set, get) => ({
         ].slice(0, 50),
       }));
       await get().logActivity('savings', `Added to goal: ${goal.title}`, `₱${addedPesos.toLocaleString('en-PH')} added`);
-      get().showToast(`₱${addedPesos.toLocaleString('en-PH')} added to ${goal.title}`);
+      get().showToast(`₱${addedPesos.toLocaleString('en-PH')} added to ${goal.title}; allowance balance updated`);
       return true;
     } catch (error) {
       console.error('Failed to add savings contribution:', error);
