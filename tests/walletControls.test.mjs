@@ -80,7 +80,7 @@ test('savings contributions are added to the stored balance instead of replacing
   assert.match(store, /addSavingsGoalContribution\(id, amountCentavos\)/);
   assert.match(store, /getCurrentBalance\(\)/);
   assert.match(store, /setCurrentBalance\(balanceBefore - amountCentavos\)/);
-  assert.match(store, /addExpense\(expenseTitle, addedPesos, 'Others', expenseDate\)/);
+  assert.match(store, /addExpense\(expenseTitle, addedPesos, 'Saving', expenseDate\)/);
   assert.ok(store.includes('Savings contribution: ${goal.title}'));
   assert.match(savingsRepository, /current_amount = current_amount \+ \?/);
 });
