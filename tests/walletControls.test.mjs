@@ -104,23 +104,21 @@ test('class add and edit forms use the same floating blurred overlay', () => {
 });
 
 
-test('allowance balance uses one cycling period control and schedule is edited separately', () => {
+test('allowance editor sets one persistent current balance and period only filters deposits and spending', () => {
   assert.match(wallet, /const cycleAllowancePeriod = \(\) =>/);
   assert.match(wallet, /period === 'day' \? 'week' : period === 'week' \? 'month' : 'day'/);
   assert.match(wallet, /onClick=\{cycleAllowancePeriod\}/);
-  assert.match(wallet, /allowanceRange = getBudgetPeriodRange\(now, allowanceViewPeriod\)/);
-  assert.match(wallet, /Allowance schedule/);
-  assert.match(wallet, /<option value="daily">Daily<\/option>/);
-  assert.match(wallet, /<option value="weekly">Weekly<\/option>/);
-  assert.match(wallet, /<option value="monthly">Monthly<\/option>/);
-  assert.match(wallet, /<option value="flexible">Flexible/);
-  assert.match(wallet, /Changes save automatically\. No Save button needed\./);
-  assert.doesNotMatch(wallet, /Save allowance/);
-  assert.match(wallet, /Allowance history/);
+  assert.match(wallet, /Set current balance/);
+  assert.match(wallet, /aria-label="Current balance in pesos"/);
+  assert.match(wallet, /onClick=\{\(\) => void saveBalance\(\)\}/);
+  assert.match(wallet, /balance: currentBalance/);
+  assert.match(wallet, /getBudgetPeriodRange\(now, allowanceViewPeriod\)/);
+  assert.doesNotMatch(wallet, /Allowance schedule|allowanceFrequency|Recurring allowance amount/);
+  assert.match(wallet, /Current balance/);
   assert.match(wallet, /aria-label="Add allowance"/);
   assert.match(wallet, /aria-label="Edit allowance"/);
-  assert.doesNotMatch(wallet, />Add allowance<\/button>/);
-  assert.doesNotMatch(wallet, />Edit allowance<\/button>/);
+  assert.match(wallet, /getCurrentBalance/);
+  assert.match(wallet, /setCurrentBalance/);
 });
 
 test('spending limit uses one button to cycle Month, Week and Day', () => {
@@ -142,15 +140,17 @@ test('selected chart category uses a high-contrast label and displays its exact 
   assert.match(wallet, /categories\.find\(\(item\) => item\.label === selectedCategory\)\?\.amount/);
 });
 
-test('allowance deposits are added to the period balance and can be corrected or deleted', () => {
+test('allowance deposits adjust the saved current balance and can be corrected or deleted', () => {
   const allowance = readFileSync(new URL('../src/database/repositories/allowanceRepository.ts', import.meta.url), 'utf8');
   assert.match(wallet, /addAllowanceDeposit\(/);
   assert.match(wallet, /updateAllowanceDeposit\(/);
   assert.match(wallet, /deleteAllowanceDeposit\(/);
-  assert.match(wallet, /additionalAllowance/);
-  assert.match(wallet, /recurringAllowance \+ additionalAllowance/);
+  assert.match(wallet, /allowanceForPeriod/);
   assert.match(allowance, /allowance_deposits_v1/);
-  assert.match(allowance, /export async function updateAllowanceDeposit/);
-  assert.match(allowance, /export async function deleteAllowanceDeposit/);
-  assert.match(allowance, /'flexible'/);
+  assert.match(allowance, /wallet_current_balance_v1/);
+  assert.match(allowance, /export async function getCurrentBalance/);
+  assert.match(allowance, /export async function setCurrentBalance/);
+  assert.match(allowance, /adjustCurrentBalance\(amountCentavos\)/);
+  assert.match(allowance, /adjustCurrentBalance\(amountCentavos - previous\.amountCentavos\)/);
+  assert.match(allowance, /adjustCurrentBalance\(-removed\.amountCentavos\)/);
 });
