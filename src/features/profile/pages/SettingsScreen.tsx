@@ -6,6 +6,7 @@ import { Archive, ChevronRight, Database, Palette, RotateCcw, Download, Upload, 
 import { useDayflowStore } from '@/store/useDayflowStore';
 import { createBackup, restoreBackup, validateBackup, deleteAllLocalData } from '@/database/backupService';
 import { writeAndVerifyBackupFile } from '@/database/backupFileWriter';
+import { writeBackupInChunks } from '@/database/backupFileTransfer';
 import { parseBackupFileContent } from '@/database/backupFileParser';
 import { requestLocalNotificationPermission, sendTestNotification } from '@/features/notifications/services/localNotificationService';
 import { configureDayflowWidget, syncDayoraWidget } from '@/features/widget/services/widgetService';
@@ -13,7 +14,10 @@ import { clearActivityLog, pruneActivityLog } from '@/database/repositories/acti
 import { getPreference, savePreference } from '@/database/repositories/preferenceRepository';
 
 interface BackupFilePlugin {
-  save(options: { filename: string; content: string }): Promise<{ uri: string; size: number; path: string }>;
+  start(options: { filename: string }): Promise<{ sessionId: string; path: string }>;
+  writeChunk(options: { sessionId: string; chunk: string }): Promise<void>;
+  finish(options: { sessionId: string }): Promise<{ uri: string; size: number; sha256: string }>;
+  cancel(options: { sessionId: string }): Promise<void>;
 }
 
 const BackupFile = registerPlugin<BackupFilePlugin>('BackupFile');
@@ -368,10 +372,8 @@ export default function SettingsScreen() {
       const timestamp = new Date().toISOString().slice(0, 19).replace('T', '-').replace(/:/g, '-');
       const filename = `dayflow-backup-${timestamp}.json`;
       if (Capacitor.getPlatform() === 'android') {
-        const saved = await BackupFile.save({ filename, content: json });
-        const expectedBytes = new TextEncoder().encode(json).byteLength;
-        if (!saved.uri || saved.size < expectedBytes) throw new Error('The backup file could not be verified after saving.');
-        showToast(`Backup saved: ${saved.path}. You can find it in the folder you selected.`);
+        const saved = await writeBackupInChunks(BackupFile, filename, json);
+        showToast(`Backup saved and verified: ${saved.path}. You can find it in the folder you selected.`);
       } else if (Capacitor.isNativePlatform()) {
         // A WebView download anchor does not reliably create a user-visible file
         // on Android. Write the backup through the native Filesystem plugin.
@@ -411,7 +413,9 @@ export default function SettingsScreen() {
     if (!file) return;
     setRestoreBusy(true);
     try {
+      if (file.size === 0) throw new Error('The selected backup file is empty (0 bytes). It was not saved correctly. Create a new backup first.');
       const fileContent = await file.text();
+      if (!fileContent.trim()) throw new Error('The selected backup file is empty. It was not restored.');
       const parsed: unknown = parseBackupFileContent(fileContent);
       if (!validateBackup(parsed)) throw new Error('Unsupported or damaged backup file.');
       const counts = Object.values(parsed.data).reduce((sum, rows) => sum + rows.length, 0);
