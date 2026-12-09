@@ -15,7 +15,7 @@ export default function RootLayout() {
   const dismissToast = useDayflowStore((state) => state.dismissToast);
 
   return (
-    <div className="app-viewport-height flex min-h-0 w-full flex-col overflow-hidden bg-[#F8F7FC]">
+    <div className={`app-viewport-height flex min-h-0 w-full flex-col overflow-hidden bg-[#F8F7FC] ${showApplicationHeader ? "has-app-header" : "no-app-header"}`}>
       {showApplicationHeader && (
         <ApplicationHeader centerBranding={false} />
       )}
