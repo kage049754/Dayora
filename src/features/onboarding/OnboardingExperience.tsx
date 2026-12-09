@@ -118,7 +118,7 @@ export default function OnboardingExperience({ ready }: { ready: boolean }) {
   };
 
   const updateAppearance = (color: string, font: string) => {
-    void applyTheme('light', color, font);
+    void applyTheme('light', color, font, false);
   };
 
   const finish = async () => {
