@@ -1,5 +1,5 @@
 import { transaction } from '../connection';
-import { getPreference } from './preferenceRepository';
+import { getPreference, savePreference } from './preferenceRepository';
 
 export type AllowanceFrequency = 'daily' | 'weekly' | 'monthly' | 'flexible';
 
@@ -18,6 +18,27 @@ export interface AllowanceDeposit {
 }
 
 const ALLOWANCE_DEPOSITS_KEY = 'allowance_deposits_v1';
+const CURRENT_BALANCE_KEY = 'wallet_current_balance_v1';
+
+export async function getCurrentBalance(): Promise<number | null> {
+  const preference = await getPreference(CURRENT_BALANCE_KEY);
+  if (!preference?.value) return null;
+  const amount = Number(preference.value);
+  if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('Saved balance is invalid.');
+  return amount;
+}
+
+export async function setCurrentBalance(amountCentavos: number): Promise<void> {
+  if (!Number.isSafeInteger(amountCentavos) || amountCentavos < 0) throw new Error('Enter a valid balance amount.');
+  await savePreference(CURRENT_BALANCE_KEY, String(amountCentavos));
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('dayora:widget-refresh'));
+}
+
+async function adjustCurrentBalance(deltaCentavos: number): Promise<void> {
+  const current = await getCurrentBalance();
+  if (current === null) return;
+  await setCurrentBalance(Math.max(0, current + deltaCentavos));
+}
 
 function isFrequency(value: unknown): value is AllowanceFrequency {
   return value === 'daily' || value === 'weekly' || value === 'monthly' || value === 'flexible';
@@ -71,6 +92,7 @@ export async function addAllowanceDeposit(amountCentavos: number, date = new Dat
   const deposit: AllowanceDeposit = { id, amountCentavos, date: dateKey, createdAt: now, updatedAt: now };
   const deposits = await getAllowanceDeposits();
   await saveAllowanceDeposits([deposit, ...deposits]);
+  await adjustCurrentBalance(amountCentavos);
   return deposit;
 }
 
@@ -79,13 +101,17 @@ export async function updateAllowanceDeposit(id: string, amountCentavos: number)
   const deposits = await getAllowanceDeposits();
   if (!deposits.some((deposit) => deposit.id === id)) throw new Error('Allowance entry could not be found.');
   const now = new Date().toISOString();
+  const previous = deposits.find((deposit) => deposit.id === id)!;
   await saveAllowanceDeposits(deposits.map((deposit) => deposit.id === id ? { ...deposit, amountCentavos, updatedAt: now } : deposit));
+  await adjustCurrentBalance(amountCentavos - previous.amountCentavos);
 }
 
 export async function deleteAllowanceDeposit(id: string): Promise<void> {
   const deposits = await getAllowanceDeposits();
   if (!deposits.some((deposit) => deposit.id === id)) return;
+  const removed = deposits.find((deposit) => deposit.id === id)!;
   await saveAllowanceDeposits(deposits.filter((deposit) => deposit.id !== id));
+  await adjustCurrentBalance(-removed.amountCentavos);
 }
 
 export async function getAllowanceHistory(): Promise<AllowanceHistoryEntry[]> {
