@@ -47,7 +47,8 @@ test('wallet exposes savings goal creation while keeping expense creation in the
   assert.doesNotMatch(wallet, /onClick=\{\(\) => openModal\('expense'\)\}/);
   assert.match(wallet, /onClick=\{\(\) => openModal\('savings'\)\}/);
   assert.match(wallet, /aria-label="Add savings goal"/);
-  assert.match(wallet, />Add Goal<\/button>/);
+  assert.match(wallet, /aria-label="Add savings goal"[^>]*title="Add savings goal"/);
+  assert.match(wallet, /<PlusCircle className="h-3\.5 w-3\.5" \/>/);
   assert.match(wallet, /Savings goals/);
   assert.match(wallet, /Transactions/);
 });
@@ -77,6 +78,10 @@ test('savings contributions are added to the stored balance instead of replacing
   assert.match(modal, /addSavingsContribution\(editGoal\.id, amount\)/);
   assert.match(modal, /Delete Goal/);
   assert.match(store, /addSavingsGoalContribution\(id, amountCentavos\)/);
+  assert.match(store, /getCurrentBalance\(\)/);
+  assert.match(store, /setCurrentBalance\(balanceBefore - amountCentavos\)/);
+  assert.match(store, /addExpense\(expenseTitle, addedPesos, 'Others', expenseDate\)/);
+  assert.match(store, /Savings contribution: \\${goal\.title}/);
   assert.match(savingsRepository, /current_amount = current_amount \+ \?/);
 });
 
