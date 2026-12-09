@@ -75,7 +75,6 @@ export default function DashboardScreen() {
   const combinedBudgetRemaining = overallBudgetLimit > 0 ? overallBudgetLimit - periodBudgetSpent : null;
   const summary = buildDashboardSummary({ now, classes: classSchedule, tasks, savingsGoals, expenses, rotationAnchorDate, overallBudgetLimit });
   const pendingTasks = Math.max(0, tasks.length - completedTasks);
-  const classCount = summary.classBlocks.length;
   const dateLabel = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const hour = now.getHours();
   const greeting = hour < 5 || hour >= 21 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
