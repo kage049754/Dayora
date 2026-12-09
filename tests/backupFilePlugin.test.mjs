@@ -28,9 +28,12 @@ test('writes bounded chunks and verifies the completed document by SHA-256', () 
   assert.doesNotMatch(plugin, /fun save\\(call: PluginCall\\)|getString\\("content"\\)/);
 });
 
-test('validates filenames and handles cancellation without reporting success', () => {
+test('validates the exact generated filename and removes incomplete documents', () => {
+  assert.ok(plugin.includes('Regex("""^dayflow-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}\\.json$""")'));
   assert.ok(plugin.includes('Invalid backup filename'));
   assert.ok(plugin.includes('Backup export was cancelled'));
+  assert.ok(plugin.includes('contentResolver.delete(session.uri, null, null)'));
+  assert.ok(plugin.includes('contentResolver.delete(uri, null, null)'));
 });
 
 test('Settings uses chunked native export and rejects empty restore files', () => {
