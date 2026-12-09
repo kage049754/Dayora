@@ -164,7 +164,7 @@ test('allowance deposits adjust the saved current balance and can be corrected o
 
 test('allowance period control includes Flexible and shows all recorded deposits and spending in that mode', () => {
   assert.match(wallet, /period === 'month' \? 'flexible' : 'day'/);
-  assert.match(wallet, /allowanceViewPeriod === 'flexible' \|\|/);
+  assert.match(wallet, /allowanceViewPeriod === 'flexible'[\\s\\S]*deposit\\.date/);
   assert.match(wallet, /allowanceViewPeriod === 'flexible' \? 'Added total'/);
   assert.match(wallet, /allowanceViewPeriod === 'flexible' \? 'Spent total'/);
   assert.match(wallet, /allowanceViewPeriod === 'month' \? 'Month' : 'Flexible'/);
