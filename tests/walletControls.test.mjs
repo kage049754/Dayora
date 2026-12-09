@@ -169,3 +169,17 @@ test('allowance period control includes Flexible and shows all recorded deposits
   assert.match(wallet, /allowanceViewPeriod === 'flexible' \? 'Spent total'/);
   assert.match(wallet, /allowanceViewPeriod === 'month' \? 'Month' : 'Flexible'/);
 });
+
+
+test('adding, editing and deleting expenses keeps the saved current balance synchronized', () => {
+  assert.match(store, /const balanceBefore = await getCurrentBalance\(\);[\s\S]*setCurrentBalance\(Math\.max\(0, balanceBefore - expense\.amountCentavos\)\)/);
+  assert.match(store, /balanceBefore \+ existing\.amountCentavos - newAmount/);
+  assert.match(store, /setCurrentBalance\(balanceBefore \+ exp\.amountCentavos\)/);
+});
+
+test('savings contributions deduct the allowance balance only once through the Saving expense', () => {
+  const contribution = store.slice(store.indexOf('addSavingsContribution: async'), store.indexOf('updateSavingsAmount: async'));
+  assert.match(contribution, /addExpense\(expenseTitle, addedPesos, 'Saving', expenseDate\)/);
+  assert.doesNotMatch(contribution, /setCurrentBalance\(balanceBefore - amountCentavos\)/);
+  assert.doesNotMatch(contribution, /setCurrentBalance\(balanceBefore\)/);
+});
