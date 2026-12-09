@@ -1,6 +1,6 @@
 import { executeQuery } from '../connection';
 import { getPreference, savePreference } from './preferenceRepository';
-import { getMonthlyBudgets, saveMonthlyBudget, type BudgetCategory } from './monthlyBudgetRepository';
+import { deleteMonthlyBudget, getMonthlyBudgets, saveMonthlyBudget, type BudgetCategory } from './monthlyBudgetRepository';
 import type { BudgetPeriodType } from '@/features/wallet/utils/periodBudget';
 
 export interface PeriodBudget {
@@ -93,6 +93,34 @@ export async function savePeriodBudget(
   if (periodType === 'month') await saveMonthlyBudget(periodKey, category, amount);
   const saved = await savePreference(STORAGE_KEY, JSON.stringify(remaining));
   if (!saved) throw new Error('Budget history could not be saved.');
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('dayora:budget-changed'));
+    window.dispatchEvent(new Event('dayora:widget-refresh'));
+  }
+}
+
+export async function clearPeriodBudget(periodType: BudgetPeriodType, periodKey: string, category: BudgetCategory): Promise<void> {
+  if (!isValidPeriodKey(periodType, periodKey) || !CATEGORIES.includes(category)) throw new Error('Invalid budget selection.');
+  const all = await readAllBudgets();
+  const remaining = all.filter((item) => !(item.periodType === periodType && item.periodKey === periodKey && item.category === category));
+  const saved = await savePreference(STORAGE_KEY, JSON.stringify(remaining));
+  if (!saved) throw new Error('Budget could not be deleted.');
+  if (periodType === 'month') await deleteMonthlyBudget(periodKey, category);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('dayora:budget-changed'));
+    window.dispatchEvent(new Event('dayora:widget-refresh'));
+  }
+}
+
+export async function clearPeriodBudgets(periodType: BudgetPeriodType, periodKey: string): Promise<void> {
+  if (!isValidPeriodKey(periodType, periodKey)) throw new Error('Invalid budget period.');
+  const all = await readAllBudgets();
+  const remaining = all.filter((item) => !(item.periodType === periodType && item.periodKey === periodKey));
+  const saved = await savePreference(STORAGE_KEY, JSON.stringify(remaining));
+  if (!saved) throw new Error('Budgets could not be cleared.');
+  if (periodType === 'month') {
+    await Promise.all(CATEGORIES.map((category) => deleteMonthlyBudget(periodKey, category)));
+  }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event('dayora:budget-changed'));
     window.dispatchEvent(new Event('dayora:widget-refresh'));
