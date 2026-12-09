@@ -23,10 +23,6 @@ export default function WalletScreen() {
   const [currentBalance, setCurrentBalanceState] = useState(0);
   const [currentBalanceInput, setCurrentBalanceInput] = useState('');
   const [balanceLoaded, setBalanceLoaded] = useState(false);
-  const expensesForBalanceRef = useRef(expenses);
-  expensesForBalanceRef.current = expenses;
-  const nowForBalanceRef = useRef(now);
-  nowForBalanceRef.current = now;
   const [allowanceDeposits, setAllowanceDeposits] = useState<AllowanceDeposit[]>([]);
   const [allowanceDepositAmount, setAllowanceDepositAmount] = useState('');
   const [showBalanceEditor, setShowBalanceEditor] = useState(false);
@@ -34,6 +30,10 @@ export default function WalletScreen() {
   const [editingDepositId, setEditingDepositId] = useState<string | null>(null);
   const [editingDepositAmount, setEditingDepositAmount] = useState('');
   const [now, setNow] = useState(() => new Date());
+  const expensesForBalanceRef = useRef(expenses);
+  expensesForBalanceRef.current = expenses;
+  const nowForBalanceRef = useRef(now);
+  nowForBalanceRef.current = now;
   useEffect(() => {
     const refreshPeriod = () => setNow(new Date());
     const timer = window.setInterval(refreshPeriod, 60_000);
