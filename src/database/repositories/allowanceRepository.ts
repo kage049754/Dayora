@@ -31,7 +31,10 @@ export async function getCurrentBalance(): Promise<number | null> {
 export async function setCurrentBalance(amountCentavos: number): Promise<void> {
   if (!Number.isSafeInteger(amountCentavos) || amountCentavos < 0) throw new Error('Enter a valid balance amount.');
   await savePreference(CURRENT_BALANCE_KEY, String(amountCentavos));
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event('dayora:widget-refresh'));
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('dayora:allowance-changed'));
+    window.dispatchEvent(new Event('dayora:widget-refresh'));
+  }
 }
 
 async function adjustCurrentBalance(deltaCentavos: number): Promise<void> {
