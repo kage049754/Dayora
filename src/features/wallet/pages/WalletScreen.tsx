@@ -21,7 +21,7 @@ const CATEGORY_ICONS: Record<string, { bg: string; text: string }> = Object.from
 export default function WalletScreen() {
   const navigate = useNavigate();
   const { expenses, savingsGoals, totalSavings, walletPeriod, setWalletPeriod, deleteExpense, openModal, showToast } = useDayflowStore();
-  const [allowanceViewPeriod, setAllowanceViewPeriod] = useState<BudgetPeriodType>('week');
+  const [allowanceViewPeriod, setAllowanceViewPeriod] = useState<BudgetPeriodType | 'flexible'>('week');
   const [currentBalance, setCurrentBalanceState] = useState(0);
   const [currentBalanceInput, setCurrentBalanceInput] = useState('');
   const [balanceLoaded, setBalanceLoaded] = useState(false);
@@ -168,13 +168,18 @@ export default function WalletScreen() {
   const overallBudgetSpent = spentForBudgetCategory('Overall');
   const overallBudgetUsage = calculateBudgetUsage(overallBudgetSpent, overallBudgetLimit);
   const activeExpensePeriod = selectedRange === 'Today' ? 'day' : selectedRange === 'This Week' ? 'week' : 'month';
-  const allowanceRange = getBudgetPeriodRange(now, allowanceViewPeriod);
+  const allowanceRange = allowanceViewPeriod === 'flexible' ? null : getBudgetPeriodRange(now, allowanceViewPeriod);
   const allowanceForPeriod = allowanceDeposits
-    .filter((deposit) => deposit.date >= allowanceRange.startDate && deposit.date < allowanceRange.endExclusive)
+    .filter((deposit) => allowanceViewPeriod === 'flexible'
+      || (allowanceRange !== null && deposit.date >= allowanceRange.startDate && deposit.date < allowanceRange.endExclusive))
     .reduce((sum, deposit) => sum + deposit.amountCentavos, 0);
-  const cycleAllowancePeriod = () => setAllowanceViewPeriod((period) => period === 'day' ? 'week' : period === 'week' ? 'month' : 'day');
+  const cycleAllowancePeriod = () => setAllowanceViewPeriod((period) =>
+    period === 'day' ? 'week' : period === 'week' ? 'month' : period === 'month' ? 'flexible' : 'day'
+  );
   const cycleBudgetPeriod = () => setBudgetPeriod((period) => period === 'month' ? 'week' : period === 'week' ? 'day' : 'month');
-  const allowanceSpent = calculatePeriodBudgetSpent(expenses, allowanceRange.startDate, allowanceRange.endExclusive, 'Overall');
+  const allowanceSpent = allowanceViewPeriod === 'flexible'
+    ? expenses.reduce((sum, expense) => sum + expense.amountCentavos, 0)
+    : calculatePeriodBudgetSpent(expenses, allowanceRange!.startDate, allowanceRange!.endExclusive, 'Overall');
   const allowanceWindow = { allowance: allowanceForPeriod, spent: allowanceSpent, balance: currentBalance };
   // The previous period's history remains in state briefly while the next period loads.
   // Filter by periodType before rendering so month keys (YYYY-MM) are never parsed as
@@ -414,8 +419,8 @@ export default function WalletScreen() {
           </div>
         </div>
         <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-3 py-2">
-          <span className="text-[10px] font-semibold text-[var(--app-muted)]">Spending period</span>
-          <button type="button" onClick={cycleAllowancePeriod} aria-label={`Allowance period: ${allowanceViewPeriod}. Tap to switch period`} className="min-h-9 min-w-[76px] rounded-lg border border-brand-200 bg-white px-3 py-2 text-[10px] font-extrabold text-brand-700">{allowanceViewPeriod === 'day' ? 'Day' : allowanceViewPeriod === 'week' ? 'Week' : 'Month'}</button>
+          <span className="text-[10px] font-semibold text-[var(--app-muted)]">Allowance period</span>
+          <button type="button" onClick={cycleAllowancePeriod} aria-label={`Allowance period: ${allowanceViewPeriod}. Tap to switch period`} className="min-h-9 min-w-[76px] rounded-lg border border-brand-200 bg-white px-3 py-2 text-[10px] font-extrabold text-brand-700">{allowanceViewPeriod === 'day' ? 'Day' : allowanceViewPeriod === 'week' ? 'Week' : allowanceViewPeriod === 'month' ? 'Month' : 'Flexible'}</button>
         </div>
         {showBalanceEditor && <div className="mb-3 rounded-xl border border-[var(--app-border)] bg-[var(--app-soft-surface)] p-3">
           <label className="block text-[10px] font-semibold text-[var(--app-muted)]">Set current balance
@@ -429,8 +434,8 @@ export default function WalletScreen() {
           <div className="mt-2 flex gap-2"><button type="button" onClick={() => void addAllowance()} className="min-h-9 flex-1 rounded-lg bg-brand-600 px-3 text-[10px] font-bold text-white">Add to balance</button><button type="button" onClick={() => setShowDepositForm(false)} className="min-h-9 rounded-lg border border-[var(--app-border)] bg-white px-3 text-[10px] font-semibold text-[var(--app-text)]">Cancel</button></div>
         </div>}
         <div className="grid grid-cols-3 gap-2 rounded-[13px] bg-[var(--app-soft-surface)] p-3">
-          <div><p className="text-[9px] text-[var(--app-muted)]">Added this period</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.allowance, true)}</p></div>
-          <div><p className="text-[9px] text-[var(--app-muted)]">Spent this {allowanceViewPeriod}</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.spent, true)}</p></div>
+          <div><p className="text-[9px] text-[var(--app-muted)]"{allowanceViewPeriod === 'flexible' ? 'Added total' : 'Added this period'}</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.allowance, true)}</p></div>
+          <div><p className="text-[9px] text-[var(--app-muted)]"{allowanceViewPeriod === 'flexible' ? 'Spent total' : `Spent this ${allowanceViewPeriod}`}</p><p className="mt-1 truncate text-[12px] font-extrabold text-[var(--app-text)]">{formatPesoFromCentavos(allowanceWindow.spent, true)}</p></div>
           <div><p className="text-[9px] text-[var(--app-muted)]">Current balance</p><p className={`mt-1 truncate text-[12px] font-extrabold ${currentBalance < 0 ? 'text-rose-600' : 'text-emerald-700'}`}>{formatPesoFromCentavos(allowanceWindow.balance, true)}</p></div>
         </div>
         {allowanceDeposits.length > 0 && <details className="mt-3 rounded-[12px] border border-[var(--app-border)] bg-[var(--app-soft-surface)] px-3 py-2">
