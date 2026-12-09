@@ -20,7 +20,7 @@ class DayoraWidgetProviderTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val manager = AppWidgetManager.getInstance(context)
         val providers = listOf(
-            DayoraOverviewWidgetProvider::class.java to R.string.dayora_widget_overview_description,
+            DayoraWidgetProviderOverview::class.java to R.string.dayora_widget_overview_description,
             DayoraClassScheduleWidgetProvider::class.java to R.string.dayora_widget_classes_description,
             DayoraTasksWidgetProvider::class.java to R.string.dayora_widget_tasks_description,
             DayoraWalletWidgetProvider::class.java to R.string.dayora_widget_wallet_description,
