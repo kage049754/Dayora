@@ -214,7 +214,8 @@ export async function deleteAllLocalData(): Promise<void> {
     .map((row: { relative_path?: unknown }) => row.relative_path)
     .filter((path: unknown): path is string => typeof path === 'string' && safeImagePath(path));
 
-  await transaction(DELETE_ORDER_V2.map((table) => ({
+  // Preserve activity_log when clearing app data so the user's audit trail remains available.
+  await transaction(DELETE_ORDER_V2.filter((table) => table !== 'activity_log').map((table) => ({
     query: 'DELETE FROM ' + table,
     params: [],
   })));
