@@ -36,8 +36,7 @@ export async function setCurrentBalance(amountCentavos: number): Promise<void> {
 
 async function adjustCurrentBalance(deltaCentavos: number): Promise<void> {
   const current = await getCurrentBalance();
-  if (current === null) return;
-  await setCurrentBalance(Math.max(0, current + deltaCentavos));
+  await setCurrentBalance(Math.max(0, (current ?? 0) + deltaCentavos));
 }
 
 function isFrequency(value: unknown): value is AllowanceFrequency {
