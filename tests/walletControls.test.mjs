@@ -125,7 +125,7 @@ test('spending limit uses one button to cycle Month, Week and Day', () => {
   assert.match(wallet, /const cycleBudgetPeriod = \(\) =>/);
   assert.match(wallet, /period === 'month' \? 'week' : period === 'week' \? 'day' : 'month'/);
   assert.match(wallet, /onClick=\{cycleBudgetPeriod\}/);
-  assert.match(wallet, /aria-label=\{\`Spending limit period:/);
+  assert.match(wallet, /aria-label=\{`Spending limit period:/);
   assert.doesNotMatch(wallet, /aria-label="Spending limit period"[\s\S]{0,250}<select/);
 });
 
